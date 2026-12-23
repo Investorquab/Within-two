@@ -100,8 +100,10 @@ export function App({ about }: { about: About }) {
             setCamera(id);
           }}
           onChangeKey={() => go('key')}
-          onForgetKey={() => void bridge.forgetKey().then(refresh)}
-          onForgetKept={() => void bridge.forgetKept().then(refresh)}
+          onForget={async (what) => {
+            await (what === 'key' ? bridge.forgetKey() : bridge.forgetKept());
+            await refresh();
+          }}
           onTerms={() => go('terms')}
           onOpen={open}
           onBack={back}

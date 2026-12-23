@@ -11,8 +11,8 @@ interface Props {
   camera: string | null;
   onCamera: (id: string | null) => void;
   onChangeKey: () => void;
-  onForgetKey: () => void;
-  onForgetKept: () => void;
+  /** Fails if the file can't be deleted. */
+  onForget: (what: 'key' | 'counts') => Promise<void>;
   onTerms: () => void;
   onOpen: (place: Place) => void;
   onBack: () => void;
@@ -28,6 +28,12 @@ export function Settings(props: Props) {
       .then((all) => setCameras(all.filter((device) => device.kind === 'videoinput')))
       .catch(() => {});
   }, []);
+  const [stuck, setStuck] = useState<'key' | 'counts' | null>(null);
+  const forget = (what: 'key' | 'counts') =>
+    void props.onForget(what).then(
+      () => setStuck(null),
+      () => setStuck(what),
+    );
 
   return (
     <Frame onHome={onHome} onBack={props.onBack}>
@@ -67,11 +73,16 @@ export function Settings(props: Props) {
               {hasKey ? 'Change the key' : 'Add a key'}
             </button>
             {hasKey && (
-              <button type="button" className="button button-plain button-small" onClick={props.onForgetKey}>
+              <button
+                type="button"
+                className="button button-plain button-small"
+                onClick={() => forget('key')}
+              >
                 Forget the key
               </button>
             )}
           </p>
+          {stuck === 'key' && <Stuck />}
 
           {kept.length > 0 ? (
             <>
@@ -80,11 +91,12 @@ export function Settings(props: Props) {
                 <button
                   type="button"
                   className="button button-plain button-small"
-                  onClick={props.onForgetKept}
+                  onClick={() => forget('counts')}
                 >
                   Delete all counts
                 </button>
               </p>
+              {stuck === 'counts' && <Stuck />}
             </>
           ) : (
             <>
@@ -97,3 +109,7 @@ export function Settings(props: Props) {
     </Frame>
   );
 }
+
+const Stuck = () => (
+  <p role="alert">That didn't work. Another program may be using the file, so try again in a moment.</p>
+);

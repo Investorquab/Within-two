@@ -180,6 +180,29 @@ test("says so when the numbers can't be kept", async () => {
   await expect(page.getByText(/Not told when|camera \d+/)).toHaveCount(0);
 });
 
+test("says so when the numbers can't be deleted", async () => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'within-two-'));
+  const kept = [{ day: '2026-12-23', kind: 'yourself', minutes: [{ yours: 16, camera: 17 }] }];
+  fs.writeFileSync(path.join(folder, 'kept-counts.json'), JSON.stringify(kept));
+  // Can't be deleted like a file, as if another program had hold of it.
+  const stuck = path.join(folder, 'kept-counts.json.new');
+  fs.mkdirSync(stuck);
+  app = await open({ folder });
+  const { page } = app;
+  await button(page, 'Settings').click();
+  await button(page, 'Delete all counts').click();
+  await expect(page.getByRole('alert')).toHaveText(
+    "That didn't work. Another program may be using the file, so try again in a moment.",
+  );
+  await expect(page.getByText(/You 16, camera 17/)).toBeVisible();
+  await inspect(page, 'not deleted');
+  fs.rmdirSync(stuck);
+  await button(page, 'Delete all counts').click();
+  await expect(page.getByText('None kept.')).toBeVisible();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  expect(files(folder).filter((file) => file.includes('kept-counts'))).toEqual([]);
+});
+
 test('Back and Esc lead to the screen before', async () => {
   app = await open();
   const { page } = app;

@@ -32,8 +32,9 @@ export class KeptFile {
   }
 
   clear(): void {
-    fs.rmSync(this.file, { force: true });
-    // Left there if the app ever stopped halfway through saving.
+    // Left there if the app ever stopped halfway through saving. It goes first: if it can't, the counts
+    // are still on the screen, and so is the button.
     fs.rmSync(`${this.file}.new`, { force: true });
+    fs.rmSync(this.file, { force: true });
   }
 }
