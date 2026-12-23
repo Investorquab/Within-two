@@ -1,4 +1,4 @@
-import { source } from './links.ts';
+import { LINKS, source } from './links.ts';
 import { Shell } from './Shell.tsx';
 
 const WORK = [
@@ -51,7 +51,8 @@ export function Judges() {
           <li>Press “Watch it back” and check the marks yourself.</li>
           <li>
             Without a key or a webcam, the app still runs from start to finish: <code>npm install</code>, then{' '}
-            <code>npm run app:demo</code>. It uses a drawn person and a made-up signal, and says so.
+            <code>npm run app:demo</code>. It uses a drawn person and a made-up signal, and says so. Ubuntu
+            needs <a href={LINKS.runFromCode}>one more step</a>.
           </li>
         </ol>
 
