@@ -1,0 +1,27 @@
+# Never published: notes, plans, evidence, recordings
+private/
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Build output and dependencies
+node_modules/
+dist/
+out/
+release/
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
+*.log
+
+# Recordings of people never belong here
+*.webm
+recordings/
+
+.DS_Store
+Thumbs.db
