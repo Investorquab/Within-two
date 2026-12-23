@@ -1,5 +1,5 @@
 import { isWholeCount } from '@within-two/core';
-import { type Chimes, CountBox, Dial, lessMotion, makeChimes, useSeconds } from '@within-two/ui';
+import { type Chimes, CountBox, Dial, lessMotion, makeChimes, useSeconds, wholeNumber } from '@within-two/ui';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CLIPS, type Clip } from './clips.ts';
 import { Drawing, Film } from './Moving.tsx';
@@ -50,7 +50,8 @@ export function Challenge() {
     // Ready to type, but not on a phone, where the keyboard would cover the page.
     if (window.matchMedia('(pointer: fine)').matches) hero.current?.querySelector('input')?.focus();
   };
-  const check = () => (isWholeCount(Number(text)) ? go('result') : setAsked(true));
+  const good = isWholeCount(wholeNumber(text));
+  const check = () => (good ? go('result') : setAsked(true));
   const replay = () => {
     setRun(run + 1);
     go('replay');
@@ -136,7 +137,7 @@ export function Challenge() {
               value={text}
               onChange={setText}
               onEnter={stage === 'asking' ? check : undefined}
-              problem={asked && !isWholeCount(Number(text)) ? 'A whole number, 1 or more.' : undefined}
+              problem={asked && !good ? 'A whole number, 1 or more.' : undefined}
             />
             {stage === 'asking' ? (
               <button type="button" className="button" onClick={check}>

@@ -10,10 +10,16 @@ interface Props {
   autoFocus?: boolean;
 }
 
+/** The number in the box, or null for anything but a plain whole one. "2.5" isn't 25, and "-3" isn't 3. */
+export const wholeNumber = (text: string): number | null => (/^\d+$/.test(text.trim()) ? Number(text) : null);
+
 /** One large number, typed or stepped. */
 export function CountBox({ label, value, onChange, onEnter, problem, autoFocus }: Props) {
   const id = useId();
-  const step = (by: number) => onChange(String(Math.min(60, Math.max(1, (Number(value) || 0) + by))));
+  const step = (by: number) => {
+    const from = Math.floor(Number(value)) || 0;
+    onChange(String(Math.min(60, Math.max(1, from + by))));
+  };
   return (
     <div className="count">
       <label htmlFor={id}>{label}</label>
@@ -27,12 +33,12 @@ export function CountBox({ label, value, onChange, onEnter, problem, autoFocus }
           placeholder="0"
           inputMode="numeric"
           autoComplete="off"
-          maxLength={2}
+          maxLength={3}
           // biome-ignore lint/a11y/noAutofocus: the number is the only thing to do on this screen
           autoFocus={autoFocus}
           aria-invalid={!!problem}
           aria-describedby={`${id}-problem`}
-          onChange={(e) => onChange(e.target.value.replace(/\D/g, ''))}
+          onChange={(e) => onChange(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'ArrowUp') step(1);
             else if (e.key === 'ArrowDown') step(-1);

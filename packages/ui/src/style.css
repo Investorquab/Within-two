@@ -214,7 +214,7 @@ a:hover {
 }
 .count-box button {
   appearance: none;
-  flex: 0 0 64px;
+  flex: 0 0 min(64px, 26%);
   border: 0;
   background: none;
   color: var(--ink);

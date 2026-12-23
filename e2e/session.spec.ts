@@ -37,7 +37,11 @@ test('two minutes, from the first screen to keeping the numbers', async () => {
   expect(await page.innerText('body')).not.toMatch(GIVES_AWAY);
   await page.keyboard.press('Enter');
   await expect(page.getByText('A whole number from 1 to 60.')).toBeVisible();
-  await page.keyboard.type('16');
+  // Not quietly turned into 25.
+  await page.keyboard.type('2.5');
+  await page.keyboard.press('Enter');
+  await title(page, 'What did you get?');
+  await page.getByLabel('Your count').fill('16');
   await page.keyboard.press('Enter');
 
   await title(page, 'Now say it');

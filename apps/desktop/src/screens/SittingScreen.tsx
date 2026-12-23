@@ -1,5 +1,5 @@
 import { type Action, elapsed, isOpen, isWholeCount, type Session } from '@within-two/core';
-import { CountBox, Dial } from '@within-two/ui';
+import { CountBox, Dial, wholeNumber } from '@within-two/ui';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import type { Place } from '../main/shared.ts';
 import { Frame } from './Frame.tsx';
@@ -329,7 +329,7 @@ function YourNumber({ session, act, view }: { session: Session; act: SittingProp
   const [text, setText] = useState('');
   const [asked, setAsked] = useState(false);
   const last = session.minutes.length === (session.kind === 'someone' ? 2 : 1);
-  const good = isWholeCount(Number(text));
+  const good = isWholeCount(wholeNumber(text));
   const minute = session.minutes.at(-1);
   const next = () => (good ? act({ do: 'type', number: Number(text) }) : setAsked(true));
   return (
