@@ -128,8 +128,9 @@ function Sent() {
         </div>
       </div>
       <p>
-        The person on camera reads this first and agrees by pressing the button themselves. Either of you can
-        stop at any moment. <a href="/terms">The full terms and privacy notice</a> is one short page.
+        The person on camera reads a short version of this first, and agrees by pressing the button
+        themselves. Either of you can stop at any moment.{' '}
+        <a href="/terms">The full terms and privacy notice</a> is one short page.
       </p>
     </section>
   );
