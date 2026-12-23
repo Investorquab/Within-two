@@ -55,6 +55,10 @@ jobs:
         env:
           # Presage can be reached from here, so a made-up key has to be turned down.
           WITHIN_TWO_ONLINE: 1
+      - name: Say what was on the screen when a test failed
+        if: failure()
+        shell: pwsh
+        run: Get-ChildItem test-results -Recurse -Filter error-context.md -ErrorAction SilentlyContinue | Get-Content
       - name: Install it again, and check that nothing is lost
         shell: pwsh
         run: |

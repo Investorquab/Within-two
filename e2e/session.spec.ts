@@ -118,6 +118,32 @@ test('says nothing about breathing while the first minute runs', async () => {
   await inspect(page, 'second minute');
 });
 
+test('a minute is on the screen as soon as it starts', async () => {
+  app = await open({ speed: 6 });
+  const { page } = app;
+  await sitDown(page, 'yourself');
+  const start = button(page, 'Start the minute');
+  await expect(start).toBeEnabled();
+  // Late by a second, and the learner has missed a breath that counts.
+  const { late, stuck } = await start.evaluate(async (element: HTMLElement) => {
+    const pauses: number[] = [];
+    new PerformanceObserver((list) => {
+      for (const { duration } of list.getEntries()) pauses.push(duration);
+    }).observe({ entryTypes: ['longtask'] });
+    const frame = () => new Promise(requestAnimationFrame);
+    const pressed = performance.now();
+    element.click();
+    while (document.querySelector('h1')?.textContent !== 'Count in your head') await frame();
+    await frame();
+    const late = performance.now() - pressed;
+    await new Promise((resolve) => setTimeout(resolve, 3000));
+    return { late, stuck: Math.max(0, ...pauses) };
+  });
+  console.log(`On the screen after ${late.toFixed(0)} ms, longest pause ${stuck.toFixed(0)} ms`);
+  expect(late).toBeLessThan(500);
+  expect(stuck).toBeLessThan(500);
+});
+
 test('one minute on your own, with nothing kept', async () => {
   app = await open({ speed: 12 });
   const { page, folder } = app;
