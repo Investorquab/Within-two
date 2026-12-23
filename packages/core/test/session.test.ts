@@ -132,6 +132,8 @@ describe('what may be kept', () => {
       null,
       'text',
       { ...good, day: 'yesterday' },
+      { ...good, day: '2026-99-99' },
+      { ...good, day: '2026-02-30' },
       { ...good, kind: 'patient' },
       { ...good, minutes: [] },
       { ...good, minutes: [{ yours: '14', camera: 15 }] },

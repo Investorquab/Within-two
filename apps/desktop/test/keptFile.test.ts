@@ -39,7 +39,8 @@ it.each([null, 'text', {}, { ...entry(16), day: 'yesterday' }, { ...entry(16), m
 it('starts again from a damaged file, and skips entries it cannot read', () => {
   fs.writeFileSync(file, '{"half": ');
   expect(new KeptFile(file).list()).toEqual([]);
-  fs.writeFileSync(file, JSON.stringify([entry(16), 'rubbish']));
+  // A day that isn't one used to leave the whole window empty.
+  fs.writeFileSync(file, JSON.stringify([entry(16), 'rubbish', { ...entry(18), day: '2026-99-99' }]));
   expect(new KeptFile(file).list()).toEqual([entry(16)]);
 });
 
