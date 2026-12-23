@@ -10,12 +10,25 @@ The breathing signal comes from the [Presage SmartSpectra SDK](https://physiolog
 
 **Being built** for the Presage SmartSpectra SDK Challenge: Round Two on DEV, December 2026. Nothing to download yet.
 
+## Run it from the code
+
+You need [Node.js](https://nodejs.org) 22 or newer.
+
+```bash
+npm install
+npm run app:demo
+```
+
+The demo shows a drawn person and a made-up signal, so it needs no camera and no key. For a real session, start it with `npm run app`. It asks for a [Presage key](https://physiology.presagetech.com) and keeps it encrypted on your computer.
+
 ## Run the checks
 
 ```bash
 npm ci
 npm run check
 ```
+
+What we attacked, what broke and how it was fixed is in the [internal audit](audit.md).
 
 ## Licence
 
