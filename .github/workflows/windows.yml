@@ -55,6 +55,7 @@ jobs:
           # Presage can be reached from here, so a made-up key has to be turned down.
           WITHIN_TWO_ONLINE: 1
       - name: List what Presage's library leaves on the computer
+        if: ${{ !cancelled() }}
         shell: pwsh
         run: |
           $since = (Get-Item 'apps/desktop/release/Within-Two-Setup.exe').LastWriteTime

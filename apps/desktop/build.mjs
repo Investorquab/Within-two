@@ -10,7 +10,7 @@ await bundle({
   ...node,
   entryPoints: [`${here}/src/main/index.ts`],
   outfile: `${here}/dist/main.cjs`,
-  external: ['electron', '@smartspectra/*'],
+  external: ['electron', 'koffi', '@smartspectra/*'],
 });
 // A sandboxed preload can only load Electron, so the SDK's own bridge is bundled into it.
 await bundle({

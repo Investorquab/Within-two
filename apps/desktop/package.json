@@ -14,7 +14,8 @@
     "installer": "npm run build && electron-builder --win --x64 --publish never"
   },
   "dependencies": {
-    "@smartspectra/node-sdk": "3.5.0"
+    "@smartspectra/node-sdk": "3.5.0",
+    "koffi": "2.16.4"
   },
   "devDependencies": {
     "@within-two/core": "*",

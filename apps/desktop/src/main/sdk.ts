@@ -8,6 +8,17 @@ const LIBRARY: Record<string, string> = {
   darwin: 'libsmartspectra_capi.dylib',
 };
 
+/**
+ * Sets a variable where C libraries look for it. On Windows they read a copy that was made before any
+ * of this code ran, so it has to be set there as well.
+ */
+function setForLibraries(name: string, value: string): void {
+  process.env[name] = value;
+  if (process.platform !== 'win32') return;
+  const { load } = require('koffi') as typeof import('koffi');
+  load('ucrtbase.dll').func('int _putenv_s(const char *name, const char *value)')(name, value);
+}
+
 /** Connects a window to the SmartSpectra SDK. Returns why it couldn't, or null when it's ready. */
 export function connectSdk(win: BrowserWindow, readKey: () => string | null): string | null {
   if (app.isPackaged) {
@@ -18,10 +29,10 @@ export function connectSdk(win: BrowserWindow, readKey: () => string | null): st
       LIBRARY[process.platform] ?? '',
     );
   }
-  // Left alone, Presage's library writes log files named after the computer and the person using it. The
-  // SDK has a setting for that, but the part that serves Electron drops it, so ask the library itself.
-  process.env.GLOG_logtostderr = '1';
   try {
+    // Left alone, Presage's library writes log files named after the computer and the person using it. The
+    // SDK has a setting for that, but the part that serves Electron drops it, so ask the library itself.
+    setForLibraries('GLOG_logtostderr', '1');
     const { bindSmartSpectraIpc } =
       require('@smartspectra/node-sdk/main') as typeof import('@smartspectra/node-sdk/main');
     // Listeners run in the order they were added, so this one sees the port before the SDK does.
