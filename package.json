@@ -20,6 +20,7 @@
     "format": "biome check --write .",
     "types": "tsc --noEmit",
     "test": "vitest run",
+    "fuzz": "node scripts/fuzz.ts",
     "build": "npm run build --workspaces --if-present",
     "e2e": "playwright test",
     "check": "npm run lint && npm run types && npm test && npm run build"
