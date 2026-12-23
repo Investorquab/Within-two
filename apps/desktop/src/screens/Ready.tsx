@@ -7,6 +7,7 @@ interface Props {
   kind: Kind;
   demo: boolean;
   onNext: () => void;
+  onBack: () => void;
   onHome: () => void;
 }
 
@@ -14,18 +15,10 @@ interface Props {
  * Read by the learner, before anyone sits down in front of the screen. It shows the same watches the
  * result fills in later.
  */
-export function Ready({ kind, demo, onNext, onHome }: Props) {
+export function Ready({ kind, demo, onNext, onBack, onHome }: Props) {
   const alone = kind === 'yourself';
   return (
-    <Frame
-      onHome={onHome}
-      demo={demo}
-      actions={
-        <button type="button" className="link" onClick={onHome}>
-          Back
-        </button>
-      }
-    >
+    <Frame onHome={onHome} onBack={onBack} demo={demo}>
       <main className={alone ? 'result result-alone' : 'result'}>
         <div className="result-title">
           <h1>{alone ? 'One minute on your own' : 'Before they sit down'}</h1>

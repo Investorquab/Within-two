@@ -1,17 +1,18 @@
 import { type FormEvent, useState } from 'react';
-import type { KeySaved } from '../main/shared.ts';
+import type { KeySaved, Place } from '../main/shared.ts';
 import { Frame } from './Frame.tsx';
 import { WebPage } from './WebPage.tsx';
 
 interface Props {
-  onOpenPresage: () => void;
+  onOpen: (place: Place) => void;
   onTerms: () => void;
   onSave: (text: string) => Promise<KeySaved>;
   onDone: () => void;
+  onBack: () => void;
   onHome: () => void;
 }
 
-export function Key({ onOpenPresage, onTerms, onSave, onDone, onHome }: Props) {
+export function Key({ onOpen, onTerms, onSave, onDone, onBack, onHome }: Props) {
   const [text, setText] = useState('');
   const [result, setResult] = useState<KeySaved | null>(null);
 
@@ -23,20 +24,13 @@ export function Key({ onOpenPresage, onTerms, onSave, onDone, onHome }: Props) {
   };
 
   return (
-    <Frame
-      onHome={onHome}
-      actions={
-        <button type="button" className="link" onClick={onHome}>
-          Back
-        </button>
-      }
-    >
+    <Frame onHome={onHome} onBack={onBack}>
       <main className="page">
         <section>
           <h1>Add your Presage key</h1>
           <p className="lead">
-            Presage makes the software that measures breathing from the camera. The key tells them whose
-            account to use.
+            Presage makes the software that measures breathing from the camera. The key is a long code that
+            tells them whose account to use.
           </p>
           <p className="small">
             No key yet? Practise on <WebPage />.
@@ -45,13 +39,22 @@ export function Key({ onOpenPresage, onTerms, onSave, onDone, onHome }: Props) {
         <section>
           <ol className="steps">
             <li>
-              <p>Open your Presage account, or make one.</p>
-              <button type="button" className="button button-plain" onClick={onOpenPresage}>
-                Open Presage
-              </button>
+              <p>Make an account with Presage, or sign in to yours.</p>
+              <p className="buttons">
+                <button
+                  type="button"
+                  className="button button-plain"
+                  onClick={() => onOpen('presage sign-up')}
+                >
+                  Make an account
+                </button>
+                <button type="button" className="link" onClick={() => onOpen('presage account')}>
+                  Sign in
+                </button>
+              </p>
             </li>
             <li>
-              <p>Copy your API key.</p>
+              <p>Copy the API key you find there.</p>
             </li>
             <li>
               <form onSubmit={save}>

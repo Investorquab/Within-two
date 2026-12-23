@@ -26,29 +26,26 @@ const CAMERA = 'camera';
 
 export function App({ about }: { about: About }) {
   const bridge = window.withinTwo;
-  const [screen, setScreen] = useState<Screen>('home');
+  /** The screen that is showing, and the ones that led to it, so that Back goes back. */
+  const [path, setPath] = useState<Screen[]>(['home']);
+  const screen = path.at(-1) as Screen;
   const [kind, setKind] = useState<Kind>('someone');
   const [hasKey, setHasKey] = useState(false);
   const [kept, setKept] = useState<Kept[]>([]);
   const [camera, setCamera] = useState(() => localStorage.getItem(CAMERA));
-  /** Where to go once a key is in place. */
-  const [after, setAfter] = useState<Screen>('ready');
 
   const refresh = useCallback(async () => {
     setHasKey(await bridge.hasKey());
     setKept(await bridge.kept());
   }, [bridge]);
-  useEffect(() => void refresh(), [refresh]);
+  // Every screen starts from what is on disk.
+  useEffect(() => void refresh(), [refresh, path]);
+  useStrayClicks();
 
-  const home = useCallback(() => {
-    void refresh();
-    setScreen('home');
-  }, [refresh]);
+  const go = (to: Screen) => setPath([...path, to]);
+  const back = () => setPath(path.length > 1 ? path.slice(0, -1) : path);
+  const home = useCallback(() => setPath(['home']), []);
   const open = useCallback((place: Place) => void bridge.open(place), [bridge]);
-  const askForKey = (then: Screen) => {
-    setAfter(then);
-    setScreen('key');
-  };
 
   switch (screen) {
     case 'home':
@@ -59,28 +56,25 @@ export function App({ about }: { about: About }) {
           problem={about.sdkProblem}
           onBegin={(chosen) => {
             setKind(chosen);
-            if (hasKey || about.demo) setScreen('ready');
-            else askForKey('ready');
+            go(hasKey || about.demo ? 'ready' : 'key');
           }}
-          onSettings={() => setScreen('settings')}
+          onSettings={() => go('settings')}
           onOpenFeatures={() => open('optional features')}
         />
       );
     case 'key':
       return (
         <Key
-          onOpenPresage={() => open('presage account')}
-          onTerms={() => setScreen('terms')}
+          onOpen={open}
+          onTerms={() => go('terms')}
           onSave={(text) => bridge.saveKey(text)}
-          onDone={() => {
-            void refresh();
-            setScreen(after);
-          }}
+          onDone={() => (path.at(-2) === 'settings' ? back() : setPath([...path.slice(0, -1), 'ready']))}
+          onBack={back}
           onHome={home}
         />
       );
     case 'ready':
-      return <Ready kind={kind} demo={about.demo} onNext={() => setScreen('sitting')} onHome={home} />;
+      return <Ready kind={kind} demo={about.demo} onNext={() => go('sitting')} onBack={back} onHome={home} />;
     case 'sitting':
       return (
         <OneSitting
@@ -88,7 +82,7 @@ export function App({ about }: { about: About }) {
           about={about}
           camera={camera}
           onHome={home}
-          onChangeKey={() => askForKey('ready')}
+          onChangeKey={() => setPath(['home', 'key'])}
           onOpen={open}
         />
       );
@@ -104,24 +98,18 @@ export function App({ about }: { about: About }) {
             else localStorage.removeItem(CAMERA);
             setCamera(id);
           }}
-          onChangeKey={() => askForKey('settings')}
+          onChangeKey={() => go('key')}
           onForgetKey={() => void bridge.forgetKey().then(refresh)}
           onForgetKept={() => void bridge.forgetKept().then(refresh)}
-          onTerms={() => setScreen('terms')}
+          onTerms={() => go('terms')}
           onOpen={open}
+          onBack={back}
           onHome={home}
         />
       );
     case 'terms':
       return (
-        <Frame
-          onHome={home}
-          actions={
-            <button type="button" className="link" onClick={home}>
-              Back
-            </button>
-          }
-        >
+        <Frame onHome={home} onBack={back}>
           <main className="page page-reading">
             <h1>Terms and privacy</h1>
             <Terms link={ExternalLink} />
@@ -129,6 +117,23 @@ export function App({ about }: { about: About }) {
         </Frame>
       );
   }
+}
+
+/**
+ * The second half of a double click belongs to the screen it began on. Without this, double clicking
+ * "Call them over" also pressed whichever answer appeared under the pointer on the card after it.
+ */
+function useStrayClicks() {
+  useEffect(() => {
+    let title = '';
+    const check = (event: MouseEvent) => {
+      const now = document.querySelector('h1')?.textContent ?? '';
+      if (event.detail > 1 && now !== title) event.stopPropagation();
+      title = now;
+    };
+    document.addEventListener('click', check, true);
+    return () => document.removeEventListener('click', check, true);
+  }, []);
 }
 
 /** The app can only open pages it knows by name, so links in the terms are matched to those. */

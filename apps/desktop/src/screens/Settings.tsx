@@ -15,6 +15,7 @@ interface Props {
   onForgetKept: () => void;
   onTerms: () => void;
   onOpen: (place: Place) => void;
+  onBack: () => void;
   onHome: () => void;
 }
 
@@ -29,14 +30,7 @@ export function Settings(props: Props) {
   }, []);
 
   return (
-    <Frame
-      onHome={onHome}
-      actions={
-        <button type="button" className="link" onClick={onHome}>
-          Back
-        </button>
-      }
-    >
+    <Frame onHome={onHome} onBack={props.onBack}>
       <main className="page settings">
         <section>
           <h1>Settings</h1>

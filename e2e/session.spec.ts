@@ -134,6 +134,57 @@ test('one minute on your own, with nothing kept', async () => {
   expect(files(folder).some((file) => file.endsWith('kept-counts.json'))).toBe(false);
 });
 
+test('Back and Esc lead to the screen before', async () => {
+  app = await open();
+  const { page } = app;
+  const back = () => button(page, 'Back').click();
+  const esc = () => page.keyboard.press('Escape');
+  await button(page, 'Settings').click();
+  await button(page, 'Add a key').click();
+  await button(page, 'terms and privacy notice').click();
+  await title(page, 'Terms and privacy');
+  await back();
+  await title(page, 'Add your Presage key');
+  await esc();
+  await title(page, 'Settings');
+  await button(page, 'Terms and privacy').click();
+  await esc();
+  await title(page, 'Settings');
+  await back();
+  await title(page, "Count someone's breathing");
+  await button(page, 'On your own').click();
+  await esc();
+  await title(page, "Count someone's breathing");
+  // The first screen is as far back as it goes.
+  await esc();
+  await title(page, "Count someone's breathing");
+});
+
+test('a double click answers one question, not the next one too', async () => {
+  app = await open();
+  const { page } = app;
+  await button(page, 'Count someone').click();
+  // The card's buttons are put under the pointer, whatever the size of the window.
+  await page.evaluate(() => {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(
+      '.agree .buttons { position: fixed; inset: 0; z-index: 9 } .agree .button { height: 100% }',
+    );
+    document.adoptedStyleSheets = [sheet];
+  });
+  await button(page, 'Call them over').dblclick();
+  await title(page, "You'll be on camera for about four minutes");
+  await page.waitForTimeout(300);
+  await title(page, "You'll be on camera for about four minutes");
+  await button(page, "I'm 18 or over and I agree").click();
+
+  // Quick presses on the same screen all count.
+  await button(page, 'Fingers in place').click();
+  await title(page, 'What did you get?');
+  await button(page, 'One more').click({ clickCount: 4 });
+  await expect(page.getByLabel('Your count')).toHaveValue('4');
+});
+
 test('works from the keyboard alone, and nobody agrees by leaning on the space bar', async () => {
   app = await open();
   const { page } = app;

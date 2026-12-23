@@ -139,15 +139,19 @@ describe('no health claims and no marks out of ten', () => {
         />,
       ),
     ],
-    ['ready', words(<Ready kind="someone" demo={false} onNext={nothing} onHome={nothing} />)],
+    [
+      'ready',
+      words(<Ready kind="someone" demo={false} onNext={nothing} onBack={nothing} onHome={nothing} />),
+    ],
     [
       'key',
       words(
         <Key
-          onOpenPresage={nothing}
+          onOpen={nothing}
           onTerms={nothing}
           onSave={async () => 'saved'}
           onDone={nothing}
+          onBack={nothing}
           onHome={nothing}
         />,
       ),
