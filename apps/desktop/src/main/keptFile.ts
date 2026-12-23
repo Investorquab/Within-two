@@ -28,5 +28,7 @@ export class KeptFile {
 
   clear(): void {
     fs.rmSync(this.file, { force: true });
+    // Left there if the app ever stopped halfway through saving.
+    fs.rmSync(`${this.file}.new`, { force: true });
   }
 }

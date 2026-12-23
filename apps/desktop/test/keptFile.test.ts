@@ -56,6 +56,8 @@ it('holds the latest 200', () => {
 it('deletes everything', () => {
   const kept = new KeptFile(file);
   kept.add(entry(16));
+  // What a crash halfway through saving leaves behind.
+  fs.copyFileSync(file, `${file}.new`);
   kept.clear();
   expect(kept.list()).toEqual([]);
   expect(fs.readdirSync(path.dirname(file))).toEqual([]);
