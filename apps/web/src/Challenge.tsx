@@ -31,7 +31,8 @@ export function Challenge() {
 
   const go = (to: Stage) => {
     setStage(to);
-    // On a phone the buttons sit below the watch, so it may have scrolled away.
+    // On a phone the buttons sit below the watch, so it may have scrolled away. Tapping while the
+    // page glides also stops it halfway.
     const narrow = window.matchMedia('(max-width: 860px)').matches;
     if (narrow) hero.current?.scrollIntoView({ behavior: lessMotion() ? 'auto' : 'smooth' });
   };
@@ -45,7 +46,7 @@ export function Challenge() {
   };
   const timeUp = () => {
     chimes.current?.ring(2);
-    setStage('asking');
+    go('asking');
     // Ready to type, but not on a phone, where the keyboard would cover the page.
     if (window.matchMedia('(pointer: fine)').matches) hero.current?.querySelector('input')?.focus();
   };
