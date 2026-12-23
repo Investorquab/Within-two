@@ -1,7 +1,6 @@
-import fs from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { inspect } from './inspect.ts';
-import { button, files, type Opened, open, sitDown, title } from './open.ts';
+import { button, files, holding, type Opened, open, sitDown, title } from './open.ts';
 
 /** Shaped like a key, and nobody's. */
 const MADE_UP = 'within-two-test-key-that-belongs-to-nobody';
@@ -52,8 +51,7 @@ test('sends the picture to the real SDK, and says so when Presage turns the key 
   await expect(page.getByText(/Numbers already sent stay with Presage/)).toBeVisible();
 
   // The key is never in the clear, on disk or in anything the app prints.
-  const leaks = files(folder).filter((file) => fs.readFileSync(file).includes(MADE_UP));
-  expect(leaks).toEqual([]);
+  expect(holding(folder, MADE_UP)).toEqual([]);
   expect(app.output()).not.toContain(MADE_UP);
 
   await button(page, 'Home').click();
@@ -61,6 +59,8 @@ test('sends the picture to the real SDK, and says so when Presage turns the key 
   await button(page, 'Forget the key').click();
   await expect(page.getByText('No key yet.')).toBeVisible();
   expect(files(folder).some((file) => file.endsWith('presage-key'))).toBe(false);
+  await app.close();
+  expect(holding(folder, MADE_UP)).toEqual([]);
 });
 
 test('keeps the page away from the key, the system and the web', async () => {

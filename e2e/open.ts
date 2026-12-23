@@ -114,6 +114,19 @@ export async function sitDown(page: Page, kind: 'someone' | 'yourself' = 'someon
   await button(page, "I'm 18 or over and I agree").click();
 }
 
+/**
+ * Files under a folder that hold these bytes. Windows locks some while the app runs, and one that
+ * can't be read has to be too small for a video.
+ */
+export const holding = (folder: string, bytes: string | Buffer): string[] =>
+  files(folder).filter((file) => {
+    try {
+      return fs.readFileSync(file).includes(bytes);
+    } catch {
+      return fs.statSync(file).size > 500_000;
+    }
+  });
+
 /** Every file under a folder. */
 export const files = (folder: string): string[] =>
   fs

@@ -1,0 +1,77 @@
+name: Windows
+
+# Makes the installer, tests the program inside it and keeps it as a draft release.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - apps/desktop/**
+      - packages/**
+      - e2e/**
+      - package-lock.json
+      - .github/workflows/windows.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows
+  cancel-in-progress: true
+
+jobs:
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Copy Microsoft's C++ runtime
+        run: node apps/desktop/runtime.mjs
+      - name: Make the installer
+        run: npm run installer -w @within-two/desktop
+
+      - name: Install it
+        shell: pwsh
+        run: |
+          Start-Process -Wait 'apps/desktop/release/Within-Two-Setup.exe' -ArgumentList '/S'
+          $app = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'Within Two.exe' | Select-Object -First 1
+          if (-not $app) { throw 'It did not install' }
+          "Installed at $($app.FullName)"
+          "WITHIN_TWO_APP=$($app.FullName)" >> $env:GITHUB_ENV
+          '{0:N0} MB installed, {1:N0} MB to download' -f `
+            ((Get-ChildItem $app.DirectoryName -Recurse | Measure-Object Length -Sum).Sum / 1MB), `
+            ((Get-Item 'apps/desktop/release/Within-Two-Setup.exe').Length / 1MB)
+      - name: Test the installed program
+        run: npx playwright test
+        env:
+          # Presage can be reached from here, so a made-up key has to be turned down.
+          WITHIN_TWO_ONLINE: 1
+      - name: Uninstall it, and check that nothing is left
+        shell: pwsh
+        run: |
+          $folder = Split-Path $env:WITHIN_TWO_APP
+          $data = "$env:APPDATA\Within Two"
+          New-Item -ItemType Directory -Force $data | Out-Null
+          Set-Content "$data\kept-counts.json" '[]'
+          Start-Process -Wait "$folder\Uninstall Within Two.exe" -ArgumentList '/S', '/currentuser'
+          for ($i = 0; $i -lt 40 -and ((Test-Path $env:WITHIN_TWO_APP) -or (Test-Path $data)); $i++) { Start-Sleep -Milliseconds 500 }
+          if (Test-Path $env:WITHIN_TWO_APP) { throw 'The program is still there' }
+          if (Test-Path $data) { throw 'The counts and the key are still there' }
+
+      - name: Keep it as a draft release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view test-build *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create test-build --draft --title 'Test build' --notes 'The latest build from main. Only people with write access can see a draft.'
+          }
+          gh release upload test-build apps/desktop/release/Within-Two-Setup.exe --clobber

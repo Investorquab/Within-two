@@ -4,7 +4,7 @@ import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import { inspect } from './inspect.ts';
-import { button, files, type Opened, open, sitDown, title } from './open.ts';
+import { button, files, holding, type Opened, open, sitDown, title } from './open.ts';
 
 let app: Opened;
 test.afterEach(async () => app?.close());
@@ -63,6 +63,8 @@ test('two minutes, from the first screen to keeping the numbers', async () => {
   await expect(page.locator('video')).toBeVisible();
   await expect(button(page, 'Play again')).toBeVisible();
   await inspect(page, 'watch it back');
+  // Both videos exist now, and no piece of them is on the disk. A recording starts with these four bytes.
+  expect(holding(folder, Buffer.from([0x1a, 0x45, 0xdf, 0xa3]))).toEqual([]);
   await expect(page.locator('.dial-mark')).toHaveCount(Number(first));
   await page.getByRole('slider', { name: 'Second' }).fill('30');
   const half = await page.locator('.dial-mark').count();
@@ -89,12 +91,6 @@ test('two minutes, from the first screen to keeping the numbers', async () => {
     ['camera', 'yours'],
     ['camera', 'yours'],
   ]);
-
-  // No piece of the video ever reached the disk. A recording starts with these four bytes.
-  const recordings = files(folder).filter((file) =>
-    fs.readFileSync(file).includes(Buffer.from([0x1a, 0x45, 0xdf, 0xa3])),
-  );
-  expect(recordings).toEqual([]);
 
   await button(page, 'Settings').click();
   await inspect(page, 'settings');
