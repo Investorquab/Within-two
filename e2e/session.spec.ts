@@ -253,6 +253,7 @@ for (const [scene, heading, way] of TROUBLE) {
     await sitDown(page);
     await title(page, heading);
     await expect(button(page, way)).toBeVisible();
+    await expect(page.getByText('Camera off')).toBeVisible();
     await inspect(page, scene);
     expect(await page.innerText('body')).not.toMatch(GIVES_AWAY);
     if (scene === 'key refused') {

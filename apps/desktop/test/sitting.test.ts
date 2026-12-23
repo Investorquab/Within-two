@@ -318,6 +318,45 @@ it('shows what went wrong and starts a fresh camera on trying again', async () =
   expect(sitting.view().ready).toBe('clear');
 });
 
+it('turns the camera off when something goes wrong, because nothing is measured any more', () => {
+  sit('someone');
+  agree();
+  pass(2);
+  expect(sitting.view().picture).toBeTruthy();
+  sources[0]?.listener?.trouble('key refused');
+  pass(0.1);
+  expect(camera()).toBe(false);
+  expect(sitting.view().picture).toBeNull();
+  expect(sitting.view().trouble?.what).toBe('key refused');
+});
+
+it('lets a minute run out when the connection drops in the middle, then turns the camera off', async () => {
+  sit('someone');
+  agree();
+  pass(2);
+  sitting.start();
+  pass(30);
+  const [first] = sources;
+  first?.listener?.trouble('offline');
+  if (first) first.listener = null;
+  pass(29);
+  expect(step()).toBe('minute');
+  expect(camera()).toBe(true);
+  pass(1.2);
+  expect(step()).toBe('count');
+  expect(camera()).toBe(false);
+  type(15);
+
+  // The video is still there to watch, the count isn't used, and trying again brings the camera back.
+  expect(sitting.view().seen[0]?.unclear).toBe('dropped');
+  expect(sitting.view().takes[0]).toBeTruthy();
+  expect(sitting.view().trouble?.what).toBe('offline');
+  await sitting.retry();
+  pass(2);
+  expect(step()).toBe('tell');
+  expect(sitting.view().ready).toBe('clear');
+});
+
 it('says so when a camera source fails in a way nobody expected', async () => {
   sitting = new Sitting('someone', {
     clock: { now: () => now },

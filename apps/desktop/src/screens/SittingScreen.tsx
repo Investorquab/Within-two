@@ -54,7 +54,11 @@ export function SittingScreen(props: SittingProps) {
       onHome={over ? onHome : undefined}
       actions={
         <>
-          {measuring && <span className="measuring">{view.picture ? 'Measuring' : 'Camera off'}</span>}
+          {measuring && (
+            <span className="measuring" data-on={!!view.picture}>
+              {view.picture ? 'Measuring' : 'Camera off'}
+            </span>
+          )}
           {measuring && stop}
           {(session.step === 'result' || session.step === 'replay') && finish}
         </>
@@ -260,8 +264,10 @@ function Waiting({
         )}
       </section>
       <Dial
-        label={ready === 'clear' ? 'The picture is clear' : 'The camera is settling'}
-        at={ready === 'clear' ? 0 : waited % 60}
+        label={
+          help ? 'The camera is off' : ready === 'clear' ? 'The picture is clear' : 'The camera is settling'
+        }
+        at={help || ready === 'clear' ? 0 : waited % 60}
       >
         {picture ? (
           <Picture stream={picture} />

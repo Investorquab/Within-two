@@ -79,6 +79,15 @@ button.name {
   border-radius: 50%;
   background: var(--hand);
 }
+/* Red means the camera is on, and nothing else does. */
+.measuring[data-on="false"]::before {
+  background: none;
+  box-shadow: inset 0 0 0 2px currentcolor;
+}
+.name,
+.measuring {
+  white-space: nowrap;
+}
 
 /* Words, watch, words */
 .stage {

@@ -172,9 +172,10 @@ export class Sitting {
     if (!minute) return;
     const end = minute.start + MINUTE;
     const heardTo = this.#log.trace.at(-1)?.[0] ?? 0;
-    if (heardTo < end + TAIL && now < end + LONGEST_TAIL) return;
+    const more = !this.#trouble && heardTo < end + TAIL && now < end + LONGEST_TAIL;
+    if (now < end || more) return;
     this.#seen.push(cameraCount(this.#log, minute.start));
-    if (this.#seen.length === minutesIn(kind)) void this.#turnOff();
+    if (this.#trouble || this.#seen.length === minutesIn(kind)) void this.#turnOff();
   }
 
   #turnOn(): void {
@@ -191,6 +192,9 @@ export class Sitting {
     };
     const trouble = current((what: Trouble, detail?: string) => {
       this.#trouble = { what, detail };
+      // Nothing is measured any more, so nobody has to be on camera. A minute that has begun runs
+      // out first: they are counting, and can still watch it back.
+      if (this.#session.step !== 'minute') void this.#turnOff();
     });
     const started = source.start({
       picture: current((stream) => {

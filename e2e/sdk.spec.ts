@@ -46,6 +46,9 @@ test('sends the picture to the real SDK, and says so when Presage turns the key 
       timeout: 45_000,
     },
   );
+  // Nothing is measured any more, so nobody is on camera.
+  await expect(page.locator('video')).toHaveCount(0);
+  await expect(page.getByText('Camera off')).toBeVisible();
   await button(page, 'Stop').click();
   await title(page, 'Stopped');
   await expect(page.getByText(/Numbers already sent stay with Presage/)).toBeVisible();
