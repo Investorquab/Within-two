@@ -62,6 +62,8 @@ test('sends the picture to the real SDK, and says so when Presage turns the key 
       timeout: 45_000,
     },
   );
+  // The screen shows Presage's own words. Not even a piece of the key may be in them.
+  expect(await page.innerText('body')).not.toContain(MADE_UP.slice(12, 24));
   // Nothing is measured any more, so nobody is on camera.
   await expect(page.locator('video')).toHaveCount(0);
   await expect(page.getByText('Camera off')).toBeVisible();
@@ -71,7 +73,7 @@ test('sends the picture to the real SDK, and says so when Presage turns the key 
 
   // The key is never in the clear, on disk or in anything the app prints.
   expect(holding(folder, MADE_UP)).toEqual([]);
-  expect(app.output()).not.toContain(MADE_UP);
+  expect(app.output()).not.toContain(MADE_UP.slice(12, 24));
 
   await button(page, 'Home').click();
   await button(page, 'Settings').click();
