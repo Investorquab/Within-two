@@ -4,7 +4,7 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
-import { inspect } from './inspect.ts';
+import { inspect, remembered } from './inspect.ts';
 import { button, files, holding, type Opened, open, sitDown, title } from './open.ts';
 
 /** Shaped like a key, and nobody's. */
@@ -205,4 +205,11 @@ test('sits down with a fake camera, and turns it off again on Stop', async () =>
   await title(page, 'Stopped');
   await page.waitForTimeout(1500);
   expect((await cameras()).filter((camera) => !camera.endsWith('now ended'))).toEqual([]);
+
+  // The page keeps one thing by itself, and the terms name it: which camera was picked.
+  await button(page, 'Home').click();
+  expect(await remembered(page)).toEqual([]);
+  await button(page, 'Settings').click();
+  await page.getByLabel('Camera', { exact: true }).selectOption({ index: 1 });
+  expect(await remembered(page)).toEqual(['camera']);
 });

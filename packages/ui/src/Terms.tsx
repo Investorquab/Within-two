@@ -43,6 +43,7 @@ export function Terms({
           Settings.
         </li>
         <li>Your Presage key, encrypted by your operating system.</li>
+        <li>Which camera to use, if you picked one in Settings.</li>
         <li>
           A small file of Presage's own, by which its software knows this computer. On Windows it's in
           AppData\Local\Presage. It isn't ours, so uninstalling Within Two leaves it there.
@@ -53,8 +54,8 @@ export function Terms({
       <ul>
         <li>
           To Presage, in the United States: the breathing rate and chest movement measured from the picture,
-          with technical details such as session and device identifiers and your IP address. No video,
-          pictures, sound or names.
+          when each session started and ended, and technical details such as session and device identifiers
+          and your IP address. No video, pictures, sound or names.
         </li>
         <li>
           Presage passes the measurements to Anthropic, whose AI writes a short summary. We don't show it, and
@@ -63,8 +64,13 @@ export function Terms({
         <li>We turn off Presage's extra technical reports.</li>
         <li>
           Presage keeps the measurements while the Presage account behind the key is open, and for up to 60
-          days after it closes. To have yours deleted, write to support@presagetech.com. Presage never gets
-          your name, so it may ask for details to find them. Its own policy is{' '}
+          days after it closes. It keeps records of use for up to a year, and security records for up to
+          seven. Measurements that no longer point to a person or a device can be kept for good, for research
+          and to train Presage's own models.
+        </li>
+        <li>
+          To have yours deleted, write to support@presagetech.com. The app never sends a name, so Presage may
+          ask for details to find them. Its own policy, with the rest, is{' '}
           <Link to={PRESAGE_POLICY}>on its website</Link>.
         </li>
         <li>To the maker: nothing. There is no server, no account and no tracking.</li>

@@ -31,6 +31,16 @@ export async function accessible(page: Page, name: string) {
   expect(problems, `accessibility of "${name}"`).toEqual([]);
 }
 
+/** The name of everything a page has left behind in the browser. */
+export const remembered = (page: Page) =>
+  page.evaluate(async () => [
+    ...document.cookie.split('; ').filter(Boolean),
+    ...Object.keys(localStorage),
+    ...Object.keys(sessionStorage),
+    ...(await indexedDB.databases()).map(({ name }) => name),
+    ...(await caches.keys()),
+  ]);
+
 /** Checks one screen of the app: accessible, and all of it inside a small window. */
 export async function inspect(page: Page, name: string) {
   await accessible(page, name);

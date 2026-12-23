@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { type Browser, type BrowserContextOptions, devices, expect, type Page, test } from '@playwright/test';
 import { serve } from '../scripts/serve.ts';
-import { accessible } from './inspect.ts';
+import { accessible, remembered } from './inspect.ts';
 
 const web = path.resolve(import.meta.dirname, '../apps/web');
 const { defaultBrowserType: _, ...phone } = devices['iPhone 14'];
@@ -114,6 +114,9 @@ for (const [size, options] of Object.entries(SIZES)) {
     await title(page, 'Within two');
     expect(await sideways(page)).toBe(0);
     expect(problems).toEqual([]);
+    // The terms promise no cookies, and nothing else is kept either.
+    expect(await remembered(page)).toEqual([]);
+    expect(await page.context().cookies()).toEqual([]);
   });
 
   test(`every page reads well on ${size}`, async ({ browser }) => {
