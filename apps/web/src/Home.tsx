@@ -90,8 +90,8 @@ function TheApp() {
         <img
           src="/pictures/result.webp"
           width="1360"
-          height="820"
-          alt="The app's result: two watches side by side. Not told when, the camera counted 17. Told first, it counted 15."
+          height="800"
+          alt="The app's result: two watches side by side, a mark at every breath. One is for the minute they didn't know about, one for the minute after they were told."
           loading="lazy"
         />
         <figcaption>The app's built-in demo, with a drawn person and a made-up signal.</figcaption>

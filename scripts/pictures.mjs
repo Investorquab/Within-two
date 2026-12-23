@@ -62,6 +62,12 @@ async function result() {
   await count('18');
   await page.getByRole('button', { name: 'Watch it back' }).and(page.locator(':enabled')).waitFor();
   await page.waitForTimeout(700);
+  // Now and then the shortcut works, and then the picture wouldn't show what's wrong with it.
+  const usual = await page.getByText('depending on when you started').isVisible();
+  if (!usual) {
+    await app.close();
+    return result();
+  }
   await webp(await page.screenshot(), `${pictures}/result.webp`);
   await app.close();
   fs.rmSync(profile, { recursive: true, force: true });
