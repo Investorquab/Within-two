@@ -1,0 +1,111 @@
+import { source } from './links.ts';
+import { Shell } from './Shell.tsx';
+
+const WORK = [
+  ['The live camera goes into the SmartSpectra SDK', 'apps/desktop/src/screens/live.ts'],
+  ['Your key is added on the way, so the screens never hold it', 'apps/desktop/src/main/guard.ts'],
+  ['The chest movement becomes counted breaths', 'packages/core/src/breaths.ts'],
+  [
+    "Presage's own rate and its confidence decide whether a minute can be graded",
+    'packages/core/src/camera.ts',
+  ],
+  ["Presage's checks on the picture become one plain hint at a time", 'apps/desktop/src/screens/words.ts'],
+] as const;
+
+const RULES = [
+  [
+    'A live Presage signal',
+    'Two of them, breathing rate and chest movement, from a live webcam. Every result depends on both.',
+  ],
+  [
+    'Nobody measured in secret',
+    'The person on camera reads that they will be counted once without being told when, and agrees by pressing the button. “Measuring” stays on screen, and Stop works at every step.',
+  ],
+  [
+    'No diagnosis or medical decisions',
+    'It compares two counts of the same minute. It never says whether a rate is high, low or normal. The tests search every screen for words like that.',
+  ],
+  [
+    'Consent and data handling',
+    'One page, word for word the same in the app and here. The person on camera gets a shorter card first.',
+  ],
+  ['New work', 'Written during the challenge. The first commit is from 23 December 2026.'],
+] as const;
+
+export function Judges() {
+  return (
+    <Shell>
+      <main className="page reading">
+        <h1>For judges</h1>
+        <p className="lead">
+          Within Two is for people training as care assistants. They practise counting a relative's breathing
+          while a webcam counts the same minute, and they see what happens to the number once the person is
+          told.
+        </p>
+
+        <h2>Try it in a minute</h2>
+        <ol>
+          <li>
+            <a href="/">Count the first clip</a>. It takes 20 seconds and needs no camera.
+          </li>
+          <li>Press “Watch it back” and check the marks yourself.</li>
+          <li>
+            Without a key or a webcam, the app still runs from start to finish: <code>npm install</code>, then{' '}
+            <code>npm run app:demo</code>. It uses a drawn person and a made-up signal, and says so.
+          </li>
+        </ol>
+
+        <h2>Where Presage does the work</h2>
+        <table>
+          <tbody>
+            {WORK.map(([what, file]) => (
+              <tr key={file}>
+                <th scope="row">{what}</th>
+                <td>
+                  <a href={source(file)}>{file.split('/').at(-1)}</a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <h2>What happens to one minute</h2>
+        <ol className="chain">
+          <li>The webcam picture goes to the SDK, which works on this computer.</li>
+          <li>The SDK gives back the chest movement and a breathing rate with a confidence.</li>
+          <li>We mark the top of every breath and count the marks.</li>
+          <li>
+            The marks have to agree with Presage's own rate, at a confidence of 75 or more. If they don't, or
+            the signal drops out, there is no grade.
+          </li>
+          <li>
+            Your number against the marks: up to two apart is within two, three is too close to call because
+            the camera can be one out, and more is outside.
+          </li>
+        </ol>
+
+        <h2>The rules, point by point</h2>
+        <table>
+          <tbody>
+            {RULES.map(([rule, how]) => (
+              <tr key={rule}>
+                <th scope="row">{rule}</th>
+                <td>{how}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <h2>Limits</h2>
+        <ul>
+          <li>It needs light, a person sitting still and about 45 seconds to settle.</li>
+          <li>One person and two minutes prove nothing about people in general. The result says so.</li>
+          <li>
+            The installer is for Windows and isn't signed. On a Mac or Linux the app runs from the code.
+          </li>
+          <li>It's for practice. Presage's terms and ours both rule out using it to grade students.</li>
+        </ul>
+      </main>
+    </Shell>
+  );
+}

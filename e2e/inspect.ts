@@ -7,8 +7,8 @@ const axe = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe
 /** The smallest window the app allows. */
 const SMALLEST = { width: 960, height: 528 };
 
-/** Checks one screen: readable by a screen reader, enough contrast, and all of it inside a small window. */
-export async function inspect(page: Page, name: string) {
+/** Checks that a screen reader can read it, and that there is enough contrast for everyone else. */
+export async function accessible(page: Page, name: string) {
   // Something halfway through fading in has less contrast than it will have.
   await page.evaluate(() => Promise.allSettled(document.getAnimations().map(({ finished }) => finished)));
   await page.evaluate(axe);
@@ -23,7 +23,11 @@ export async function inspect(page: Page, name: string) {
     );
   });
   expect(problems, `accessibility of "${name}"`).toEqual([]);
+}
 
+/** Checks one screen of the app: accessible, and all of it inside a small window. */
+export async function inspect(page: Page, name: string) {
+  await accessible(page, name);
   const before = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
   await page.setViewportSize(SMALLEST);
   const outside = await page.evaluate(() =>

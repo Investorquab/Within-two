@@ -1,0 +1,15 @@
+{
+  "name": "@within-two/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "node build.mjs",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@within-two/core": "*",
+    "@within-two/ui": "*"
+  }
+}

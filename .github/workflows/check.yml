@@ -24,5 +24,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
-      # Drives the real app window. Tests marked @online talk to Presage and only run on Windows.
+      # Drives the real app window and the built web page. Tests marked @online talk to Presage and only run on
+      # Windows.
       - run: xvfb-run -a npx playwright test --grep-invert @online

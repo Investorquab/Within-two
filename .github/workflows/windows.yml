@@ -9,6 +9,7 @@ on:
       - apps/desktop/**
       - packages/**
       - e2e/**
+      - "!e2e/web.spec.ts"
       - package-lock.json
       - .github/workflows/windows.yml
 
@@ -49,7 +50,7 @@ jobs:
             ((Get-ChildItem $app.DirectoryName -Recurse | Measure-Object Length -Sum).Sum / 1MB), `
             ((Get-Item 'apps/desktop/release/Within-Two-Setup.exe').Length / 1MB)
       - name: Test the installed program
-        run: npx playwright test
+        run: npx playwright test --project app
         env:
           # Presage can be reached from here, so a made-up key has to be turned down.
           WITHIN_TWO_ONLINE: 1

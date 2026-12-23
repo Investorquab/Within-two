@@ -1,0 +1,28 @@
+import { inWords } from '@within-two/core';
+
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/**
+ * What to say about a count. A short clip needs the exact number, because one breath missed in 20
+ * seconds is three over a minute. The full minute gets the exam's rule.
+ */
+export function verdict(yours: number, breaths: number, seconds: number): { title: string; text: string } {
+  const apart = yours - breaths;
+  const far = Math.abs(apart);
+  if (seconds >= 60) {
+    const title = !far ? 'Exactly right' : far <= 2 ? 'Within two' : 'Outside two';
+    return { title, text: `You counted ${yours} and there were ${breaths}. The exam allows two either way.` };
+  }
+  if (!apart) {
+    return {
+      title: 'Exactly right',
+      text: `There were ${inWords(breaths)}. The exam asks you to hold on for a full minute.`,
+    };
+  }
+  const title = apart < 0 ? `You missed ${inWords(far)}` : `${capital(inWords(far))} too many`;
+  const over = Math.round((far * 60) / seconds);
+  return {
+    title,
+    text: `There were ${inWords(breaths)}. ${capital(inWords(far))} out in ${seconds} seconds is ${inWords(over)} out over a minute, and the exam allows two.`,
+  };
+}

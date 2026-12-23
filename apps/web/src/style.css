@@ -1,0 +1,416 @@
+:root {
+  --side: clamp(22px, 4vw, 56px);
+  --wide: 1328px;
+  --dial-size: min(76svh, 47vw, 760px);
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  overflow-x: clip;
+}
+[hidden] {
+  display: none;
+}
+h2 {
+  font-size: clamp(30px, 3.4vw, 44px);
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+h3 {
+  font-size: 21px;
+  line-height: 1.2;
+}
+.lead {
+  font-size: 22px;
+  line-height: 1.42;
+}
+.small {
+  font-size: 16px;
+}
+
+/* Header and footer */
+.top {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 28px var(--side) 14px;
+  font-weight: 600;
+}
+.top a,
+.foot nav a {
+  text-decoration: none;
+}
+.top a:hover,
+.foot nav a:hover {
+  text-decoration: underline;
+}
+.top nav {
+  margin-left: auto;
+  display: flex;
+  gap: 34px;
+}
+.name {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-weight: 800;
+  font-size: 23px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+.name svg {
+  margin-top: -6px;
+}
+.foot {
+  background: var(--ink);
+  color: #fff;
+  padding: 44px var(--side) 52px;
+  font-size: 16px;
+}
+.foot > * {
+  max-width: var(--wide);
+  margin-inline: auto;
+}
+.foot nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 32px;
+  margin-block: 18px;
+  font-weight: 600;
+}
+.foot :focus-visible,
+.why :focus-visible {
+  outline-color: #fff;
+}
+
+/* Count mine. The strap runs down into the navy section below. */
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--dial-size) minmax(0, 0.72fr);
+  gap: clamp(20px, 2.6vw, 40px);
+  align-items: center;
+  max-width: calc(var(--wide) + 2 * var(--side));
+  min-height: min(calc(100svh - 80px), 940px);
+  margin-inline: auto;
+  padding: 0 var(--side) 24px;
+  overflow: clip;
+}
+.hero-words .lead {
+  margin: 24px 0 30px;
+  max-width: 17em;
+}
+.hero-words .small {
+  margin-top: 20px;
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.rule {
+  font-size: 17px;
+  line-height: 1.42;
+}
+.hero-count .button {
+  width: 100%;
+}
+.tally span {
+  display: block;
+  font-weight: 800;
+  font-size: 23px;
+}
+.tally b {
+  display: block;
+  font-size: 104px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  padding-top: 0.16em;
+}
+.stand-in {
+  position: absolute;
+  right: var(--side);
+  bottom: 22px;
+  font-size: 15px;
+}
+
+/* The sections below it */
+main > section {
+  padding: clamp(60px, 8vw, 104px) max(var(--side), calc((100vw - var(--wide)) / 2));
+}
+main > section p + p,
+main > section h2 + p {
+  margin-top: 1em;
+}
+.why,
+.app,
+.get,
+.two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(36px, 6vw, 88px);
+}
+.why {
+  background: var(--ink);
+  color: #fff;
+  align-items: center;
+}
+.app {
+  grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr);
+  align-items: center;
+}
+.app img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 2px solid var(--ink);
+  border-radius: var(--corner);
+}
+.app figcaption {
+  margin-top: 12px;
+  font-size: 16px;
+}
+.sent {
+  background: var(--dial);
+}
+.sent .two {
+  margin: 34px 0 32px;
+}
+.sent > p {
+  max-width: 62ch;
+}
+.sent li,
+.get li {
+  margin: 0.6em 0 0 1.1em;
+}
+.get h3 {
+  margin-top: 1.6em;
+}
+.get h3:first-child {
+  margin-top: 0.6em;
+}
+.get h3 + p {
+  margin-top: 0.4em;
+}
+.get ul + p {
+  margin-top: 1.5em;
+}
+
+/* What the exam allows. One breath is a sixth of the width, and the right number is in the middle. */
+.allowance figcaption {
+  font-size: 16px;
+  color: #c9d8ec;
+}
+.allowance figcaption b {
+  display: block;
+  font-size: 23px;
+  line-height: 1.25;
+  color: #fff;
+}
+.allowance-plot {
+  --breath: calc(100% / 6);
+  position: relative;
+  margin-top: 26px;
+}
+.allowance-band {
+  position: absolute;
+  inset: 0 var(--breath) 40px;
+  border-radius: 4px;
+  background: #223a63;
+  padding-top: 14px;
+  font-size: 15px;
+  color: #c9d8ec;
+  text-align: center;
+}
+.allowance-plot .allowance-row {
+  position: relative;
+  margin: 0;
+  padding: 58px var(--breath) 16px calc(var(--breath) + 14px);
+}
+.allowance-plot .allowance-row + .allowance-row {
+  padding-top: 26px;
+}
+/* The line from the right number, the dot where it ends up, and how far that is. */
+.allowance-row::before,
+.allowance-row::after {
+  content: "";
+  position: absolute;
+  background: #f0584a;
+}
+.allowance-row::before {
+  right: 50%;
+  bottom: 6px;
+  width: calc(var(--breath) * var(--by));
+  height: 3px;
+}
+.allowance-row::after {
+  right: calc(50% + var(--breath) * var(--by));
+  bottom: 0;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  translate: 50% 0;
+}
+.allowance-row b {
+  position: absolute;
+  right: calc(50% + var(--breath) * var(--by) + 13px);
+  bottom: -7px;
+}
+.allowance-told {
+  --by: 2.13;
+}
+.allowance-short {
+  --by: 2.19;
+}
+.allowance-plot ol {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, var(--breath));
+  justify-content: center;
+  margin-top: 34px;
+  height: 40px;
+  list-style: none;
+  text-align: center;
+  font-size: 16px;
+  color: #c9d8ec;
+}
+.allowance-plot li {
+  position: relative;
+  padding-top: 13px;
+}
+.allowance-plot li::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  width: 1px;
+  height: 8px;
+  background: #7f95b0;
+}
+.allowance-plot li:nth-child(3) {
+  color: #fff;
+  font-weight: 600;
+}
+
+/* Judges, terms */
+.page {
+  max-width: calc(68ch + 2 * var(--side));
+  margin-inline: auto;
+  padding: clamp(24px, 5vw, 64px) var(--side) 96px;
+}
+.page h1 {
+  margin-bottom: 26px;
+}
+.page ol {
+  margin-top: 0.7em;
+}
+.page table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+}
+.page th,
+.page td {
+  border-top: 1px solid #7c97ba;
+  padding: 13px 0 11px;
+  vertical-align: top;
+  text-align: left;
+}
+.page th {
+  width: 40%;
+  padding-right: 26px;
+  font-weight: 600;
+}
+code {
+  white-space: nowrap;
+  font-size: 0.92em;
+  background: #c2d8f0;
+  border-radius: 3px;
+  padding: 0.12em 0.35em;
+}
+
+@media (max-width: 860px) {
+  :root {
+    --dial-size: min(88vw, 50svh);
+  }
+  .wide-only {
+    display: none;
+  }
+  .top {
+    padding-top: 20px;
+  }
+  .name {
+    font-size: 21px;
+  }
+  .lead {
+    font-size: 19px;
+  }
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    min-height: 0;
+    padding-block: 6px 44px;
+    align-items: start;
+  }
+  /* The words follow the watch here, so it has no strap. */
+  .hero .dial {
+    order: -1;
+    justify-self: center;
+  }
+  .hero .dial-strap,
+  .hero .tally {
+    display: none;
+  }
+  .hero h1 {
+    font-size: 46px;
+  }
+  .hero-words .lead {
+    margin: 12px 0 20px;
+    max-width: none;
+  }
+  .hero-words .button {
+    width: 100%;
+  }
+  .stand-in {
+    position: static;
+  }
+  /* Everything needed while counting fits on one screen. */
+  .hero[data-stage="ready"] .count,
+  .hero[data-stage="counting"] .rule {
+    display: none;
+  }
+  .hero[data-stage="counting"] h1,
+  .hero[data-stage="asking"] h1,
+  .hero[data-stage="asking"] label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .hero[data-stage="counting"] .lead,
+  .hero[data-stage="asking"] .lead {
+    margin: 0;
+  }
+  .hero .count-problem {
+    min-height: 0;
+    margin: 10px 0;
+  }
+  .why,
+  .app,
+  .get,
+  .two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .page th,
+  .page td {
+    display: block;
+    width: auto;
+  }
+  .page td {
+    border-top: 0;
+    padding-top: 0;
+  }
+}

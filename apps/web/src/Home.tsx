@@ -1,0 +1,178 @@
+import { Challenge } from './Challenge.tsx';
+import { LINKS, RELEASED } from './links.ts';
+import { Shell } from './Shell.tsx';
+
+export function Home() {
+  return (
+    <Shell>
+      <main>
+        <Challenge />
+        <Why />
+        <TheApp />
+        <Sent />
+        <GetIt />
+      </main>
+    </Shell>
+  );
+}
+
+function Why() {
+  return (
+    <section className="why">
+      <div>
+        <h2>Why two breaths matter</h2>
+        <p>
+          The <a href={LINKS.handbook}>exam handbook</a> for nurse aides in Northern California asks for a
+          full minute, and a number “within plus or minus 2 breaths of evaluator's reading”. There are two
+          easy ways to lose that many.
+        </p>
+        <p>
+          In a <a href={LINKS.study}>2018 study of 82 volunteers</a>, people who were told their breathing
+          would be counted breathed about two breaths a minute slower than people who weren't. And counting
+          for 15 seconds, then multiplying by four, came out about two too low.
+        </p>
+        <p>
+          So a <a href={LINKS.textbook}>textbook for care assistants</a> says to count right after the pulse,
+          with your fingers still on the wrist, so the person isn't aware of it. The exam has you explain
+          first, “for testing purposes”.
+        </p>
+      </div>
+      <Allowance />
+    </section>
+  );
+}
+
+/** How far the number moves, against what the exam allows. The positions are in the style sheet. */
+function Allowance() {
+  return (
+    <figure className="allowance">
+      <figcaption>
+        <b>Either one uses up all the exam allows</b>
+        Average distance from the right number, in breaths a minute
+      </figcaption>
+      <div className="allowance-plot">
+        <p className="allowance-band">The exam allows two either way</p>
+        <p className="allowance-row allowance-told">
+          Being told <b>−2.1</b>
+        </p>
+        <p className="allowance-row allowance-short">
+          15 seconds, times four <b>−2.2</b>
+        </p>
+        <ol aria-hidden="true">
+          <li>−2</li>
+          <li>−1</li>
+          <li>right</li>
+          <li>+1</li>
+          <li>+2</li>
+        </ol>
+      </div>
+    </figure>
+  );
+}
+
+function TheApp() {
+  return (
+    <section className="app" id="app">
+      <div className="app-words">
+        <h2>Then try it on someone you know</h2>
+        <p>
+          Within Two is a Windows app for two people. You hold a relative's wrist and count their breathing
+          for a minute, and your webcam counts the same minute. First you don't say when. Then you tell them,
+          and count again.
+        </p>
+        <p>
+          Afterwards you both see the two counts, breath by breath, and can watch the minutes back with a mark
+          at the top of every breath. When the camera isn't sure, it says so and gives no grade.
+        </p>
+        <p>Nobody around? You can do one minute on your own breathing.</p>
+      </div>
+      <figure>
+        <img
+          src="/pictures/result.webp"
+          width="1360"
+          height="820"
+          alt="The app's result: two watches side by side. Not told when, the camera counted 17. Told first, it counted 15."
+          loading="lazy"
+        />
+        <figcaption>The app's built-in demo, with a drawn person and a made-up signal.</figcaption>
+      </figure>
+    </section>
+  );
+}
+
+function Sent() {
+  return (
+    <section className="sent" id="sent">
+      <h2>What the camera sees, and who gets what</h2>
+      <div className="two">
+        <div>
+          <h3>Stays on your computer</h3>
+          <ul>
+            <li>The video. It's only held in memory, and it's gone when you finish or stop.</li>
+            <li>The numbers you type.</li>
+            <li>Counts you both choose to keep. No names.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Goes to Presage</h3>
+          <ul>
+            <li>
+              The breathing rate and chest movement, as numbers, with technical details such as your IP
+              address.
+            </li>
+            <li>
+              Presage has Anthropic's AI write a summary of them. We don't show that summary, and we can't
+              turn it off.
+            </li>
+          </ul>
+        </div>
+      </div>
+      <p>
+        The person on camera reads this first and agrees by pressing the button themselves. Either of you can
+        stop at any moment. <a href="/terms">The full terms and privacy notice</a> is one short page.
+      </p>
+    </section>
+  );
+}
+
+function GetIt() {
+  return (
+    <section className="get" id="get">
+      <div>
+        <h2>Get the app</h2>
+        <p>You need:</p>
+        <ul>
+          <li>a Windows 10 or 11 PC with a webcam</li>
+          <li>
+            your own key from <a href={LINKS.presage}>Presage</a>, whose software measures the breathing
+          </li>
+          <li>an adult who says yes, or just yourself</li>
+        </ul>
+        {RELEASED ? (
+          <p className="buttons">
+            <a className="button" href={LINKS.installer}>
+              Download for Windows
+            </a>
+          </p>
+        ) : (
+          <p>
+            <b>The download opens on 26 December.</b>
+          </p>
+        )}
+      </div>
+      <div>
+        <h3>Windows will warn you</h3>
+        <p>
+          The app isn't signed, because a certificate costs money. Windows shows “Windows protected your PC”.
+          Choose <b>More info</b>, then <b>Run anyway</b>.
+        </p>
+        <h3>On a Mac or Linux</h3>
+        <p>
+          There's no installer, but it <a href={LINKS.runFromCode}>runs from the code</a>.
+        </p>
+        <h3>To remove it</h3>
+        <p>Uninstall it like any app. That deletes your key and your kept counts too.</p>
+      </div>
+    </section>
+  );
+}

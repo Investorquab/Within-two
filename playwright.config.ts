@@ -10,4 +10,15 @@ export default defineConfig({
   timeout: 60_000,
   expect: { timeout: 12_000 },
   use: { trace: 'off' },
+  projects: [
+    { name: 'app', testIgnore: 'web.spec.ts' },
+    {
+      name: 'web',
+      testMatch: 'web.spec.ts',
+      use: process.env.CHROMIUM
+        ? { launchOptions: { executablePath: process.env.CHROMIUM } }
+        : // GitHub's machines have Chrome already.
+          { channel: process.env.CI ? 'chrome' : undefined },
+    },
+  ],
 });
