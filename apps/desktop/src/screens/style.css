@@ -465,11 +465,22 @@ select {
   }
   .lead,
   .advice {
-    font-size: 18px;
-    margin-top: 12px;
+    font-size: 17px;
+    line-height: 1.35;
+    margin-top: 10px;
+  }
+  .button {
+    font-size: 17px;
+    padding: 12px 20px 9px;
   }
   .buttons {
-    margin-top: 20px;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .small {
+    font-size: 15px;
+    line-height: 1.35;
+    margin-top: 10px;
   }
   .page {
     padding-top: 2vh;

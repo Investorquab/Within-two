@@ -55,6 +55,8 @@ interface Parts {
   };
   chimes: Chimes;
   clock: Clock;
+  /** Seconds on that clock before an untouched session ends by itself. */
+  idle?: number;
 }
 
 /** Runs one session: turns the camera on and off, keeps time, and works out each count. */
@@ -125,7 +127,7 @@ export class Sitting {
     if (step === 'minute' && minute) {
       if (this.#goneSince !== null && now - this.#goneSince >= GONE) this.act({ do: 'left' });
       else if (now >= minute.start + MINUTE) this.act({ do: 'time up' });
-    } else if (isOpen(step) && now - this.#touched > IDLE) {
+    } else if (isOpen(step) && now - this.#touched > (this.parts.idle ?? IDLE)) {
       this.act({ do: 'stop', by: 'waiting' });
     }
     this.#countFinished(now);

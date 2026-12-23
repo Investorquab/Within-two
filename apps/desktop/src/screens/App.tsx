@@ -11,7 +11,7 @@ import { Ready } from './Ready.tsx';
 import { Recorder } from './recorder.ts';
 import { Settings } from './Settings.tsx';
 import { SittingScreen } from './SittingScreen.tsx';
-import { Sitting } from './sitting.ts';
+import { IDLE, Sitting } from './sitting.ts';
 import { makeClock } from './source.ts';
 
 declare global {
@@ -163,6 +163,8 @@ function OneSitting({ kind, about, camera, onHome, onChangeKey, onOpen }: Sittin
       source: () => (about.demo ? new DemoSource(clock, about.scene) : new LiveSource(camera)),
       recorder: new Recorder(),
       chimes: makeChimes(),
+      // A demo that runs faster shouldn't give up sooner.
+      idle: IDLE * about.speed,
     });
   });
   const view = useSyncExternalStore(sitting.subscribe, sitting.view);

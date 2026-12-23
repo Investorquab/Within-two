@@ -52,8 +52,9 @@ app.whenReady().then(() => {
     answer({ cancel: !/^(app|blob|data|devtools):/.test(request.url) });
   });
 
-  // Checking spelling would fetch a dictionary from Google, and there is nothing here to spell.
-  session.defaultSession.setSpellCheckerEnabled(false);
+  // Left alone, Electron fetches a spelling dictionary from Google the first time it starts. Turning
+  // the checker off is too late to stop that; having no languages isn't.
+  session.defaultSession.setSpellCheckerLanguages([]);
 
   const { width, height } = screen.getPrimaryDisplay().workAreaSize;
   const win = new BrowserWindow({
