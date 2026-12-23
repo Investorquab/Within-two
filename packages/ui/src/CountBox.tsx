@@ -1,11 +1,9 @@
-import { isWholeCount } from '@within-two/core';
 import { useId } from 'react';
 
 interface Props {
   label: string;
   value: string;
   onChange: (text: string) => void;
-  /** Called when Enter is pressed on a number that makes sense. */
   onEnter?: () => void;
   /** Says what's wrong, once there is something wrong to say. */
   problem?: string;
@@ -38,7 +36,7 @@ export function CountBox({ label, value, onChange, onEnter, problem, autoFocus }
           onKeyDown={(e) => {
             if (e.key === 'ArrowUp') step(1);
             else if (e.key === 'ArrowDown') step(-1);
-            else if (e.key === 'Enter' && isWholeCount(Number(value))) onEnter?.();
+            else if (e.key === 'Enter') onEnter?.();
             else return;
             e.preventDefault();
           }}
