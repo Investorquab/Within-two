@@ -43,6 +43,10 @@ export function Terms({
           Settings.
         </li>
         <li>Your Presage key, encrypted by your operating system.</li>
+        <li>
+          A small file of Presage's own, by which its software knows this computer. On Windows it's in
+          AppData\Local\Presage. It isn't ours, so uninstalling Within Two leaves it there.
+        </li>
       </ul>
 
       <h2>What is sent</h2>

@@ -54,22 +54,11 @@ jobs:
         env:
           # Presage can be reached from here, so a made-up key has to be turned down.
           WITHIN_TWO_ONLINE: 1
-      - name: List what Presage's library leaves on the computer
-        if: ${{ !cancelled() }}
+      - name: Uninstall it, and check what is left
+        if: ${{ !cancelled() && env.WITHIN_TWO_APP }}
         shell: pwsh
         run: |
           $since = (Get-Item 'apps/desktop/release/Within-Two-Setup.exe').LastWriteTime
-          $app = Split-Path $env:WITHIN_TWO_APP
-          Get-ChildItem $env:USERPROFILE, $env:ProgramData -Recurse -File -Force -ErrorAction SilentlyContinue |
-            Where-Object {
-              $_.LastWriteTime -gt $since -and -not $_.FullName.StartsWith($app) -and
-              $_.FullName -match 'presage|smartspectra|physiology|\\Microsoft\\(Crypto|Protect)\\'
-            } |
-            ForEach-Object { '{0,8} bytes  {1}' -f $_.Length, $_.FullName }
-          Get-ChildItem 'HKCU:\Software' | Where-Object Name -match 'presage|smartspectra' | ForEach-Object Name
-      - name: Uninstall it, and check that nothing is left
-        shell: pwsh
-        run: |
           $folder = Split-Path $env:WITHIN_TWO_APP
           $data = "$env:APPDATA\Within Two"
           New-Item -ItemType Directory -Force $data | Out-Null
@@ -78,6 +67,15 @@ jobs:
           for ($i = 0; $i -lt 40 -and ((Test-Path $env:WITHIN_TWO_APP) -or (Test-Path $data)); $i++) { Start-Sleep -Milliseconds 500 }
           if (Test-Path $env:WITHIN_TWO_APP) { throw 'The program is still there' }
           if (Test-Path $data) { throw 'The counts and the key are still there' }
+          # Presage's library keeps one file for itself, and our terms name it. Anything else would be news.
+          $left = Get-ChildItem $env:USERPROFILE, $env:ProgramData -Recurse -File -Force -ErrorAction SilentlyContinue |
+            Where-Object LastWriteTime -gt $since |
+            Where-Object FullName -match 'presage|smartspectra|physiology|within.two' |
+            Where-Object FullName -notmatch '\\Temp\\within-two-'
+          $left | ForEach-Object { '{0,8} bytes  {1}' -f $_.Length, $_.FullName }
+          if ($left | Where-Object FullName -notlike "$env:LOCALAPPDATA\Presage\*\device_keys.secure") {
+            throw 'These files are left behind, and our terms say nothing about them'
+          }
 
       - name: Keep it as a draft release
         shell: pwsh

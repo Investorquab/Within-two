@@ -171,7 +171,10 @@ function GetIt() {
           There's no installer, but it <a href={LINKS.runFromCode}>runs from the code</a>.
         </p>
         <h3>To remove it</h3>
-        <p>Uninstall it like any app. That deletes your key and your kept counts too.</p>
+        <p>
+          Uninstall it like any app. That deletes your key and your kept counts too. Presage's software leaves
+          one small file of its own, in AppData\Local\Presage.
+        </p>
       </div>
     </section>
   );
