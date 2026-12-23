@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from 'react';
 import type { KeySaved } from '../main/shared.ts';
 import { Frame } from './Frame.tsx';
+import { WebPage } from './WebPage.tsx';
 
 interface Props {
   onOpenPresage: () => void;
@@ -36,6 +37,9 @@ export function Key({ onOpenPresage, onTerms, onSave, onDone, onHome }: Props) {
           <p className="lead">
             Presage makes the software that measures breathing from the camera. The key tells them whose
             account to use.
+          </p>
+          <p className="small">
+            No key yet? Practise on <WebPage />.
           </p>
         </section>
         <section>

@@ -2,6 +2,7 @@ import { grade, type Kept, type Kind, VERDICT } from '@within-two/core';
 import { Dial } from '@within-two/ui';
 import { useEffect, useState } from 'react';
 import { Frame } from './Frame.tsx';
+import { WebPage } from './WebPage.tsx';
 
 interface Props {
   kept: Kept[];
@@ -37,7 +38,7 @@ export function Home({ kept, demo, problem, onBegin, onSettings, onOpenFeatures 
               <h2>The camera software can't start</h2>
               <p>
                 Windows N editions leave out a part it needs. Add the Media Feature Pack in Optional features,
-                restart the computer, then open this app again.
+                restart the computer, then open this app again. Until then you can practise on <WebPage />.
               </p>
               <p>
                 <button type="button" className="button button-plain" onClick={onOpenFeatures}>
@@ -56,7 +57,9 @@ export function Home({ kept, demo, problem, onBegin, onSettings, onOpenFeatures 
                   On your own
                 </button>
               </p>
-              <p className="small">You need a webcam, five minutes, and someone who says yes.</p>
+              <p className="small">
+                You need a webcam, five minutes, and someone who says yes. No webcam? Practise on <WebPage />.
+              </p>
             </>
           )}
         </section>

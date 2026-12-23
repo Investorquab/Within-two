@@ -2,6 +2,7 @@ import type { Kept } from '@within-two/core';
 
 /** Pages the app may open in the browser. The screens ask by name and can't open anything else. */
 export const PLACES = {
+  'web page': 'https://withintwo.vercel.app/',
   'presage account': 'https://physiology.presagetech.com/',
   'presage terms': 'https://presagetech.com/legal/terms-of-service',
   'presage privacy': 'https://presagetech.com/legal/privacy-policy',

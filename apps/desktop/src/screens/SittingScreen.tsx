@@ -7,6 +7,7 @@ import { WallClock } from './Home.tsx';
 import { Replay } from './Replay.tsx';
 import { Result } from './Result.tsx';
 import { PATIENCE, type View } from './sitting.ts';
+import { WebPage } from './WebPage.tsx';
 import { ADVICE, HELP } from './words.ts';
 
 export interface SittingProps {
@@ -89,6 +90,9 @@ function Step(props: SittingProps) {
         <Closing title="That's fine">
           <p className="lead">Nothing was recorded.</p>
           <HomeButton onHome={onHome} />
+          <p className="small">
+            You can still practise on <WebPage />.
+          </p>
         </Closing>
       );
     case 'check':
