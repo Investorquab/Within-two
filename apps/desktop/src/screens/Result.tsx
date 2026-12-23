@@ -29,7 +29,9 @@ export function Result({ view, revealed, onRevealed, onReplay }: Props) {
   const { session, seen } = view;
   const { minutes, kind } = session;
   const settled = seen.length === minutes.length;
-  const length = minutes.length * (FILL + PAUSE);
+  // A minute the camera wasn't sure of has nothing to show, so nobody waits for it.
+  const turns = seen.map(({ unclear }) => (unclear ? 0 : FILL + PAUSE));
+  const length = turns.reduce((all, turn) => all + turn, 0);
   const [still] = useState(() => typeof window !== 'undefined' && lessMotion());
   const at = useSeconds(settled && !revealed, length, onRevealed, { still });
   const done = revealed || at >= length;
@@ -49,11 +51,20 @@ export function Result({ view, revealed, onRevealed, onReplay }: Props) {
   const alone = kind === 'yourself';
   const by = second ? change(first, second) : null;
   const title = alone ? ownHeadline(grade(minutes[0]?.yours ?? null, first)) : headline(by);
-  const note = alone
-    ? 'Care assistants in training have to be within two breaths of the examiner.'
-    : by === null
+  const note = !alone
+    ? by === null
       ? "One of the minutes wasn't clear enough, so the two can't be compared."
-      : 'One person, two minutes. It shows what happened here, not a rule.';
+      : 'One person, two minutes. It shows what happened here, not a rule.'
+    : first.unclear
+      ? "The camera wasn't sure, so there's nothing to check your number against."
+      : minutes[0]?.yours === null
+        ? 'You lost count. Watch it back and count along with the marks, then have another go.'
+        : 'The nurse aide exam allows two breaths either way.';
+  const filled = (index: number): number => {
+    const from = index ? (turns[0] ?? 0) : 0;
+    if (done) return 1;
+    return seen[index]?.unclear ? Number(at >= from) : (at - from) / FILL;
+  };
 
   return (
     <main className={alone ? 'result result-alone' : 'result'}>
@@ -66,7 +77,7 @@ export function Result({ view, revealed, onRevealed, onReplay }: Props) {
         text={alone ? 'You counted yourself.' : 'You held their wrist and counted.'}
         minute={minutes[0] as Minute}
         seen={first}
-        filled={done ? 1 : at / FILL}
+        filled={filled(0)}
         shortcut={done}
       />
       {second && (
@@ -75,7 +86,7 @@ export function Result({ view, revealed, onRevealed, onReplay }: Props) {
           text="Same person, a moment later."
           minute={minutes[1] as Minute}
           seen={second}
-          filled={done ? 1 : (at - FILL - PAUSE) / FILL}
+          filled={filled(1)}
         />
       )}
       <aside data-shown={done}>
@@ -83,8 +94,8 @@ export function Result({ view, revealed, onRevealed, onReplay }: Props) {
           <>
             <h2>The shortcut</h2>
             <p>
-              Counting 15 seconds and multiplying by four would have given {either(shortcut(first.breaths))},
-              depending on when you started.
+              Counting 15 seconds and multiplying by four would have said {either(shortcut(first.breaths))},
+              depending on when you started. The full minute had {first.breaths.length}.
             </p>
           </>
         )}

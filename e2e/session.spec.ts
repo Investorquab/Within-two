@@ -122,7 +122,7 @@ test('one minute on your own, with nothing kept', async () => {
   await title(page, 'Count in your head');
   await button(page, 'I lost count').click();
   await title(page, 'No grade this time');
-  await expect(page.getByText('You lost count')).toBeVisible();
+  await expect(page.getByText('Watch it back and count along with the marks')).toBeVisible();
   await inspect(page, 'result on your own');
   await button(page, 'Finish').click();
   await button(page, "Don't keep").click();

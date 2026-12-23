@@ -99,7 +99,8 @@ export function Replay({ view, speed, onBack }: { view: View; speed: number; onB
         </p>
         {camera.rate !== null && !camera.unclear && (
           <p className="small">
-            Presage's own rate for this minute: {camera.rate.toFixed(1)}. It has to agree with the marks.
+            Presage's own rate was {camera.rate.toFixed(1)} a minute. If it didn't match the marks, there'd be
+            no grade.
           </p>
         )}
       </section>

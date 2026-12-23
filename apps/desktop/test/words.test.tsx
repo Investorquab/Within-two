@@ -168,7 +168,9 @@ describe('the result', () => {
     expect(text).toContain('One person, two minutes. It shows what happened here, not a rule.');
     expect(text).toContain('Within two');
     expect(text).toContain('Outside two');
-    expect(text).toMatch(/multiplying by four would have given 16 or 20, depending on when you started/);
+    expect(text).toContain(
+      'would have said 16 or 20, depending on when you started. The full minute had 17.',
+    );
   });
 
   it("doesn't compare when a minute wasn't clear, and says why", () => {
@@ -194,6 +196,14 @@ describe('the result', () => {
       session: { ...v.session, minutes: v.session.minutes.map((m) => ({ ...m, yours: null })) },
     };
     expect(result(lost)).toContain('You lost count');
+  });
+
+  it('says what to do about a minute on your own that has no grade', () => {
+    const alone = (camera: CameraCount, yours: number | null) =>
+      result(view('result', 1, { seen: [camera] }, { kind: 'yourself', minutes: [{ start: 100, yours }] }));
+    expect(alone(seen(17), 16)).toContain('The nurse aide exam allows two breaths either way.');
+    expect(alone(seen(17), null)).toContain('Watch it back and count along with the marks');
+    expect(alone(seen(4, 'dropped'), 16)).toContain("there's nothing to check your number against");
   });
 });
 

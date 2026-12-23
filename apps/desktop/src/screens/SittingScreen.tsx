@@ -6,7 +6,7 @@ import { Frame } from './Frame.tsx';
 import { WallClock } from './Home.tsx';
 import { Replay } from './Replay.tsx';
 import { Result } from './Result.tsx';
-import { PATIENCE, type View } from './sitting.ts';
+import type { View } from './sitting.ts';
 import { WebPage } from './WebPage.tsx';
 import { ADVICE, HELP } from './words.ts';
 
@@ -261,7 +261,9 @@ function Waiting({
                 {ready === 'anyway' ? 'Carry on anyway' : button}
               </button>
             </p>
-            <p className="small">The space bar works too.</p>
+            <p className="small" data-shown={ready !== 'no'}>
+              The space bar works too.
+            </p>
           </>
         )}
       </section>
@@ -291,11 +293,13 @@ function Waiting({
           ) : (
             <>
               <p>
-                {framing === 'ok' ? 'Good. Hold still while it settles, about 45 seconds.' : ADVICE[framing]}
+                {framing !== 'ok'
+                  ? ADVICE[framing]
+                  : ready === 'anyway'
+                    ? 'Still not clear. A light in front and a plain, light top usually help.'
+                    : 'Good. Hold still while it settles, about 45 seconds.'}
               </p>
-              {ready === 'anyway' && (
-                <p>It's been {PATIENCE} seconds. You can carry on, but you may not get an answer.</p>
-              )}
+              {ready === 'anyway' && <p>You can carry on, but you may not get an answer.</p>}
             </>
           ))}
       </section>
