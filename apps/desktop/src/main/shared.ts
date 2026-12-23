@@ -1,0 +1,44 @@
+import type { Kept } from '@within-two/core';
+
+/** Pages the app may open in the browser. The screens ask by name and can't open anything else. */
+export const PLACES = {
+  'presage account': 'https://physiology.presagetech.com/',
+  'presage terms': 'https://presagetech.com/legal/terms-of-service',
+  'presage privacy': 'https://presagetech.com/legal/privacy-policy',
+  issues: 'https://github.com/Investorquab/Within-two/issues',
+  code: 'https://github.com/Investorquab/Within-two',
+  'camera settings': 'ms-settings:privacy-webcam',
+  'optional features': 'ms-settings:optionalfeatures',
+} as const;
+
+export type Place = keyof typeof PLACES;
+
+/** How a key was put away. "for now" means this computer can't encrypt it, so it's forgotten on closing. */
+export type KeySaved = 'saved' | 'for now' | 'not a key';
+
+/** What the screens know from the start. */
+export interface About {
+  version: string;
+  platform: string;
+  /** The made-up signal and drawing, for looking around without a camera or a key. */
+  demo: boolean;
+  /** Only with the demo: how many times faster the clock runs, and what goes wrong. Used by the tests. */
+  speed: number;
+  scene: string;
+  /** Why the camera software couldn't be loaded, or null. */
+  sdkProblem: string | null;
+}
+
+/** Everything the screens can ask of the main process. Nothing here ever returns the key. */
+export interface Bridge {
+  getAbout(): Promise<About>;
+  hasKey(): Promise<boolean>;
+  saveKey(text: string): Promise<KeySaved>;
+  forgetKey(): Promise<void>;
+  kept(): Promise<Kept[]>;
+  keep(entry: Kept): Promise<boolean>;
+  forgetKept(): Promise<void>;
+  open(place: Place): Promise<void>;
+  /** Stops the computer from dimming the screen while a session runs. */
+  stayAwake(on: boolean): Promise<void>;
+}

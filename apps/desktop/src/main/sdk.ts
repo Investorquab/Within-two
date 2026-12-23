@@ -1,0 +1,49 @@
+import path from 'node:path';
+import { app, type BrowserWindow, ipcMain } from 'electron';
+import { guarded, type PortMessage } from './guard.ts';
+
+const LIBRARY: Record<string, string> = {
+  win32: 'smartspectra_capi.dll',
+  linux: 'libsmartspectra_capi.so',
+  darwin: 'libsmartspectra_capi.dylib',
+};
+
+/** Connects a window to the SmartSpectra SDK. Returns why it couldn't, or null when it's ready. */
+export function connectSdk(win: BrowserWindow, readKey: () => string | null): string | null {
+  if (app.isPackaged) {
+    // Native libraries can't be loaded from inside the app's archive, so the installer puts them beside it.
+    process.env.SMARTSPECTRA_CAPI_PATH = path.join(
+      process.resourcesPath,
+      'smartspectra',
+      LIBRARY[process.platform] ?? '',
+    );
+  }
+  try {
+    const { bindSmartSpectraIpc } =
+      require('@smartspectra/node-sdk/main') as typeof import('@smartspectra/node-sdk/main');
+    // Listeners run in the order they were added, so this one sees the port before the SDK does.
+    ipcMain.on('smartspectra:attach', (event) => {
+      const [port] = event.ports;
+      if (!port) return;
+      const on = port.on.bind(port) as (
+        name: string,
+        listener: (message: PortMessage) => void,
+      ) => typeof port;
+      port.on = ((name: string, listener: (message: PortMessage) => void) =>
+        on(name, (message) => {
+          const allowed = name === 'message' ? guarded(message, readKey()) : message;
+          if (allowed) listener(allowed);
+        })) as typeof port.on;
+    });
+    let problem: string | null = null;
+    bindSmartSpectraIpc(win, {
+      logger: (level, text) => {
+        if (level !== 'info') console.error(`SmartSpectra: ${text}`);
+        if (/preconfigure failed/.test(text)) problem = text;
+      },
+    });
+    return problem;
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error);
+  }
+}

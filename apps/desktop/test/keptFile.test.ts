@@ -1,0 +1,61 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import type { Kept } from '@within-two/core';
+import { beforeEach, expect, it } from 'vitest';
+import { KeptFile } from '../src/main/keptFile.ts';
+
+const entry = (yours: number): Kept => ({
+  day: '2026-12-24',
+  kind: 'someone',
+  minutes: [
+    { yours, camera: 17 },
+    { yours: null, camera: null },
+  ],
+});
+let file: string;
+
+beforeEach(() => {
+  file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'within-two-')), 'kept-counts.json');
+});
+
+it('keeps counts in order, and only what was agreed', () => {
+  const kept = new KeptFile(file);
+  kept.add({ ...entry(16), name: 'Ama', video: 'blob:1' });
+  kept.add(entry(18));
+  expect(new KeptFile(file).list()).toEqual([entry(16), entry(18)]);
+  expect(fs.readFileSync(file, 'utf8')).not.toMatch(/Ama|blob|name|video/);
+});
+
+it.each([null, 'text', {}, { ...entry(16), day: 'yesterday' }, { ...entry(16), minutes: 'none' }])(
+  "won't keep %j",
+  (bad) => {
+    const kept = new KeptFile(file);
+    expect(kept.add(bad)).toBe(false);
+    expect(kept.list()).toEqual([]);
+  },
+);
+
+it('starts again from a damaged file, and skips entries it cannot read', () => {
+  fs.writeFileSync(file, '{"half": ');
+  expect(new KeptFile(file).list()).toEqual([]);
+  fs.writeFileSync(file, JSON.stringify([entry(16), 'rubbish']));
+  expect(new KeptFile(file).list()).toEqual([entry(16)]);
+});
+
+it('holds the latest 200', () => {
+  fs.writeFileSync(file, JSON.stringify(Array.from({ length: 200 }, () => entry(10))));
+  const kept = new KeptFile(file);
+  kept.add(entry(20));
+  const all = kept.list();
+  expect(all).toHaveLength(200);
+  expect(all.at(-1)).toEqual(entry(20));
+});
+
+it('deletes everything', () => {
+  const kept = new KeptFile(file);
+  kept.add(entry(16));
+  kept.clear();
+  expect(kept.list()).toEqual([]);
+  expect(fs.readdirSync(path.dirname(file))).toEqual([]);
+});

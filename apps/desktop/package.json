@@ -1,0 +1,25 @@
+{
+  "name": "@within-two/desktop",
+  "productName": "Within Two",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Practise counting someone's breathing, with a webcam counting at the same time.",
+  "author": "Investorquab",
+  "homepage": "https://github.com/Investorquab/Within-two",
+  "main": "dist/main.cjs",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "npm run build && electron .",
+    "demo": "npm run build && electron . --demo",
+    "installer": "npm run build && electron-builder --win --x64 --publish never"
+  },
+  "dependencies": {
+    "@smartspectra/node-sdk": "3.5.0"
+  },
+  "devDependencies": {
+    "@within-two/core": "*",
+    "@within-two/ui": "*",
+    "electron": "43.10.1",
+    "electron-builder": "26.18.0"
+  }
+}

@@ -1,0 +1,123 @@
+import path from 'node:path';
+import {
+  app,
+  BrowserWindow,
+  type IpcMainInvokeEvent,
+  ipcMain,
+  Menu,
+  powerSaveBlocker,
+  protocol,
+  safeStorage,
+  screen,
+  session,
+  shell,
+} from 'electron';
+import { KeptFile } from './keptFile.ts';
+import { KeyStore } from './key.ts';
+import { HOME, servePage } from './pages.ts';
+import { connectSdk } from './sdk.ts';
+import { type About, PLACES } from './shared.ts';
+
+const demo = process.argv.includes('--demo');
+const speed = demo ? Number(process.env.WITHIN_TWO_SPEED) || 1 : 1;
+const scene = demo ? (process.env.WITHIN_TWO_SCENE ?? '') : '';
+
+app.setName('Within Two');
+// Two copies would fight over the camera.
+if (!app.requestSingleInstanceLock()) app.quit();
+if (process.platform !== 'darwin') Menu.setApplicationMenu(null);
+
+protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true } }]);
+
+app.whenReady().then(() => {
+  const folder = app.getPath('userData');
+  const key = new KeyStore(path.join(folder, 'presage-key'), safeStorage);
+  const kept = new KeptFile(path.join(folder, 'kept-counts.json'));
+
+  protocol.handle('app', (request) => servePage(request.url, path.join(__dirname, 'screens')));
+
+  // The camera picture is the only thing a page may ask for, and only our own page.
+  const ours = (url: string | undefined) => url?.startsWith(HOME) ?? false;
+  session.defaultSession.setPermissionCheckHandler(
+    (_page, permission, origin, details) =>
+      permission === 'media' && ours(origin) && details.mediaType !== 'audio',
+  );
+  session.defaultSession.setPermissionRequestHandler((_page, permission, answer, details) => {
+    const types = 'mediaTypes' in details ? (details.mediaTypes ?? []) : [];
+    answer(permission === 'media' && ours(details.requestingUrl) && types.join() === 'video');
+  });
+
+  // The page has no business on the network. The SDK does its own talking, from this process.
+  session.defaultSession.webRequest.onBeforeRequest((request, answer) => {
+    answer({ cancel: !/^(app|blob|data|devtools):/.test(request.url) });
+  });
+
+  // Checking spelling would fetch a dictionary from Google, and there is nothing here to spell.
+  session.defaultSession.setSpellCheckerEnabled(false);
+
+  const { width, height } = screen.getPrimaryDisplay().workAreaSize;
+  const win = new BrowserWindow({
+    width: Math.min(1360, width),
+    height: Math.min(860, height),
+    minWidth: 960,
+    minHeight: 560,
+    show: false,
+    backgroundColor: '#a8c6e8',
+    title: 'Within Two',
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.cjs'),
+      contextIsolation: true,
+      sandbox: true,
+      nodeIntegration: false,
+      autoplayPolicy: 'no-user-gesture-required',
+      spellcheck: false,
+      // A minute is a minute, even if something else is in front of the window.
+      backgroundThrottling: false,
+    },
+  });
+  const about: About = {
+    version: app.getVersion(),
+    platform: process.platform,
+    demo,
+    speed,
+    scene,
+    sdkProblem: demo ? null : connectSdk(win, () => key.read()),
+  };
+
+  const answer = (name: string, reply: (value: unknown) => unknown) =>
+    ipcMain.handle(name, (event: IpcMainInvokeEvent, value: unknown) => {
+      if (event.senderFrame !== win.webContents.mainFrame || !ours(event.senderFrame?.url)) {
+        throw new Error('Not from our page');
+      }
+      return reply(value);
+    });
+  answer('about', () => about);
+  answer('has key', () => key.read() !== null);
+  answer('save key', (text) => key.save(String(text)));
+  answer('forget key', () => key.forget());
+  answer('kept', () => kept.list());
+  answer('keep', (entry) => kept.add(entry));
+  answer('forget kept', () => kept.clear());
+  answer('open', (place) => {
+    const url = Object.hasOwn(PLACES, String(place)) ? PLACES[place as keyof typeof PLACES] : null;
+    if (url) return shell.openExternal(url);
+  });
+  let blocker: number | null = null;
+  answer('stay awake', (on) => {
+    if (blocker !== null) powerSaveBlocker.stop(blocker);
+    blocker = on === true ? powerSaveBlocker.start('prevent-display-sleep') : null;
+  });
+
+  // The window only ever shows our own page.
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  win.webContents.on('will-navigate', (event) => event.preventDefault());
+  win.webContents.on('will-attach-webview', (event) => event.preventDefault());
+  win.once('ready-to-show', () => win.show());
+  app.on('second-instance', () => {
+    if (win.isMinimized()) win.restore();
+    win.focus();
+  });
+  void win.loadURL(`${HOME}index.html`);
+});
+
+app.on('window-all-closed', () => app.quit());
