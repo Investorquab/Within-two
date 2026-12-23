@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import { inspect } from './inspect.ts';
 import { button, files, holding, type Opened, open, sitDown, title } from './open.ts';
@@ -23,6 +24,17 @@ test('loads the SmartSpectra SDK and asks for a key before anyone sits down', as
   await button(page, 'Save key').click();
   await expect(page.getByText("That doesn't look like a key.")).toBeVisible();
   expect(await page.evaluate(() => window.withinTwo.hasKey())).toBe(false);
+});
+
+test("says what to do when Presage's library can't start", async () => {
+  test.skip(Boolean(process.env.WITHIN_TWO_APP), 'The installed app always uses the library beside it');
+  const nowhere = path.resolve('nowhere/smartspectra_capi.library');
+  app = await open({ demo: false, env: { SMARTSPECTRA_CAPI_PATH: nowhere } });
+  const { page } = app;
+  await title(page, "The camera software can't start");
+  await expect(button(page, 'Count someone')).toHaveCount(0);
+  await expect(page.getByText(nowhere)).toBeVisible();
+  await inspect(page, 'no library');
 });
 
 test('sends the picture to the real SDK, and says so when Presage turns the key down @online', async () => {

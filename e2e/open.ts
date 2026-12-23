@@ -30,6 +30,7 @@ interface Options {
   scene?: string;
   folder?: string;
   switches?: string[];
+  env?: Record<string, string>;
 }
 
 /**
@@ -56,6 +57,7 @@ export async function open(options: Options = {}): Promise<Opened> {
       ...{ TMPDIR: temporary, TEMP: temporary, TMP: temporary },
       WITHIN_TWO_SPEED: String(speed),
       WITHIN_TWO_SCENE: scene,
+      ...options.env,
     },
     stdio: ['ignore', 'pipe', 'pipe'],
   });

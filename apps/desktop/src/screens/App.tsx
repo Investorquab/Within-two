@@ -54,6 +54,7 @@ export function App({ about }: { about: About }) {
           kept={kept}
           demo={about.demo}
           problem={about.sdkProblem}
+          windows={about.platform === 'win32'}
           onBegin={(chosen) => {
             setKind(chosen);
             go(hasKey || about.demo ? 'ready' : 'key');

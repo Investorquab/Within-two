@@ -110,6 +110,19 @@ describe('the person on camera is told', () => {
   });
 });
 
+const home = (problem: string | null, windows: boolean) =>
+  words(
+    <Home
+      kept={[]}
+      demo={false}
+      problem={problem}
+      windows={windows}
+      onBegin={nothing}
+      onSettings={nothing}
+      onOpenFeatures={nothing}
+    />,
+  );
+
 const results: [string, View][] = [
   ['a change', view('result', 2, { seen: [seen(17), seen(14)] })],
   ['no change', view('result', 2, { seen: [seen(17), seen(17)] })],
@@ -126,19 +139,9 @@ describe('no health claims and no marks out of ten', () => {
       (step): [string, string] => [step, show(view(step, step === 'tell' ? 1 : 0))],
     ),
     ...results.map(([name, v]): [string, string] => [`result: ${name}`, result(v)]),
-    [
-      'home',
-      words(
-        <Home
-          kept={[]}
-          demo={false}
-          problem={null}
-          onBegin={nothing}
-          onSettings={nothing}
-          onOpenFeatures={nothing}
-        />,
-      ),
-    ],
+    ['home', home(null, true)],
+    ['home without the library, on Windows', home('It said no.', true)],
+    ['home without the library, elsewhere', home('It said no.', false)],
     [
       'ready',
       words(<Ready kind="someone" demo={false} onNext={nothing} onBack={nothing} onHome={nothing} />),
