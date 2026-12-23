@@ -127,26 +127,26 @@ test('sits down with a fake camera, and turns it off again on Stop', async () =>
     // Remember every camera the page is given, to ask about it afterwards.
     const { mediaDevices } = navigator;
     const ask = mediaDevices.getUserMedia.bind(mediaDevices);
-    const given: MediaStreamTrack[] = [];
+    const given: { track: MediaStreamTrack; first: string }[] = [];
     Object.assign(window, { given });
     mediaDevices.getUserMedia = async (wanted) => {
       const stream = await ask(wanted);
-      given.push(...stream.getTracks());
+      given.push(...stream.getTracks().map((track) => ({ track, first: track.readyState })));
       return stream;
     };
   });
-  const states = () =>
+  const cameras = () =>
     page.evaluate(() =>
-      (window as unknown as { given: MediaStreamTrack[] }).given.map(
-        (track) => `${track.kind} ${track.readyState}`,
+      (window as unknown as { given: { track: MediaStreamTrack; first: string }[] }).given.map(
+        ({ track, first }) => `${track.kind} ${first}, now ${track.readyState}`,
       ),
     );
   await sitDown(page);
-  await expect(page.locator('video')).toBeVisible();
-  expect(await states()).toEqual(['video live']);
+  // Not "still live": Presage may turn down the made-up key at once, and that turns it off as well.
+  await expect.poll(cameras).toHaveLength(1);
   await page.keyboard.press('Escape');
   await title(page, 'Stopped');
-  expect(await states()).toEqual(['video ended']);
+  expect(await cameras()).toEqual(['video live, now ended']);
 
   // Straight out again, before the camera has had time to come on.
   await button(page, 'Home').click();
@@ -154,5 +154,5 @@ test('sits down with a fake camera, and turns it off again on Stop', async () =>
   await page.keyboard.press('Escape');
   await title(page, 'Stopped');
   await page.waitForTimeout(1500);
-  expect((await states()).every((state) => state === 'video ended')).toBe(true);
+  expect((await cameras()).filter((camera) => !camera.endsWith('now ended'))).toEqual([]);
 });
