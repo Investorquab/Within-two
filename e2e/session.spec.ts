@@ -1,0 +1,284 @@
+import fs from 'node:fs';
+import http from 'node:http';
+import type { AddressInfo } from 'node:net';
+import path from 'node:path';
+import { expect, test } from '@playwright/test';
+import { inspect } from './inspect.ts';
+import { button, files, type Opened, open, sitDown, title } from './open.ts';
+
+let app: Opened;
+test.afterEach(async () => app?.close());
+
+/** Words that would give the first minute away. */
+const GIVES_AWAY = /breath|respirat|inhale|exhale|lung/i;
+
+test('two minutes, from the first screen to keeping the numbers', async () => {
+  app = await open();
+  const { page, folder } = app;
+  await title(page, "Count someone's breathing");
+  await inspect(page, 'home');
+  await button(page, 'Count someone').click();
+  await title(page, 'Before they sit down');
+  await inspect(page, 'before they sit down');
+  await button(page, 'Call them over').click();
+  await title(page, "You'll be on camera for about four minutes");
+  await inspect(page, 'agree');
+  await button(page, "I'm 18 or over and I agree").click();
+
+  await title(page, 'Ready when you are');
+  await expect(page.locator('video')).toBeVisible();
+  await expect(page.getByText('Measuring', { exact: true })).toBeVisible();
+  await inspect(page, 'check');
+  expect(await page.innerText('body')).not.toMatch(GIVES_AWAY);
+  await button(page, 'Start the first minute').click();
+  await title(page, 'Fingers on the wrist');
+  await expect(page.locator('video')).toHaveCount(0);
+  expect(await page.innerText('body')).not.toMatch(GIVES_AWAY);
+
+  await title(page, 'What did you get?');
+  await expect(page.getByLabel('Your count')).toBeFocused();
+  await inspect(page, 'count');
+  expect(await page.innerText('body')).not.toMatch(GIVES_AWAY);
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('A whole number from 1 to 60.')).toBeVisible();
+  await page.keyboard.type('16');
+  await page.keyboard.press('Enter');
+
+  await title(page, 'Now say it');
+  await expect(page.getByText("I'm going to count your breathing for one minute.")).toBeVisible();
+  await inspect(page, 'tell');
+  await button(page, 'Start the second minute').click();
+  await title(page, 'Count again');
+  await page.getByLabel('Your count').fill('18');
+  await button(page, 'See how you did').click();
+
+  await expect(page.getByRole('heading', { level: 1, name: /once they were told$/ })).toBeVisible();
+  await expect(page.getByText('Camera off')).toHaveCount(0);
+  await expect(button(page, 'Watch it back')).toBeEnabled();
+  await inspect(page, 'result');
+  const [first] = await page.locator('.dial-number').allInnerTexts();
+
+  await button(page, 'Watch it back').click();
+  await title(page, 'Watch it back');
+  await expect(page.locator('video')).toBeVisible();
+  await expect(button(page, 'Play again')).toBeVisible();
+  await inspect(page, 'watch it back');
+  await expect(page.locator('.dial-mark')).toHaveCount(Number(first));
+  await page.getByRole('slider', { name: 'Second' }).fill('30');
+  const half = await page.locator('.dial-mark').count();
+  expect(half).toBeGreaterThan(5);
+  expect(half).toBeLessThan(Number(first));
+  await button(page, 'Told first').click();
+  await expect(button(page, 'Play again')).toBeVisible();
+  await button(page, 'Back to the result').click();
+  // Seen once, so it doesn't play all over again.
+  await expect(button(page, 'Watch it back')).toBeEnabled({ timeout: 500 });
+
+  await button(page, 'Finish').click();
+  await title(page, 'The video is gone');
+  await inspect(page, 'finish');
+  expect(files(folder).filter((file) => file.endsWith('kept-counts.json'))).toEqual([]);
+  await button(page, 'Keep').click();
+  await expect(page.getByText(/Not told when: you 16, camera \d+/)).toBeVisible();
+  await inspect(page, 'home with counts');
+
+  const kept = JSON.parse(fs.readFileSync(path.join(folder, 'kept-counts.json'), 'utf8'));
+  expect(kept).toHaveLength(1);
+  expect(Object.keys(kept[0]).sort()).toEqual(['day', 'kind', 'minutes']);
+  expect(kept[0].minutes.map((minute: object) => Object.keys(minute).sort())).toEqual([
+    ['camera', 'yours'],
+    ['camera', 'yours'],
+  ]);
+
+  // No piece of the video ever reached the disk. A recording starts with these four bytes.
+  const recordings = files(folder).filter((file) =>
+    fs.readFileSync(file).includes(Buffer.from([0x1a, 0x45, 0xdf, 0xa3])),
+  );
+  expect(recordings).toEqual([]);
+
+  await button(page, 'Settings').click();
+  await inspect(page, 'settings');
+  await button(page, 'Delete all counts').click();
+  await expect(page.getByText('None kept.')).toBeVisible();
+  expect(files(folder).some((file) => file.endsWith('kept-counts.json'))).toBe(false);
+  await button(page, 'Terms and privacy').click();
+  await inspect(page, 'terms');
+});
+
+test('one minute on your own, with nothing kept', async () => {
+  app = await open();
+  const { page, folder } = app;
+  await sitDown(page, 'yourself');
+  await button(page, 'Start the first minute').click();
+  await title(page, 'Count in your head');
+  await button(page, 'I lost count').click();
+  await title(page, 'No grade this time');
+  await expect(page.getByText('You lost count')).toBeVisible();
+  await inspect(page, 'result on your own');
+  await button(page, 'Finish').click();
+  await button(page, "Don't keep").click();
+  await title(page, "Count someone's breathing");
+  expect(files(folder).some((file) => file.endsWith('kept-counts.json'))).toBe(false);
+});
+
+test('works from the keyboard alone, and nobody agrees by leaning on the space bar', async () => {
+  app = await open();
+  const { page } = app;
+  const tabTo = async (name: string) => {
+    for (let i = 0; i < 12; i++) {
+      if (await button(page, name).evaluate((element) => element === document.activeElement)) return;
+      await page.keyboard.press('Tab');
+    }
+    throw new Error(`Tab never reached "${name}"`);
+  };
+  await tabTo('Count someone');
+  await page.keyboard.press('Enter');
+  await tabTo('Call them over');
+  await page.keyboard.press('Enter');
+  await tabTo("I'm 18 or over and I agree");
+  await page.keyboard.press('Space');
+  await title(page, "You'll be on camera for about four minutes");
+  await page.keyboard.press('Enter');
+
+  await title(page, 'Ready when you are');
+  await page.keyboard.press('Space');
+  await title(page, 'What did you get?');
+  await page.keyboard.type('17');
+  await page.keyboard.press('Enter');
+  await title(page, 'Now say it');
+  await expect(button(page, 'Start the second minute')).toBeEnabled();
+  await page.keyboard.press('Space');
+  await title(page, 'What did you get?');
+  await page.keyboard.press('Escape');
+  await title(page, 'Stopped');
+});
+
+test('stops at every step, and says what happens to the numbers', async () => {
+  app = await open({ speed: 25 });
+  const { page } = app;
+  const steps: [string, () => Promise<unknown>][] = [
+    ['Getting a clear picture', async () => {}],
+    ['Fingers on the wrist', () => button(page, 'Start the first minute').click()],
+    ['What did you get?', () => button(page, 'Start the first minute').click()],
+    [
+      'Now say it',
+      async () => {
+        await button(page, 'Start the first minute').click();
+        await page.getByLabel('Your count').fill('16');
+        await button(page, 'Next').click();
+      },
+    ],
+  ];
+  for (const [at, reach] of steps) {
+    await sitDown(page);
+    await reach();
+    await title(page, at);
+    await button(page, 'Stop').click();
+    await title(page, 'Stopped');
+    await expect(page.getByText('The video is gone and nothing is kept.')).toBeVisible();
+    await expect(page.locator('video')).toHaveCount(0);
+    await button(page, 'Home').click();
+  }
+  await inspect(page, 'home');
+});
+
+test('takes no for an answer', async () => {
+  app = await open();
+  const { page } = app;
+  await button(page, 'Count someone').click();
+  await button(page, 'Call them over').click();
+  await button(page, 'No thanks').click();
+  await title(page, "That's fine");
+  await expect(page.getByText('Nothing was recorded.')).toBeVisible();
+  await inspect(page, 'declined');
+});
+
+test('gives no grade when the camera is unsure', async () => {
+  app = await open({ scene: 'unsure' });
+  const { page } = app;
+  await sitDown(page);
+  await expect(button(page, 'Start the first minute')).toBeDisabled();
+  await expect(button(page, 'Carry on anyway')).toBeEnabled();
+  await expect(page.getByText('you may not get an answer')).toBeVisible();
+  await button(page, 'Carry on anyway').click();
+  await page.getByLabel('Your count').fill('16');
+  await button(page, 'Next').click();
+  await button(page, 'Carry on anyway').click();
+  await page.getByLabel('Your count').fill('16');
+  await button(page, 'See how you did').click();
+  await title(page, 'No comparison this time');
+  await expect(page.getByText('Not clear enough')).toHaveCount(2);
+  await inspect(page, 'result without a grade');
+  await button(page, 'Watch it back').click();
+  await expect(page.getByText("This minute wasn't clear enough, so nothing is marked.")).toBeVisible();
+  await expect(page.locator('.dial-mark')).toHaveCount(0);
+});
+
+test('starts a minute again when they leave the picture', async () => {
+  app = await open({ scene: 'leaves', speed: 12 });
+  const { page } = app;
+  await sitDown(page);
+  await button(page, 'Start the first minute').click();
+  await expect(page.getByText("They left the picture, so that minute didn't count.")).toBeVisible();
+  await inspect(page, 'left the picture');
+});
+
+const TROUBLE = [
+  ['no camera', 'No camera found', 'Try again'],
+  ['camera busy', 'The camera is in use', 'Try again'],
+  ['camera blocked', 'The camera is blocked', 'Open camera settings'],
+  ['key refused', "Presage didn't accept the key", 'Change the key'],
+  ['no credit', 'No Presage credits left', 'Open Presage'],
+  ['offline', "Can't reach Presage", 'Try again'],
+  ['stuck', 'The camera software stopped', 'Try again'],
+] as const;
+for (const [scene, heading, way] of TROUBLE) {
+  test(`says what to do: ${scene}`, async () => {
+    app = await open({ scene: `trouble: ${scene}` });
+    const { page } = app;
+    await sitDown(page);
+    await title(page, heading);
+    await expect(button(page, way)).toBeVisible();
+    await inspect(page, scene);
+    expect(await page.innerText('body')).not.toMatch(GIVES_AWAY);
+    if (scene === 'key refused') {
+      await button(page, way).click();
+      await title(page, 'Add your Presage key');
+      await inspect(page, 'key');
+    } else {
+      await button(page, 'Stop').click();
+      await title(page, 'Stopped');
+    }
+  });
+}
+
+test('the demo talks to nobody', async () => {
+  const asked: string[] = [];
+  const proxy = http
+    .createServer((request, reply) => {
+      asked.push(request.url ?? '');
+      reply.writeHead(502).end();
+    })
+    .on('connect', (request, socket) => {
+      asked.push(request.url ?? '');
+      socket.end();
+    })
+    .listen(0, '127.0.0.1');
+  await new Promise((resolve) => proxy.once('listening', resolve));
+  app = await open({ switches: [`--proxy-server=127.0.0.1:${(proxy.address() as AddressInfo).port}`] });
+  const { page } = app;
+  await sitDown(page, 'yourself');
+  await button(page, 'Start the first minute').click();
+  await title(page, 'What did you get?');
+  // Even a page that tried couldn't reach anything.
+  const reached = await page.evaluate(() =>
+    fetch('https://example.com/').then(
+      () => true,
+      () => false,
+    ),
+  );
+  expect(reached).toBe(false);
+  await page.waitForTimeout(3000);
+  proxy.close();
+  expect(asked).toEqual([]);
+});
