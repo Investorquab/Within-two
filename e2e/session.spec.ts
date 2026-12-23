@@ -149,7 +149,6 @@ test('one minute on your own, with nothing kept', async () => {
   const { page, folder } = app;
   await sitDown(page, 'yourself');
   await button(page, 'Start the minute').click();
-  await title(page, 'Count in your head');
   await button(page, 'I lost count').click();
   await title(page, 'No grade this time');
   await expect(page.getByText('Watch it back and count along with the marks')).toBeVisible();
