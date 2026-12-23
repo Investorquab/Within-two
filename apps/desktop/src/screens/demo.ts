@@ -1,6 +1,9 @@
 import { chestAt, type DrawPerson, loadPerson } from '@within-two/ui';
 import type { Clock, Listener, Source, Trouble } from './source.ts';
 
+/** Seconds someone who walked off stays away. */
+const AWAY = 20;
+
 /**
  * A drawing that breathes and a made-up signal, so every screen can be seen without a camera, a key
  * or a connection. The screens always say so. It also plays the things that go wrong, for the tests.
@@ -11,7 +14,8 @@ export class DemoSource implements Source {
   #from: number;
   #sentTo: number;
   #ratedTo: number;
-  #gone = false;
+  /** When they walked off, until they are back. */
+  #left: number | null = null;
   #stopped = false;
   #timers: ReturnType<typeof setInterval>[] = [];
   #stream: MediaStream | null = null;
@@ -57,7 +61,7 @@ export class DemoSource implements Source {
   /** The person in the demo breathes more slowly once they've been told, like most people in the studies. */
   minute(index: number): void {
     if (index === 1) this.#gap = 4.25;
-    if (this.scene === 'leaves') this.#gone = true;
+    if (this.scene === 'leaves') this.#left = this.clock.now();
   }
 
   #send(listener: Listener): void {
@@ -68,13 +72,13 @@ export class DemoSource implements Source {
       const wander = 0.35 * Math.sin(n * 2.1) + 0.2 * Math.sin(n * 0.7);
       this.#tops.push((this.#tops.at(-1) as number) + this.#gap + wander);
     }
-    listener.framing(this.#gone ? 'no face' : this.scene === 'dark' ? 'too dark' : 'ok');
-    if (this.#gone) {
+    if (this.#left !== null && now - this.#left > AWAY) this.#left = null;
+    if (this.#left !== null) {
+      listener.framing('no face');
       this.#sentTo = this.#ratedTo = now;
-      // They come back after a while.
-      if (now - this.#from > 80) this.#gone = false;
       return;
     }
+    listener.framing(this.scene === 'dark' ? 'too dark' : 'ok');
 
     const upperTrace = [];
     for (let at = this.#sentTo + 1 / 30; at <= now; at += 1 / 30) {
