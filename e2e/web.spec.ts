@@ -90,7 +90,7 @@ for (const [size, options] of Object.entries(SIZES)) {
 
     await title(page, 'You missed one');
     await expect(
-      page.getByText('There were five. One out in 20 seconds is three out over a minute'),
+      page.getByText('You counted 4 and there were 5. One out every 20 seconds is three out after a minute'),
     ).toBeVisible();
     await pass(page, 2);
     await expect(page.locator('.dial-mark')).toHaveCount(5);

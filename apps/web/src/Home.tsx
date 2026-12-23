@@ -47,8 +47,8 @@ function Allowance() {
   return (
     <figure className="allowance">
       <figcaption>
-        <b>Either one uses up all the exam allows</b>
-        Average distance from the right number, in breaths a minute
+        <b>Each one costs about two breaths</b>
+        Average difference, in breaths a minute
       </figcaption>
       <div className="allowance-plot">
         <p className="allowance-band">The exam allows two either way</p>

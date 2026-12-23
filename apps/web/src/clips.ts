@@ -24,10 +24,10 @@ export const CLIPS: [Clip, ...Clip[]] = [
   },
   {
     seconds: 20,
-    tops: [1.8, 4.7, 8.4, 11.2, 14.9, 18.2],
-    intro: 'Same again, but breathing less deeply and less evenly.',
+    tops: [1.8, 4.2, 9, 11.3, 15.4, 18.2],
+    intro: 'Same again, but breathing less deeply and much less evenly.',
     next: 'Try the full minute',
-    drawn: { jumper: MOSS, depth: 0.42 },
+    drawn: { jumper: MOSS, depth: 0.38 },
   },
   {
     seconds: 60,

@@ -30,8 +30,8 @@ export function Home({ kept, demo, problem, onBegin, onSettings, onOpenFeatures 
         <section>
           <h1>Count someone's breathing</h1>
           <p className="lead">
-            For one minute, the way nurses do it. A camera counts too, so afterwards you both know who was
-            right.
+            Count for a full minute while a camera counts too. The nurse aide exam allows two breaths either
+            way.
           </p>
           {problem ? (
             <div className="trouble" role="alert">

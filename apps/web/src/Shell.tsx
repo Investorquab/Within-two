@@ -15,10 +15,11 @@ export function Shell({ children }: { children: ReactNode }) {
           <a className="wide-only" href="/#app">
             How it works
           </a>
-          <a href="/#get">Get the app</a>
-          <a className="wide-only" href="/judges">
-            For judges
+          {/* The app is for a PC, so a phone only gets the link it can use. */}
+          <a className="wide-only" href="/#get">
+            Get the app
           </a>
+          <a href="/judges">For judges</a>
         </nav>
       </header>
       {children}

@@ -6,11 +6,11 @@ it('needs the exact number in a short clip, and says what a miss would mean over
   expect(verdict(5, 5, 20).title).toBe('Exactly right');
   expect(verdict(4, 5, 20)).toEqual({
     title: 'You missed one',
-    text: 'There were five. One out in 20 seconds is three out over a minute, and the exam allows two.',
+    text: 'You counted 4 and there were 5. One out every 20 seconds is three out after a minute, and the exam allows two.',
   });
   expect(verdict(7, 5, 20)).toEqual({
     title: 'Two too many',
-    text: 'There were five. Two out in 20 seconds is six out over a minute, and the exam allows two.',
+    text: 'You counted 7 and there were 5. Two out every 20 seconds is six out after a minute, and the exam allows two.',
   });
 });
 

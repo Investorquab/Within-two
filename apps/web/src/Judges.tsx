@@ -3,7 +3,7 @@ import { Shell } from './Shell.tsx';
 
 const WORK = [
   ['The live camera goes into the SmartSpectra SDK', 'apps/desktop/src/screens/live.ts'],
-  ['Your key is added on the way, so the screens never hold it', 'apps/desktop/src/main/guard.ts'],
+  ['Your key is added on the way, and no screen can read it back', 'apps/desktop/src/main/guard.ts'],
   ['The chest movement becomes counted breaths', 'packages/core/src/breaths.ts'],
   [
     "Presage's own rate and its confidence decide whether a minute can be graded",
@@ -100,6 +100,10 @@ export function Judges() {
         <ul>
           <li>It needs light, a person sitting still and about 45 seconds to settle.</li>
           <li>One person and two minutes prove nothing about people in general. The result says so.</li>
+          <li>
+            The person on camera has read that they'll be counted, only not when. The studies compared people
+            who knew with people who didn't, so being told may change less here.
+          </li>
           <li>
             The installer is for Windows and isn't signed. On a Mac or Linux the app runs from the code.
           </li>

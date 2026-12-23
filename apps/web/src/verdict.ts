@@ -3,8 +3,8 @@ import { inWords } from '@within-two/core';
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /**
- * What to say about a count. A short clip needs the exact number, because one breath missed in 20
- * seconds is three over a minute. The full minute gets the exam's rule.
+ * What to say about a count. A short clip needs the exact number: one breath missed every 20 seconds
+ * is three after a minute. The full minute gets the exam's rule.
  */
 export function verdict(yours: number, breaths: number, seconds: number): { title: string; text: string } {
   const apart = yours - breaths;
@@ -23,6 +23,6 @@ export function verdict(yours: number, breaths: number, seconds: number): { titl
   const over = Math.round((far * 60) / seconds);
   return {
     title,
-    text: `There were ${inWords(breaths)}. ${capital(inWords(far))} out in ${seconds} seconds is ${inWords(over)} out over a minute, and the exam allows two.`,
+    text: `You counted ${yours} and there were ${breaths}. ${capital(inWords(far))} out every ${seconds} seconds is ${inWords(over)} out after a minute, and the exam allows two.`,
   };
 }

@@ -145,7 +145,7 @@ export function Challenge() {
               </button>
             ) : (
               <p className="rule">
-                Care assistants in training have to be within two breaths of the examiner.
+                US nurse aides can be examined on this. Two breaths out is the most they're allowed.
               </p>
             )}
           </>
