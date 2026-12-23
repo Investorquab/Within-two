@@ -53,8 +53,8 @@ describe('whether being told changed anything', () => {
 describe('a minute on your own', () => {
   it.each([
     [15, 'The same as the camera'],
-    [14, 'One breath under the camera'],
-    [17, 'Two breaths over the camera'],
+    [14, 'One breath fewer than the camera'],
+    [17, 'Two breaths more than the camera'],
   ])('%i against 15: %s', (yours, words) => expect(ownHeadline(grade(yours, camera(15)))).toBe(words));
 
   it('says when there is no grade', () =>

@@ -20,7 +20,7 @@ export function ownHeadline({ apart }: Grade): string {
   if (apart === null) return 'No grade this time';
   if (apart === 0) return 'The same as the camera';
   const far = Math.abs(apart);
-  return `${capital(inWords(far))} ${far === 1 ? 'breath' : 'breaths'} ${apart < 0 ? 'under' : 'over'} the camera`;
+  return `${capital(inWords(far))} ${far === 1 ? 'breath' : 'breaths'} ${apart < 0 ? 'fewer' : 'more'} than the camera`;
 }
 
 export const VERDICT: Record<Verdict, string> = {
@@ -31,8 +31,7 @@ export const VERDICT: Record<Verdict, string> = {
   'no grade': 'No grade',
 };
 
-export const WHY_NO_GRADE: Record<Unclear | 'lost count', string> = {
-  'lost count': "You lost count, so there's nothing to compare.",
+export const WHY_UNCLEAR: Record<Unclear, string> = {
   dropped: 'The signal dropped out during this minute.',
   unsure: "The camera wasn't sure enough. A light in front and a plain, light top usually help.",
   disagree: "The marks and Presage's own rate didn't agree, so neither is used.",
