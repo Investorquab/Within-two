@@ -145,7 +145,8 @@ function GetIt() {
         <ul>
           <li>a Windows 10 or 11 PC with a webcam</li>
           <li>
-            your own key from <a href={LINKS.presage}>Presage</a>, whose software measures the breathing
+            your own key from <a href={LINKS.presage}>Presage</a>, whose software measures the breathing.
+            Their trial is free and needs no credit card
           </li>
           <li>an adult who says yes, or just yourself</li>
         </ul>
