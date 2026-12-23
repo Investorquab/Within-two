@@ -1,0 +1,8 @@
+{
+  "name": "within-two-installer",
+  "private": true,
+  "description": "The tool that makes the Windows installer. It has a folder of its own so that running the app from the code doesn't install it.",
+  "dependencies": {
+    "electron-builder": "26.18.0"
+  }
+}

@@ -11,7 +11,7 @@
     "build": "node build.mjs",
     "start": "npm run build && electron .",
     "demo": "npm run build && electron . --demo",
-    "installer": "npm run build && electron-builder --win --x64 --publish never"
+    "installer": "npm run build && npm ci --prefix installer && node installer/node_modules/electron-builder/cli.js --win --x64 --publish never"
   },
   "dependencies": {
     "@smartspectra/node-sdk": "3.5.0",
@@ -20,7 +20,6 @@
   "devDependencies": {
     "@within-two/core": "*",
     "@within-two/ui": "*",
-    "electron": "43.10.1",
-    "electron-builder": "26.18.0"
+    "electron": "43.10.1"
   }
 }
