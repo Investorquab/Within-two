@@ -143,6 +143,13 @@ export const holding = (folder: string, bytes: string | Buffer): string[] =>
     }
   });
 
+/** Every web address the browser half of the app asked for, from the log it wrote. */
+export const asked = (log: string): string[] => {
+  const { events } = JSON.parse(fs.readFileSync(log, 'utf8')) as { events: unknown[] };
+  expect(events.length).toBeGreaterThan(0);
+  return [...new Set(JSON.stringify(events).match(/https?:\/\/[^"\\ ]+/g))];
+};
+
 /** Every file under a folder. */
 export const files = (folder: string): string[] =>
   fs

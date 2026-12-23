@@ -1,3 +1,7 @@
+import dgram from 'node:dgram';
+import { once } from 'node:events';
+import net from 'node:net';
+import os from 'node:os';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import { inspect } from './inspect.ts';
@@ -128,6 +132,40 @@ test('keeps the page away from the key, the system and the web', async () => {
   expect(await page.evaluate(() => `${location.href} ${document.querySelector('h1')?.textContent}`)).toBe(
     "app://within-two/index.html Count someone's breathing",
   );
+});
+
+test("can't call anybody over WebRTC", async () => {
+  // It goes around the part of the browser that blocks every other request, over UDP and over TCP.
+  let calls = 0;
+  const udp = dgram.createSocket('udp4').on('message', () => calls++);
+  const tcp = net.createServer((caller) => {
+    calls++;
+    caller.on('error', () => {}).destroy();
+  });
+  await Promise.all([once(udp.bind(0), 'listening'), once(tcp.listen(0, '0.0.0.0'), 'listening')]);
+  const here = Object.values(os.networkInterfaces())
+    .flat()
+    .find((one) => one?.family === 'IPv4' && !one.internal)?.address;
+  const address = here ?? '127.0.0.1';
+  const servers = [
+    { urls: `stun:${address}:${udp.address().port}` },
+    { urls: `turn:${address}:${(tcp.address() as net.AddressInfo).port}?transport=tcp` },
+  ].map((server) => ({ ...server, username: 'anyone', credential: 'anything' }));
+  app = await open({ env: { NO_PROXY: address, no_proxy: address } });
+  const found = await app.page.evaluate(async (iceServers) => {
+    const call = new RTCPeerConnection({ iceServers });
+    const addresses: string[] = [];
+    call.onicecandidate = ({ candidate }) => candidate && addresses.push(candidate.candidate);
+    call.createDataChannel('anything');
+    await call.setLocalDescription(await call.createOffer());
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    return addresses;
+  }, servers);
+  udp.close();
+  tcp.close();
+  expect(calls).toBe(0);
+  // Not even this computer's own address, which it would hand to a page that asks.
+  expect(found).toEqual([]);
 });
 
 test('sits down with a fake camera, and turns it off again on Stop', async () => {

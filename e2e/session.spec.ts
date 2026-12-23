@@ -1,10 +1,10 @@
+import { once } from 'node:events';
 import fs from 'node:fs';
-import http from 'node:http';
-import type { AddressInfo } from 'node:net';
+import os from 'node:os';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import { inspect } from './inspect.ts';
-import { button, files, holding, type Opened, open, sitDown, title } from './open.ts';
+import { asked, button, files, holding, type Opened, open, sitDown, title } from './open.ts';
 
 let app: Opened;
 test.afterEach(async () => app?.close());
@@ -335,20 +335,9 @@ test('starts again when the page crashes, instead of leaving a dead window', asy
 });
 
 test('the demo talks to nobody', async () => {
-  const asked: string[] = [];
-  const proxy = http
-    .createServer((request, reply) => {
-      asked.push(request.url ?? '');
-      reply.writeHead(502).end();
-    })
-    .on('connect', (request, socket) => {
-      asked.push(request.url ?? '');
-      socket.end();
-    })
-    .listen(0, '127.0.0.1');
-  await new Promise((resolve) => proxy.once('listening', resolve));
-  app = await open({ switches: [`--proxy-server=127.0.0.1:${(proxy.address() as AddressInfo).port}`] });
-  const { page } = app;
+  const log = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'within-two-network-')), 'log.json');
+  app = await open({ switches: [`--log-net-log=${log}`] });
+  const { page, child } = app;
   await sitDown(page, 'yourself');
   await button(page, 'Start the minute').click();
   await title(page, 'What did you get?');
@@ -360,7 +349,10 @@ test('the demo talks to nobody', async () => {
     ),
   );
   expect(reached).toBe(false);
-  await page.waitForTimeout(3000);
-  proxy.close();
-  expect(asked).toEqual([]);
+  await page.waitForTimeout(2000);
+  // The log is only whole once the app has closed by itself.
+  const closed = once(child, 'exit');
+  await page.close();
+  await closed;
+  expect(asked(log)).toEqual([]);
 });

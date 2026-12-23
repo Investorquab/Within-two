@@ -29,7 +29,11 @@ if (process.platform !== 'darwin') Menu.setApplicationMenu(null);
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true } }]);
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
+  // Left alone, Electron fetches a spelling dictionary from Google the first time it starts. Turning
+  // the checker off is too late to stop that; having no languages isn't, if it comes before anything else.
+  session.defaultSession.setSpellCheckerLanguages([]);
+
   const folder = app.getPath('userData');
   const key = new KeyStore(path.join(folder, 'presage-key'), safeStorage);
   const kept = new KeptFile(path.join(folder, 'kept-counts.json'));
@@ -51,10 +55,11 @@ app.whenReady().then(() => {
   session.defaultSession.webRequest.onBeforeRequest((request, answer) => {
     answer({ cancel: !/^(app|blob|data|devtools):/.test(request.url) });
   });
-
-  // Left alone, Electron fetches a spelling dictionary from Google the first time it starts. Turning
-  // the checker off is too late to stop that; having no languages isn't.
-  session.defaultSession.setSpellCheckerLanguages([]);
+  // WebRTC goes around that check. Below it's told to use nothing but a proxy, and this one isn't there.
+  await session.defaultSession.setProxy({
+    proxyRules: 'http://127.0.0.1:1',
+    proxyBypassRules: '<-loopback>',
+  });
 
   const { width, height } = screen.getPrimaryDisplay().workAreaSize;
   const win = new BrowserWindow({
@@ -114,6 +119,7 @@ app.whenReady().then(() => {
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (event) => event.preventDefault());
   win.webContents.on('will-attach-webview', (event) => event.preventDefault());
+  win.webContents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
 
   // A page that crashes leaves a dead window. Start it again, unless that is what just made it crash.
   let restarted = 0;
