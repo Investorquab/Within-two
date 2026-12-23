@@ -46,6 +46,19 @@ export async function inspect(page: Page, name: string) {
       })
       .map((element) => `${element.tagName} "${element.textContent?.slice(0, 40)}"`),
   );
+  // Words that ended up behind something else, like a paragraph that runs on under a button.
+  const covered = await page.evaluate(() =>
+    [...document.querySelectorAll('button, h1, h2, h3, p, dt, dd')]
+      .filter((element) => {
+        const words = document.createRange();
+        words.selectNodeContents(element);
+        return [...words.getClientRects()].some(({ left, top, width, height }) => {
+          const [front] = document.elementsFromPoint(left + width / 2, top + height / 2);
+          return front && !front.contains(element) && !element.contains(front);
+        });
+      })
+      .map((element) => `${element.tagName} "${element.textContent?.slice(0, 40)}"`),
+  );
   // Nobody should have to scroll to see what they agree to.
   for (const size of [SMALLEST, ...FULL]) {
     await page.setViewportSize(size);
@@ -57,4 +70,5 @@ export async function inspect(page: Page, name: string) {
   }
   await page.setViewportSize(before);
   expect(outside, `parts of "${name}" outside a small window`).toEqual([]);
+  expect(covered, `words of "${name}" covered in a small window`).toEqual([]);
 }

@@ -48,7 +48,7 @@ export function Ready({ kind, demo, onNext, onBack, onHome }: Props) {
           <p>
             {alone
               ? 'Face the camera, with your face and chest in the picture. Have the light in front of you, and wear a plain, light top.'
-              : 'They face the camera, light in front of them, face and chest in the picture. A plain, light top helps. You sit to the side, out of the picture.'}
+              : 'They face the camera, light in front of them, face and chest in the picture. A plain, light top helps. You sit out of the picture.'}
           </p>
           <button type="button" className="button result-next" onClick={onNext}>
             {alone ? "I'm ready" : 'Call them over'}
