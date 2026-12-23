@@ -13,6 +13,7 @@ node_modules/
 dist/
 out/
 release/
+apps/desktop/build/runtime/
 coverage/
 test-results/
 playwright-report/
