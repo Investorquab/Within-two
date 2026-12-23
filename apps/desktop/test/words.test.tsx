@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { Home } from '../src/screens/Home.tsx';
 import { Key } from '../src/screens/Key.tsx';
 import { Ready } from '../src/screens/Ready.tsx';
-import { either, Result } from '../src/screens/Result.tsx';
+import { aboutShortcut, Result } from '../src/screens/Result.tsx';
 import { SittingScreen } from '../src/screens/SittingScreen.tsx';
 import type { View } from '../src/screens/sitting.ts';
 import type { Framing, Trouble } from '../src/screens/source.ts';
@@ -212,9 +212,10 @@ describe('the result', () => {
 });
 
 it.each([
-  [[16, 20, 16, 16], '16 or 20'],
-  [[16, 16, 16, 16], '16'],
-  [[20, 12, 16, 16], '12, 16 or 20'],
-])('lists %j as "%s"', (all, text) => {
-  expect(either(all)).toBe(text);
+  [[4, 5, 4, 4], 'said 16 or 20, depending on when you started. The full minute had 17.'],
+  [[5, 3, 4, 4], 'said 12, 16 or 20, depending on when you started. The full minute had 16.'],
+  [[4, 4, 4, 4], "worked this time. Miss one breath, though, and you're four out."],
+])('says what the shortcut does with %j breaths a quarter', (quarters, text) => {
+  const breaths = quarters.flatMap((count, q) => Array.from({ length: count }, (_, i) => 15 * q + 1 + 2 * i));
+  expect(aboutShortcut(breaths)).toBe(`Counting 15 seconds and multiplying by four would have ${text}`);
 });

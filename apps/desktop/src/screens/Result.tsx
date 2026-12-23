@@ -93,10 +93,7 @@ export function Result({ view, revealed, onRevealed, onReplay }: Props) {
         {!first.unclear && (
           <>
             <h2>The shortcut</h2>
-            <p>
-              Counting 15 seconds and multiplying by four would have said {either(shortcut(first.breaths))},
-              depending on when you started. The full minute had {first.breaths.length}.
-            </p>
+            <p>{aboutShortcut(first.breaths)}</p>
           </>
         )}
         <button type="button" className="button result-next" onClick={onReplay} disabled={!done}>
@@ -162,8 +159,11 @@ function Watch({ title, text, minute, seen, filled, shortcut }: WatchProps) {
   );
 }
 
-/** "16", "16 or 20", "12, 16 or 20" */
-export function either(all: number[]): string {
-  const each = [...new Set(all)].sort((a, b) => a - b).map(String);
-  return each.length < 2 ? each.join() : `${each.slice(0, -1).join(', ')} or ${each.at(-1)}`;
+/** What 15 seconds times four would have said. The four quarters can only agree when it's right. */
+export function aboutShortcut(breaths: number[]): string {
+  const said = [...new Set(shortcut(breaths))].sort((a, b) => a - b);
+  const how = 'Counting 15 seconds and multiplying by four would have';
+  if (said.length === 1) return `${how} worked this time. Miss one breath, though, and you're four out.`;
+  const either = `${said.slice(0, -1).join(', ')} or ${said.at(-1)}`;
+  return `${how} said ${either}, depending on when you started. The full minute had ${breaths.length}.`;
 }
