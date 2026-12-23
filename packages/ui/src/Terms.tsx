@@ -45,6 +45,10 @@ export function Terms({
         <li>Your Presage key, encrypted by your operating system.</li>
         <li>Which camera to use, if you picked one in Settings.</li>
         <li>
+          If a school or employer looks after this computer, its backups can include these files. The video is
+          never one of them.
+        </li>
+        <li>
           A small file of Presage's own, by which its software knows this computer. On Windows it's in
           AppData\Local\Presage. It isn't ours, so uninstalling Within Two leaves it there.
         </li>
