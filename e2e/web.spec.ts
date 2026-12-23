@@ -19,7 +19,10 @@ test.beforeAll(async () => {
 });
 test.afterAll(() => site.close());
 
-/** Opens a page, and keeps everything that goes wrong on it, a blocked script or an outside request included. */
+/**
+ * Opens a page with its clock standing still, so time only passes when a test says so. Keeps
+ * everything that goes wrong on it, a blocked script or an outside request included.
+ */
 async function visit(
   browser: Browser,
   at: string,
@@ -37,6 +40,7 @@ async function visit(
   await page.clock.install();
   await page.goto(new URL(at, address).href);
   await page.evaluate(() => document.fonts.ready);
+  await hold(page);
   return { page, problems };
 }
 
@@ -49,6 +53,13 @@ const pass = async (page: Page, seconds: number) => {
   await page.clock.fastForward(seconds * 1000);
   await page.clock.runFor(50);
 };
+const hold = async (page: Page) => page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+/** The accessibility check waits on the page's own clock. */
+const readable = async (page: Page, name: string) => {
+  await page.clock.resume();
+  await accessible(page, name);
+  await hold(page);
+};
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 
 for (const [size, options] of Object.entries(SIZES)) {
@@ -56,7 +67,7 @@ for (const [size, options] of Object.entries(SIZES)) {
     const { page, problems } = await visit(browser, '/', options);
     const box = page.getByLabel('How many did you count?');
     await title(page, 'Count my breathing');
-    await accessible(page, 'ready');
+    await readable(page, 'ready');
 
     await button(page, 'Start the clock').click();
     await pass(page, 4);
@@ -65,7 +76,7 @@ for (const [size, options] of Object.entries(SIZES)) {
     // The watch and the count have to be in view together, or nobody could count.
     await expect(page.locator('.hero .dial')).toBeInViewport({ ratio: 0.97 });
     await expect(page.locator('.count-box')).toBeInViewport({ ratio: 1 });
-    await accessible(page, 'counting');
+    await readable(page, 'counting');
     await pass(page, 17);
     await expect(box).toHaveValue('4');
     await expect(button(page, 'Check my count')).toBeInViewport({ ratio: 1 });
@@ -73,7 +84,7 @@ for (const [size, options] of Object.entries(SIZES)) {
     await box.fill('');
     await button(page, 'Check my count').click();
     await expect(page.getByText('A whole number, 1 or more.')).toBeVisible();
-    await accessible(page, 'asking');
+    await readable(page, 'asking');
     await box.fill('4');
     await button(page, 'Check my count').click();
 
@@ -83,7 +94,7 @@ for (const [size, options] of Object.entries(SIZES)) {
     ).toBeVisible();
     await pass(page, 2);
     await expect(page.locator('.dial-mark')).toHaveCount(5);
-    await accessible(page, 'result');
+    await readable(page, 'result');
     await button(page, 'Watch it back').click();
     await pass(page, 7);
     await expect(page.locator('.dial-mark')).toHaveCount(2);
@@ -109,7 +120,7 @@ for (const [size, options] of Object.entries(SIZES)) {
     for (const at of ['/', '/judges', '/terms']) {
       const { page, problems } = await visit(browser, at, options);
       await page.locator('footer').scrollIntoViewIfNeeded();
-      await accessible(page, at);
+      await readable(page, at);
       expect(await sideways(page), at).toBe(0);
       expect(problems, at).toEqual([]);
     }
