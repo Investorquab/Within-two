@@ -50,10 +50,18 @@ export interface Size {
   height: number;
 }
 
-/** Presage's points on a face at one moment, as shares of the picture or as pixels. */
+/** Where a face is at one moment: its middle and its lowest point, as shares of the picture or as pixels. */
 export interface Face {
   at: number;
-  points: { x: number; y: number }[];
+  middle: number;
+  chin: number;
+}
+
+/** All the cut needs from Presage's points on a face. What the face looks like isn't kept. */
+export function whereabouts(at: number, points: { x: number; y: number }[]): Face | null {
+  if (!points.length) return null;
+  const middle = points.reduce((sum, { x }) => sum + x, 0) / points.length;
+  return { at, middle, chin: Math.max(...points.map(({ y }) => y)) };
 }
 
 /** A square part of the picture, in whole pixels. */
@@ -71,11 +79,10 @@ const SMALLEST = 240;
  * gets, so no face ends up on the web page.
  */
 export function belowChin(faces: Face[], { width, height }: Size): Square {
-  const points = faces.flatMap((face) => face.points);
-  if (!points.length) throw new Error('Presage found no face in this part of the film.');
-  const pixels = points.some(({ x, y }) => x > 2 || y > 2);
+  if (!faces.length) throw new Error('Presage found no face in this part of the film.');
+  const pixels = faces.some(({ middle, chin }) => middle > 2 || chin > 2);
   const [across, down] = pixels ? [1, 1] : [width, height];
-  const chin = Math.max(...points.map(({ y }) => y * down));
+  const chin = down * Math.max(...faces.map((face) => face.chin));
   // Films need even numbers of pixels.
   const even = (n: number) => 2 * Math.floor(n / 2);
   const y = even(chin + 0.03 * height) + 2;
@@ -85,10 +92,7 @@ export function belowChin(faces: Face[], { width, height }: Size): Square {
       `Only ${Math.max(0, height - y)} pixels are left below the chin. Film from further away.`,
     );
   }
-  const middles = faces
-    .filter((face) => face.points.length)
-    .map((face) => (across * face.points.reduce((sum, { x }) => sum + x, 0)) / face.points.length)
-    .sort((a, b) => a - b);
+  const middles = faces.map((face) => across * face.middle).sort((a, b) => a - b);
   const middle = middles[middles.length >> 1] as number;
   return { x: even(Math.min(width - size, Math.max(0, middle - size / 2))), y, size };
 }

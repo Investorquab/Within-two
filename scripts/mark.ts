@@ -4,7 +4,8 @@
 //
 // Presage watches the whole film and finds the breaths. The clip is the stretch that begins and ends most
 // clearly between two breaths, cut off below the chin, without sound. --after 40 only looks beyond the first
-// 40 seconds. What Presage said is kept next to the film, so cutting again doesn't ask it twice.
+// 40 seconds. What Presage said about the breathing, and where the chin was, is kept next to the film, so
+// cutting again doesn't ask it twice.
 //
 // It needs ffmpeg. GitHub runs it in .github/workflows/mark.yml, so the key never leaves GitHub.
 import { execFileSync } from 'node:child_process';
@@ -20,7 +21,7 @@ import {
   SmartSpectraErrorCode as Trouble,
 } from '@smartspectra/node-sdk';
 import { type BreathingMessage, type Signal, SignalLog } from '@within-two/core';
-import { belowChin, chooseCut, type Face } from './cut.ts';
+import { belowChin, chooseCut, type Face, whereabouts } from './cut.ts';
 
 const FPS = 30;
 /** Presage reports these about a single frame. Every other error ends the session. */
@@ -131,8 +132,8 @@ async function watch(file: string, length: number): Promise<Seen> {
     log.add(breathing, stamp / 1e6);
     for (const { timestamp, value } of face?.landmarks ?? []) {
       const points = (value ?? []).map(({ x = 0, y = 0 }) => ({ x, y }));
-      // The outline is enough: the chin is the lowest point, and the middle is the average.
-      faces.push({ at: Number(timestamp ?? stamp) / 1e6, points });
+      const where = whereabouts(Number(timestamp ?? stamp) / 1e6, points);
+      if (where) faces.push(where);
     }
   });
   const hints = new Map<string, number>();

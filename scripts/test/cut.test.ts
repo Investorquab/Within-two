@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { every, rates, steady, wave } from '../../packages/core/test/wave.ts';
-import { belowChin, chooseCut, type Face } from '../cut.ts';
+import { belowChin, chooseCut, whereabouts } from '../cut.ts';
 
 describe('where to cut', () => {
   it('begins and ends at the bottom, between two breaths', () => {
@@ -46,14 +46,7 @@ describe('where to cut', () => {
 });
 
 describe('what to show', () => {
-  const face = (chin: number, middle = 0.5, at = 1): Face => ({
-    at,
-    points: [
-      { x: middle - 0.1, y: chin - 0.3 },
-      { x: middle + 0.1, y: chin - 0.3 },
-      { x: middle, y: chin },
-    ],
-  });
+  const face = (chin: number, middle = 0.5) => ({ at: 1, middle, chin });
   const wide = { width: 1920, height: 1080 };
   const tall = { width: 1080, height: 1920 };
 
@@ -78,10 +71,7 @@ describe('what to show', () => {
 
   it('understands pixels as well as shares', () => {
     const shares = [face(0.4, 0.55)];
-    const pixels = shares.map(({ at, points }) => ({
-      at,
-      points: points.map(({ x, y }) => ({ x: x * 1920, y: y * 1080 })),
-    }));
+    const pixels = [face(0.4 * 1080, 0.55 * 1920)];
     expect(belowChin(pixels, wide)).toEqual(belowChin(shares, wide));
   });
 
@@ -92,7 +82,16 @@ describe('what to show', () => {
 
   it('refuses rather than show a face or a smudge', () => {
     expect(() => belowChin([], wide)).toThrow('no face');
-    expect(() => belowChin([{ at: 1, points: [] }], wide)).toThrow('no face');
     expect(() => belowChin([face(0.9)], wide)).toThrow('further away');
+  });
+
+  it('keeps two numbers of a face, and nothing of what it looks like', () => {
+    const outline = [
+      { x: 0.4, y: 0.1 },
+      { x: 0.6, y: 0.1 },
+      { x: 0.5, y: 0.4 },
+    ];
+    expect(whereabouts(7, outline)).toEqual({ at: 7, middle: 0.5, chin: 0.4 });
+    expect(whereabouts(7, [])).toBeNull();
   });
 });
