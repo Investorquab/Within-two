@@ -27,3 +27,6 @@ jobs:
       # Drives the real app window and the built web page. Tests marked @online talk to Presage and only run on
       # Windows.
       - run: xvfb-run -a npx playwright test --grep-invert @online
+      # Without --no-sandbox, which the tests need on some machines. Still running after 30 seconds is a pass.
+      - name: Start the demo the way the README says
+        run: timeout 30 xvfb-run -a npm run app:demo || test $? = 124
