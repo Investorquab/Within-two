@@ -1,0 +1,105 @@
+import type { Kept } from '@within-two/core';
+import { useEffect, useState } from 'react';
+import type { Place } from '../main/shared.ts';
+import { Frame } from './Frame.tsx';
+import { Counts } from './Home.tsx';
+
+interface Props {
+  version: string;
+  hasKey: boolean;
+  kept: Kept[];
+  camera: string | null;
+  onCamera: (id: string | null) => void;
+  onChangeKey: () => void;
+  onForgetKey: () => void;
+  onForgetKept: () => void;
+  onTerms: () => void;
+  onOpen: (place: Place) => void;
+  onHome: () => void;
+}
+
+export function Settings(props: Props) {
+  const { version, hasKey, kept, camera, onCamera, onOpen, onHome } = props;
+  const [cameras, setCameras] = useState<MediaDeviceInfo[]>([]);
+  useEffect(() => {
+    void navigator.mediaDevices
+      .enumerateDevices()
+      .then((all) => setCameras(all.filter((device) => device.kind === 'videoinput')))
+      .catch(() => {});
+  }, []);
+
+  return (
+    <Frame
+      onHome={onHome}
+      actions={
+        <button type="button" className="link" onClick={onHome}>
+          Back
+        </button>
+      }
+    >
+      <main className="page settings">
+        <section>
+          <h1>Settings</h1>
+          <p className="buttons buttons-stacked">
+            <button type="button" className="link" onClick={props.onTerms}>
+              Terms and privacy
+            </button>
+            <button type="button" className="link" onClick={() => onOpen('issues')}>
+              Report a problem
+            </button>
+            <button type="button" className="link" onClick={() => onOpen('code')}>
+              Source code and licences
+            </button>
+          </p>
+          <p className="small">Version {version}</p>
+        </section>
+        <section>
+          <h2>
+            <label htmlFor="camera">Camera</label>
+          </h2>
+          <select id="camera" value={camera ?? ''} onChange={(e) => onCamera(e.target.value || null)}>
+            <option value="">{cameras.length ? 'The first one found' : 'No camera found'}</option>
+            {cameras.map((device, i) => (
+              <option key={device.deviceId} value={device.deviceId}>
+                {device.label || `Camera ${i + 1}`}
+              </option>
+            ))}
+          </select>
+
+          <h2>Presage key</h2>
+          <p>{hasKey ? 'A key is in place. It is never shown again.' : 'No key yet.'}</p>
+          <p className="buttons">
+            <button type="button" className="button button-plain button-small" onClick={props.onChangeKey}>
+              {hasKey ? 'Change the key' : 'Add a key'}
+            </button>
+            {hasKey && (
+              <button type="button" className="button button-plain button-small" onClick={props.onForgetKey}>
+                Forget the key
+              </button>
+            )}
+          </p>
+
+          {kept.length > 0 ? (
+            <>
+              <Counts kept={[...kept].reverse()} />
+              <p className="buttons">
+                <button
+                  type="button"
+                  className="button button-plain button-small"
+                  onClick={props.onForgetKept}
+                >
+                  Delete all counts
+                </button>
+              </p>
+            </>
+          ) : (
+            <>
+              <h2>Your counts</h2>
+              <p>None kept.</p>
+            </>
+          )}
+        </section>
+      </main>
+    </Frame>
+  );
+}

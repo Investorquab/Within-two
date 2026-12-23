@@ -1,0 +1,204 @@
+import type { CameraCount, Session, Step } from '@within-two/core';
+import type { ReactElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { Home } from '../src/screens/Home.tsx';
+import { Key } from '../src/screens/Key.tsx';
+import { Ready } from '../src/screens/Ready.tsx';
+import { either, Result } from '../src/screens/Result.tsx';
+import { SittingScreen } from '../src/screens/SittingScreen.tsx';
+import type { View } from '../src/screens/sitting.ts';
+import type { Framing, Trouble } from '../src/screens/source.ts';
+import { ADVICE, HELP } from '../src/screens/words.ts';
+
+const nothing = () => {};
+
+/** Everything a person can read or a screen reader can say. */
+const words = (screen: ReactElement): string => {
+  const html = renderToStaticMarkup(screen);
+  const said = [...html.matchAll(/(?:aria-label|placeholder|title|alt)="([^"]*)"/g)].map(([, text]) => text);
+  return [html.replace(/<[^>]+>/g, ' '), ...said].join(' ').replaceAll('&#x27;', "'").replace(/\s+/g, ' ');
+};
+
+const seen = (count: number, unclear: CameraCount['unclear'] = null): CameraCount => ({
+  breaths: Array.from({ length: count }, (_, i) => (i * 60) / count + 0.5),
+  rate: unclear ? null : count,
+  unclear,
+});
+
+function view(step: Step, minutes: number, more: Partial<View> = {}, session: Partial<Session> = {}): View {
+  return {
+    session: {
+      kind: 'someone',
+      step,
+      left: false,
+      stoppedBy: null,
+      minutes: Array.from({ length: minutes }, (_, i) => ({ start: 100 + i * 100, yours: 16 + i * 2 })),
+      ...session,
+    },
+    now: 130,
+    picture: {} as MediaStream,
+    framing: 'ok',
+    trouble: null,
+    ready: 'clear',
+    waitingSince: 100,
+    seen: [],
+    takes: [],
+    ...more,
+  };
+}
+
+const show = (v: View) =>
+  words(
+    <SittingScreen
+      view={v}
+      demo={false}
+      speed={1}
+      act={nothing}
+      onStart={nothing}
+      onRetry={nothing}
+      onHome={nothing}
+      onChangeKey={nothing}
+      onOpen={nothing}
+      onKeep={nothing}
+    />,
+  );
+
+/** Every screen the person in the chair can see before the first count is typed in. */
+const beforeTelling: [string, View][] = [
+  ['the first minute', view('minute', 1)],
+  ['the first count', view('count', 1)],
+  ['ready', view('check', 0)],
+  ['carrying on anyway', view('check', 0, { ready: 'anyway', framing: 'moving' })],
+  ['after leaving the picture', view('check', 0, { ready: 'no' }, { left: true })],
+  ...Object.keys(ADVICE).map((framing): [string, View] => [
+    `advice: ${framing}`,
+    view('check', 0, { ready: 'no', framing: framing as Framing }),
+  ]),
+  ...Object.keys(HELP).map((what): [string, View] => [
+    `trouble: ${what}`,
+    view('check', 0, { ready: 'no', trouble: { what: what as Trouble } }),
+  ]),
+];
+
+describe('nothing gives the first minute away', () => {
+  it.each(beforeTelling)('%s', (_, v) => {
+    expect(show(v)).not.toMatch(/breath|respirat|inhale|exhale|lungs?|count (their|your|his|her)|told|tell/i);
+  });
+
+  it('and the telling comes before the second', () => {
+    expect(show(view('tell', 1))).toContain("I'm going to count your breathing for one minute.");
+  });
+});
+
+describe('the person on camera is told', () => {
+  const text = show(view('agree', 0, { picture: null }));
+  it.each([
+    'count your breathing twice: once without saying when, and once after telling you',
+    'never saved or sent',
+    'Your breathing numbers go to Presage',
+    "Presage also has Anthropic's AI summarise them",
+    "we can't turn it off",
+    'Stop whenever you like',
+    'not medical advice',
+    "I'm 18 or over and I agree",
+    'No thanks',
+  ])('%s', (sentence) => {
+    expect(text).toContain(sentence);
+  });
+});
+
+const results: [string, View][] = [
+  ['a change', view('result', 2, { seen: [seen(17), seen(14)] })],
+  ['no change', view('result', 2, { seen: [seen(17), seen(17)] })],
+  ['one unclear', view('result', 2, { seen: [seen(17), seen(9, 'unsure')] })],
+  ['the signal dropped', view('result', 2, { seen: [seen(4, 'dropped'), seen(14)] })],
+  ['marks and rate apart', view('result', 2, { seen: [seen(17), seen(20, 'disagree')] })],
+  ['still counting', view('result', 2, { seen: [seen(17)] })],
+];
+const result = (v: View) => words(<Result view={v} revealed onRevealed={nothing} onReplay={nothing} />);
+
+describe('no health claims and no marks out of ten', () => {
+  const screens: [string, string][] = [
+    ...(['agree', 'check', 'minute', 'count', 'tell', 'finish', 'stopped', 'declined'] as const).map(
+      (step): [string, string] => [step, show(view(step, step === 'tell' ? 1 : 0))],
+    ),
+    ...results.map(([name, v]): [string, string] => [`result: ${name}`, result(v)]),
+    [
+      'home',
+      words(
+        <Home
+          kept={[]}
+          demo={false}
+          problem={null}
+          onBegin={nothing}
+          onSettings={nothing}
+          onOpenFeatures={nothing}
+        />,
+      ),
+    ],
+    ['ready', words(<Ready kind="someone" demo={false} onNext={nothing} onHome={nothing} />)],
+    [
+      'key',
+      words(
+        <Key
+          onOpenPresage={nothing}
+          onTerms={nothing}
+          onSave={async () => 'saved'}
+          onDone={nothing}
+          onHome={nothing}
+        />,
+      ),
+    ],
+  ];
+  it.each(screens)('%s', (_, text) => {
+    expect(text.length).toBeGreaterThan(5);
+    expect(text).not.toMatch(
+      /diagnos|disease|symptom|patient|healthy|normal rate|too (fast|slow)\b|abnormal|\bpass(ed)?\b|\bfail|score|accura/i,
+    );
+  });
+});
+
+describe('the result', () => {
+  it('says what changed, and what each count was worth', () => {
+    const text = result(results[0]?.[1] as View);
+    expect(text).toContain('Three fewer breaths once they were told');
+    expect(text).toContain('One person, two minutes. It shows what happened here, not a rule.');
+    expect(text).toContain('Within two');
+    expect(text).toContain('Outside two');
+    expect(text).toMatch(/multiplying by four would have given 16 or 20, depending on when you started/);
+  });
+
+  it("doesn't compare when a minute wasn't clear, and says why", () => {
+    const text = result(results[2]?.[1] as View);
+    expect(text).toContain('No comparison this time');
+    expect(text).toContain("The camera wasn't sure enough");
+    expect(text).toContain('No grade');
+    expect(text).not.toContain('fewer breaths');
+  });
+
+  it('leaves the shortcut out when the first minute was unclear', () => {
+    expect(result(results[3]?.[1] as View)).not.toContain('The shortcut');
+  });
+
+  it('waits until both minutes are counted', () => {
+    expect(result(results[5]?.[1] as View)).toContain('One moment');
+  });
+
+  it('copes with a lost count', () => {
+    const v = view('result', 2, { seen: [seen(17), seen(14)] });
+    const lost = {
+      ...v,
+      session: { ...v.session, minutes: v.session.minutes.map((m) => ({ ...m, yours: null })) },
+    };
+    expect(result(lost)).toContain('You lost count');
+  });
+});
+
+it.each([
+  [[16, 20, 16, 16], '16 or 20'],
+  [[16, 16, 16, 16], '16'],
+  [[20, 12, 16, 16], '12, 16 or 20'],
+])('lists %j as "%s"', (all, text) => {
+  expect(either(all)).toBe(text);
+});

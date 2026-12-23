@@ -1,0 +1,392 @@
+import { type Action, elapsed, isOpen, isWholeCount, type Session } from '@within-two/core';
+import { CountBox, Dial } from '@within-two/ui';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
+import type { Place } from '../main/shared.ts';
+import { Frame } from './Frame.tsx';
+import { WallClock } from './Home.tsx';
+import { Replay } from './Replay.tsx';
+import { Result } from './Result.tsx';
+import { PATIENCE, type View } from './sitting.ts';
+import { ADVICE, HELP } from './words.ts';
+
+export interface SittingProps {
+  view: View;
+  demo: boolean;
+  /** How many times faster than real time the minutes ran. 1 unless this is a demo. */
+  speed: number;
+  act: (action: Action) => void;
+  onStart: () => void;
+  onRetry: () => void;
+  onHome: () => void;
+  onChangeKey: () => void;
+  onOpen: (place: Place) => void;
+  onKeep: () => void;
+}
+
+/** Everything from "do you agree" to "keep the numbers?". */
+export function SittingScreen(props: SittingProps) {
+  const { view, demo, act, onHome } = props;
+  const { session } = view;
+  const [revealed, setRevealed] = useState(false);
+  const measuring = ['check', 'minute', 'count', 'tell'].includes(session.step);
+
+  useKeys(props);
+
+  const stop = (
+    <button
+      type="button"
+      className="button button-plain button-small"
+      onClick={() => act({ do: 'stop', by: 'person' })}
+    >
+      Stop
+    </button>
+  );
+  const finish = (
+    <button type="button" className="button button-plain button-small" onClick={() => act({ do: 'finish' })}>
+      Finish
+    </button>
+  );
+  const over = !isOpen(session.step);
+  return (
+    <Frame
+      demo={demo}
+      onHome={over ? onHome : undefined}
+      actions={
+        <>
+          {measuring && <span className="measuring">{view.picture ? 'Measuring' : 'Camera off'}</span>}
+          {measuring && stop}
+          {(session.step === 'result' || session.step === 'replay') && finish}
+        </>
+      }
+    >
+      {session.step === 'result' ? (
+        <Result
+          view={view}
+          revealed={revealed}
+          onRevealed={() => setRevealed(true)}
+          onReplay={() => act({ do: 'replay' })}
+        />
+      ) : session.step === 'replay' ? (
+        <Replay view={view} speed={props.speed} onBack={() => act({ do: 'back' })} />
+      ) : (
+        <Step {...props} />
+      )}
+    </Frame>
+  );
+}
+
+function Step(props: SittingProps) {
+  const { view, act, onHome, onKeep } = props;
+  const { session } = view;
+  const second = session.minutes.length === 2;
+  const alone = session.kind === 'yourself';
+
+  switch (session.step) {
+    case 'agree':
+      return <Agree alone={alone} act={act} />;
+    case 'declined':
+      return (
+        <Closing title="That's fine">
+          <p className="lead">Nothing was recorded.</p>
+          <HomeButton onHome={onHome} />
+        </Closing>
+      );
+    case 'check':
+      return (
+        <Waiting {...props} button="Start the first minute">
+          <h1>{view.ready === 'clear' ? 'Ready when you are' : 'Getting a clear picture'}</h1>
+          <p className="lead">
+            {alone ? 'Sit still, no talking.' : 'Fingers on the wrist. Sit still, no talking.'}
+          </p>
+        </Waiting>
+      );
+    case 'tell':
+      return (
+        <Waiting {...props} button="Start the second minute">
+          <h1>Now say it</h1>
+          <p className="say">“I'm going to count your breathing for one minute.”</p>
+        </Waiting>
+      );
+    case 'minute':
+      return (
+        <main className="stage">
+          <section>
+            <h1>{alone ? 'Count in your head' : second ? 'Count again' : 'Fingers on the wrist'}</h1>
+            <p className="lead">Keep still until the double chime.</p>
+          </section>
+          <Clock view={view} />
+          <section />
+        </main>
+      );
+    case 'count':
+      return <YourNumber key={session.minutes.length} session={session} act={act} view={view} />;
+    case 'finish':
+      return (
+        <Closing title="The video is gone">
+          <p className="lead">
+            Keep the numbers on this computer?{alone ? '' : ' Only if you both want to.'} The day, your count
+            and the camera's. No name.
+          </p>
+          <p className="buttons">
+            <button type="button" className="button" onClick={onHome}>
+              Don't keep
+            </button>
+            <button type="button" className="button" onClick={onKeep}>
+              Keep
+            </button>
+          </p>
+        </Closing>
+      );
+    case 'stopped':
+      return (
+        <Closing title="Stopped">
+          {session.stoppedBy === 'waiting' && (
+            <p className="lead">Nobody touched anything for five minutes.</p>
+          )}
+          <p className="lead">
+            The video is gone and nothing is kept.
+            {!props.demo &&
+              ' Numbers already sent stay with Presage unless you ask them to delete them, at support@presagetech.com.'}
+          </p>
+          <HomeButton onHome={onHome} />
+        </Closing>
+      );
+    default:
+      return null;
+  }
+}
+
+/** Written to the person on camera, who didn't choose this app. */
+function Agree({ alone, act }: { alone: boolean; act: SittingProps['act'] }) {
+  // The space bar starts minutes elsewhere. Here it does nothing, so nobody agrees by accident.
+  const noSpace = (event: React.KeyboardEvent) => {
+    if (event.key === ' ') event.preventDefault();
+  };
+  return (
+    <main className="page page-agree">
+      <section>
+        <h1>You'll be on camera for about {alone ? 'two' : 'four'} minutes</h1>
+      </section>
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: it only takes the space bar away from the buttons inside */}
+      <section className="agree" onKeyDown={noSpace} onKeyUp={noSpace}>
+        {!alone && (
+          <p>
+            The person next to you is practising. They'll hold your wrist and count your breathing twice: once
+            without saying when, and once after telling you.
+          </p>
+        )}
+        <p>
+          {alone
+            ? 'The camera records you so you can watch the minute back.'
+            : 'The camera records you so you can both watch it back.'}{' '}
+          The video is never saved or sent, and it's gone when you finish or stop.
+        </p>
+        <p>
+          Your breathing numbers go to Presage, the company behind the camera software. Presage also has
+          Anthropic's AI summarise them. We don't show that summary, and we can't turn it off.
+        </p>
+        <p>
+          Stop whenever you like: press Esc{alone ? '' : ', or just say so'}. This is practice, not medical
+          advice.
+        </p>
+        <p className="buttons buttons-equal">
+          <button type="button" className="button" onClick={() => act({ do: 'agree' })}>
+            I'm 18 or over and I agree
+          </button>
+          <button type="button" className="button" onClick={() => act({ do: 'decline' })}>
+            No thanks
+          </button>
+        </p>
+      </section>
+    </main>
+  );
+}
+
+/** Before a minute: the live picture, one piece of advice at a time, and the button when it's ready. */
+function Waiting({
+  view,
+  button,
+  children,
+  onStart,
+  onRetry,
+  onChangeKey,
+  onOpen,
+}: SittingProps & { button: string; children: ReactNode }) {
+  const { session, picture, framing, trouble, ready, waitingSince, now } = view;
+  const waited = now - waitingSince;
+  const help = trouble && HELP[trouble.what];
+  return (
+    <main className="stage">
+      <section>
+        {help ? (
+          <div className="trouble" role="alert">
+            <h1>{help.title}</h1>
+            <p className="lead">{help.text}</p>
+            <p className="buttons">
+              {help.key && (
+                <button type="button" className="button" onClick={onChangeKey}>
+                  Change the key
+                </button>
+              )}
+              <button type="button" className={help.key ? 'button button-plain' : 'button'} onClick={onRetry}>
+                Try again
+              </button>
+              {help.open && (
+                <button
+                  type="button"
+                  className="button button-plain"
+                  onClick={() => help.open && onOpen(help.open.place)}
+                >
+                  {help.open.label}
+                </button>
+              )}
+            </p>
+            {trouble.detail && <p className="detail">{trouble.detail}</p>}
+          </div>
+        ) : (
+          <>
+            {children}
+            <p className="buttons">
+              <button type="button" className="button" disabled={ready === 'no'} onClick={onStart}>
+                {ready === 'anyway' ? 'Carry on anyway' : button}
+              </button>
+            </p>
+            <p className="small">The space bar works too.</p>
+          </>
+        )}
+      </section>
+      <Dial
+        label={ready === 'clear' ? 'The picture is clear' : 'The camera is settling'}
+        at={ready === 'clear' ? 0 : waited % 60}
+      >
+        {picture ? (
+          <Picture stream={picture} />
+        ) : (
+          <p className="dial-words">{help ? '' : 'Turning the camera on'}</p>
+        )}
+      </Dial>
+      <section className="advice" aria-live="polite">
+        {!help && session.left && <p>They left the picture, so that minute didn't count. Start it again.</p>}
+        {!help &&
+          (ready === 'clear' ? (
+            <p>The picture is clear.</p>
+          ) : (
+            <>
+              <p>
+                {framing === 'ok' ? 'Good. Hold still while it settles, about 45 seconds.' : ADVICE[framing]}
+              </p>
+              {ready === 'anyway' && (
+                <p>It's been {PATIENCE} seconds. You can carry on, but you may not get an answer.</p>
+              )}
+            </>
+          ))}
+      </section>
+    </main>
+  );
+}
+
+function Picture({ stream }: { stream: MediaStream }) {
+  const video = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    if (video.current) video.current.srcObject = stream;
+  }, [stream]);
+  return <video ref={video} className="dial-picture mirrored" autoPlay muted playsInline />;
+}
+
+/** The minute itself. No picture and no signal: watching your own breathing changes it. */
+function Clock({ view }: { view: View }) {
+  const minute = view.session.minutes.at(-1);
+  const gone = minute ? elapsed(minute, view.now) : 0;
+  return (
+    <Dial label={`Measuring. ${Math.ceil((60 - gone) / 10) * 10} seconds left`} at={gone} flash={gone < 0.6}>
+      <p className="dial-words">Measuring</p>
+    </Dial>
+  );
+}
+
+function YourNumber({ session, act, view }: { session: Session; act: SittingProps['act']; view: View }) {
+  const [text, setText] = useState('');
+  const [asked, setAsked] = useState(false);
+  const last = session.minutes.length === (session.kind === 'someone' ? 2 : 1);
+  const good = isWholeCount(Number(text));
+  const minute = session.minutes.at(-1);
+  const next = () => (good ? act({ do: 'type', number: Number(text) }) : setAsked(true));
+  return (
+    <main className="stage">
+      <section>
+        <h1>What did you get?</h1>
+      </section>
+      <Dial label="The minute is over" at={0} flash={!!minute && view.now - minute.start < 60.6}>
+        <p className="dial-words">Minute over</p>
+      </Dial>
+      <section>
+        <CountBox
+          label="Your count"
+          value={text}
+          onChange={setText}
+          onEnter={next}
+          autoFocus
+          problem={asked && !good ? 'A whole number from 1 to 60.' : undefined}
+        />
+        <p className="buttons">
+          <button type="button" className="button" onClick={next}>
+            {last ? 'See how you did' : 'Next'}
+          </button>
+          <button type="button" className="link" onClick={() => act({ do: 'lost count' })}>
+            I lost count
+          </button>
+        </p>
+      </section>
+    </main>
+  );
+}
+
+function Closing({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <main className="stage">
+      <section>
+        <h1>{title}</h1>
+        {children}
+      </section>
+      <WallClock />
+      <section />
+    </main>
+  );
+}
+
+const HomeButton = ({ onHome }: { onHome: () => void }) => (
+  <p className="buttons">
+    <button type="button" className="button" onClick={onHome}>
+      Home
+    </button>
+  </p>
+);
+
+/** Space starts a minute, Esc stops everything. */
+function useKeys({ view, act, onStart }: SittingProps) {
+  const latest = useRef({ view, act, onStart });
+  latest.current = { view, act, onStart };
+  useEffect(() => {
+    const press = (event: KeyboardEvent) => {
+      const { view, act, onStart } = latest.current;
+      const { step } = view.session;
+      if (event.key === 'Escape') {
+        if (step === 'agree') act({ do: 'decline' });
+        else if (step === 'replay') act({ do: 'back' });
+        else if (step !== 'result') act({ do: 'stop', by: 'person' });
+      }
+      const waiting = step === 'check' || step === 'tell';
+      if (
+        event.key === ' ' &&
+        waiting &&
+        view.ready !== 'no' &&
+        !(event.target instanceof HTMLButtonElement)
+      ) {
+        event.preventDefault();
+        onStart();
+      }
+    };
+    window.addEventListener('keydown', press);
+    return () => window.removeEventListener('keydown', press);
+  }, []);
+}

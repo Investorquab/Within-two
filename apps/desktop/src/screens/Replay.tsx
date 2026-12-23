@@ -1,0 +1,189 @@
+import { grade, VERDICT } from '@within-two/core';
+import { Dial } from '@within-two/ui';
+import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
+import type { Take } from './recorder.ts';
+import type { View } from './sitting.ts';
+
+/** The minute's video inside the watch, with a mark at every breath as it goes by. */
+export function Replay({ view, speed, onBack }: { view: View; speed: number; onBack: () => void }) {
+  const [which, setWhich] = useState(0);
+  const { session, seen, takes } = view;
+  const minute = session.minutes[which];
+  const camera = seen[which];
+  const player = usePlayer(takes[which] ?? null, speed);
+  if (!minute || !camera) return null;
+  const yours = minute.yours ?? null;
+  const { verdict } = grade(yours, camera);
+  const so = camera.breaths.filter((mark) => mark <= player.at).length;
+  const names = session.minutes.length === 2 ? ['Not told when', 'Told first'] : [];
+
+  return (
+    <main className="stage">
+      <section>
+        <h1>Watch it back</h1>
+        <p className="lead">
+          {camera.unclear
+            ? "This minute wasn't clear enough, so nothing is marked."
+            : 'A mark goes on the rim at the top of every breath. See if you agree.'}
+        </p>
+        {names.length > 0 && (
+          <fieldset className="choice" aria-label="Which minute">
+            {names.map((name, i) => (
+              <button type="button" key={name} aria-pressed={which === i} onClick={() => setWhich(i)}>
+                {name}
+              </button>
+            ))}
+          </fieldset>
+        )}
+        <p className="buttons">
+          <button type="button" className="button button-plain" onClick={onBack}>
+            Back to the result
+          </button>
+        </p>
+      </section>
+      <Dial
+        label={`Second ${Math.floor(player.at)} of 60, ${so} breaths so far`}
+        at={player.at}
+        marks={camera.unclear ? undefined : camera.breaths}
+        shownTo={player.at}
+      >
+        {takes[which] ? (
+          <video
+            key={which}
+            ref={player.video}
+            className="dial-picture mirrored"
+            src={takes[which].url}
+            muted
+            playsInline
+          />
+        ) : (
+          <p className="dial-words">No video for this minute</p>
+        )}
+      </Dial>
+      <section>
+        <div className="player">
+          <button type="button" className="button" onClick={player.toggle}>
+            {player.playing ? 'Pause' : player.at >= 60 ? 'Play again' : 'Play'}
+          </button>
+          <button type="button" className="link" aria-pressed={player.fast} onClick={player.toggleFast}>
+            {player.fast ? 'Normal speed' : 'Twice as fast'}
+          </button>
+          <input
+            type="range"
+            min={0}
+            max={60}
+            step={0.1}
+            value={player.at}
+            aria-label="Second"
+            onChange={(e) => player.seek(Number(e.target.value))}
+          />
+        </div>
+        {!camera.unclear && (
+          <dl className="numbers">
+            <div>
+              <dt>Marks so far</dt>
+              <dd>{so}</dd>
+            </div>
+            <div>
+              <dt>Camera, whole minute</dt>
+              <dd>{camera.breaths.length}</dd>
+            </div>
+            <div>
+              <dt>You</dt>
+              <dd>{yours ?? '–'}</dd>
+            </div>
+          </dl>
+        )}
+        <p>
+          <b>{VERDICT[verdict]}</b>
+        </p>
+        {camera.rate !== null && !camera.unclear && (
+          <p className="small">
+            Presage's own rate for this minute: {camera.rate.toFixed(1)}. It has to agree with the marks.
+          </p>
+        )}
+      </section>
+    </main>
+  );
+}
+
+interface Player {
+  video: RefObject<HTMLVideoElement | null>;
+  /** Seconds into the minute. */
+  at: number;
+  playing: boolean;
+  fast: boolean;
+  toggle(): void;
+  toggleFast(): void;
+  seek(at: number): void;
+}
+
+/** Plays a take, or just runs the clock when there is no video. */
+function usePlayer(take: Take | null, speed: number): Player {
+  const video = useRef<HTMLVideoElement>(null);
+  const [at, setAt] = useState(0);
+  const [playing, setPlaying] = useState(true);
+  const [fast, setFast] = useState(false);
+  const clock = useRef(0);
+  const measured = useRef(false);
+
+  // A take has no length written in it until it has been played to the end once.
+  useEffect(() => {
+    clock.current = 0;
+    measured.current = false;
+    setAt(0);
+    setPlaying(true);
+    const element = video.current;
+    if (!element) return;
+    const rewind = () => {
+      element.removeEventListener('seeked', rewind);
+      element.currentTime = 0;
+      measured.current = true;
+      void element.play().catch(() => setPlaying(false));
+    };
+    const loaded = () => {
+      element.addEventListener('seeked', rewind);
+      element.currentTime = 1e6;
+    };
+    element.addEventListener('loadedmetadata', loaded, { once: true });
+    return () => element.removeEventListener('loadedmetadata', loaded);
+  }, [take]);
+
+  useEffect(() => {
+    const element = video.current;
+    if (element) {
+      element.playbackRate = fast ? 2 : 1;
+      if (playing) void element.play().catch(() => {});
+      else element.pause();
+    }
+    if (!playing) return;
+    let last = performance.now();
+    const timer = setInterval(() => {
+      if (element && take && !measured.current) return;
+      const now = performance.now();
+      clock.current += ((now - last) / 1000) * (fast ? 2 : 1);
+      last = now;
+      const seconds = element && take ? (element.currentTime - take.lead) * speed : clock.current;
+      setAt(Math.min(60, Math.max(0, seconds)));
+      if (seconds >= 60 || element?.ended) {
+        setAt(60);
+        setPlaying(false);
+      }
+    }, 60);
+    return () => clearInterval(timer);
+  }, [playing, fast, take, speed]);
+
+  const seek = useCallback(
+    (to: number) => {
+      clock.current = to;
+      if (video.current && take) video.current.currentTime = Math.max(0, to / speed + take.lead);
+      setAt(to);
+    },
+    [take, speed],
+  );
+  const toggle = useCallback(() => {
+    if (!playing && at >= 60) seek(0);
+    setPlaying(!playing);
+  }, [playing, at, seek]);
+  return { video, at, playing, fast, toggle, toggleFast: () => setFast(!fast), seek };
+}

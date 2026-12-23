@@ -1,0 +1,345 @@
+import type { Kind } from '@within-two/core';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { IDLE, PATIENCE, Sitting } from '../src/screens/sitting.ts';
+import type { Framing, Listener, Trouble } from '../src/screens/source.ts';
+
+const START = 1_800_000_000;
+let now: number;
+let person: { framing: Framing; confidence: number; gap: number };
+let sources: { listener: Listener | null; stopped: boolean }[];
+let recorder: ReturnType<typeof makeRecorder>;
+let rings: number[];
+let sitting: Sitting;
+
+function makeRecorder() {
+  const takes: ({ url: string; lead: number } | null)[] = [];
+  let running: number | null = null;
+  return {
+    takes,
+    running: () => running,
+    start: vi.fn((_: MediaStream, index: number) => {
+      running = index;
+    }),
+    stop: vi.fn(() => {
+      if (running !== null) takes[running] = { url: `blob:${running}`, lead: 0 };
+      running = null;
+    }),
+    drop: vi.fn((index: number) => {
+      if (running === index) running = null;
+      takes[index] = null;
+    }),
+    dropAll: vi.fn(() => {
+      running = null;
+      takes.length = 0;
+    }),
+  };
+}
+
+function sit(kind: Kind) {
+  sitting = new Sitting(kind, {
+    clock: { now: () => now },
+    recorder,
+    chimes: { ring: (times) => rings.push(times), close: () => {} },
+    source: () => {
+      const source = { listener: null as Listener | null, stopped: false };
+      sources.push(source);
+      return {
+        start: async (listener) => {
+          source.listener = listener;
+          listener.picture({} as MediaStream);
+        },
+        stop: async () => {
+          source.stopped = true;
+        },
+      };
+    },
+  });
+}
+
+/** Lets time pass, with the person in front of the camera breathing all the while. */
+function pass(seconds: number) {
+  const until = now + seconds;
+  while (now < until) {
+    now += 0.1;
+    const live = sources.at(-1);
+    if (live?.listener && !live.stopped) {
+      live.listener.framing(person.framing);
+      if (person.framing !== 'no face') {
+        const at = now * 1e6;
+        live.listener.breathing({
+          upperTrace: [1, 2, 3].map((i) => ({
+            timestamp: at + (i * 1e6) / 30,
+            value: Math.cos((2 * Math.PI * (now + i / 30 - START)) / person.gap),
+          })),
+          rate: [{ timestamp: at, value: 60 / person.gap, confidence: person.confidence }],
+        });
+      }
+    }
+    sitting.tick();
+  }
+}
+
+const step = () => sitting.view().session.step;
+const camera = () => sources.some(({ stopped }) => !stopped);
+const agree = () => sitting.act({ do: 'agree' });
+const type = (number: number) => sitting.act({ do: 'type', number });
+
+beforeEach(() => {
+  now = START;
+  person = { framing: 'ok', confidence: 88, gap: 4 };
+  sources = [];
+  rings = [];
+  recorder = makeRecorder();
+});
+
+it('runs two minutes from start to finish', () => {
+  sit('someone');
+  pass(5);
+  expect(camera()).toBe(false);
+  agree();
+  expect(camera()).toBe(true);
+  pass(2);
+  expect(sitting.view().ready).toBe('clear');
+
+  sitting.start();
+  expect(rings).toEqual([1]);
+  pass(59);
+  expect(step()).toBe('minute');
+  pass(1.2);
+  expect(step()).toBe('count');
+  expect(rings).toEqual([1, 2]);
+  type(15);
+  expect(step()).toBe('tell');
+
+  person.gap = 5;
+  pass(4);
+  sitting.start();
+  pass(60.2);
+  type(12);
+  expect(step()).toBe('result');
+  expect(sitting.view().seen).toHaveLength(1);
+  pass(4);
+
+  const { seen, takes } = sitting.view();
+  expect(seen.map(({ breaths, unclear }) => [breaths.length, unclear])).toEqual([
+    [15, null],
+    [12, null],
+  ]);
+  expect(takes).toHaveLength(2);
+  expect(rings).toEqual([1, 2, 1, 2]);
+
+  sitting.act({ do: 'finish' });
+  expect(sitting.view().takes).toEqual([]);
+});
+
+it('turns the camera off once the last minute is counted, before the result is read', () => {
+  sit('yourself');
+  agree();
+  pass(2);
+  sitting.start();
+  pass(66);
+  expect(step()).toBe('count');
+  expect(camera()).toBe(false);
+  expect(sitting.view().picture).toBeNull();
+});
+
+it('never turns the camera on when they say no', () => {
+  sit('someone');
+  sitting.act({ do: 'decline' });
+  pass(1);
+  expect(step()).toBe('declined');
+  expect(sources).toHaveLength(0);
+});
+
+describe('stopping', () => {
+  const reach: Record<string, () => void> = {
+    check: () => {
+      agree();
+      pass(2);
+    },
+    'the first minute': () => {
+      reach.check?.();
+      sitting.start();
+      pass(20);
+    },
+    'the first count': () => {
+      reach['the first minute']?.();
+      pass(41);
+    },
+    'the telling': () => {
+      reach['the first count']?.();
+      type(15);
+      pass(1);
+    },
+    'the second minute': () => {
+      reach['the telling']?.();
+      sitting.start();
+      pass(20);
+    },
+    'the second count': () => {
+      reach['the second minute']?.();
+      pass(41);
+    },
+  };
+  it.each(Object.keys(reach))('during %s leaves the camera off and no video', (moment) => {
+    sit('someone');
+    reach[moment]?.();
+    sitting.act({ do: 'stop', by: 'person' });
+    expect(step()).toBe('stopped');
+    expect(camera()).toBe(false);
+    expect(recorder.takes).toEqual([]);
+    expect(recorder.running()).toBeNull();
+    expect(sitting.view().session.minutes).toEqual([]);
+    pass(70);
+    expect(step()).toBe('stopped');
+    expect(rings.length).toBeLessThanOrEqual(4);
+  });
+});
+
+it('throws a minute away, and its video, when they leave the picture', () => {
+  sit('someone');
+  agree();
+  pass(2);
+  sitting.start();
+  pass(10);
+  person.framing = 'no face';
+  pass(2);
+  expect(step()).toBe('minute');
+  pass(1.5);
+  expect(step()).toBe('check');
+  expect(sitting.view().session.left).toBe(true);
+  expect(recorder.running()).toBeNull();
+  expect(sitting.view().ready).toBe('no');
+
+  person.framing = 'ok';
+  pass(2);
+  sitting.start();
+  expect(sitting.view().session.minutes).toHaveLength(1);
+  pass(64);
+  expect(sitting.view().seen).toHaveLength(1);
+});
+
+it('keeps the first minute when they leave during the second', () => {
+  sit('someone');
+  agree();
+  pass(2);
+  sitting.start();
+  pass(60.5);
+  type(15);
+  pass(4);
+  sitting.start();
+  pass(5);
+  person.framing = 'no face';
+  pass(4);
+  expect(step()).toBe('tell');
+  expect(sitting.view().session.minutes).toHaveLength(1);
+  expect(sitting.view().takes[0]).toBeTruthy();
+});
+
+it('forgives a face lost for a moment', () => {
+  sit('someone');
+  agree();
+  pass(2);
+  sitting.start();
+  for (let i = 0; i < 5; i++) {
+    person.framing = 'no face';
+    pass(2);
+    person.framing = 'ok';
+    pass(2);
+  }
+  expect(step()).toBe('minute');
+});
+
+it('waits for a clear signal, then offers to carry on without one', () => {
+  person.confidence = 40;
+  sit('someone');
+  agree();
+  pass(PATIENCE - 1);
+  expect(sitting.view().ready).toBe('no');
+  pass(2);
+  expect(sitting.view().ready).toBe('anyway');
+  sitting.start();
+  pass(65);
+  type(15);
+  expect(sitting.view().seen[0]?.unclear).toBe('unsure');
+});
+
+it('is not ready while the picture is wrong, even with a clear signal before', () => {
+  sit('someone');
+  agree();
+  pass(2);
+  expect(sitting.view().ready).toBe('clear');
+  person.framing = 'too dark';
+  pass(1);
+  expect(sitting.view().ready).toBe('no');
+});
+
+it('stops by itself in an empty room, but not in the middle of a minute', () => {
+  sit('someone');
+  agree();
+  pass(2);
+  sitting.start();
+  pass(59);
+  expect(step()).toBe('minute');
+  pass(2);
+  pass(IDLE - 70);
+  expect(step()).toBe('count');
+  pass(80);
+  expect(step()).toBe('stopped');
+  expect(sitting.view().session.stoppedBy).toBe('waiting');
+  expect(camera()).toBe(false);
+});
+
+it('stays open while somebody is still there', () => {
+  sit('someone');
+  agree();
+  for (let i = 0; i < 4; i++) {
+    pass(IDLE - 20);
+    sitting.touch();
+  }
+  expect(step()).toBe('check');
+});
+
+it('shows what went wrong and starts a fresh camera on trying again', async () => {
+  sit('someone');
+  agree();
+  const [first] = sources;
+  first?.listener?.trouble('camera busy', 'in use');
+  pass(0.1);
+  expect(sitting.view().trouble).toEqual({ what: 'camera busy', detail: 'in use' });
+  expect(sitting.view().ready).toBe('no');
+  await sitting.retry();
+  expect(first?.stopped).toBe(true);
+  expect(sitting.view().trouble).toBeNull();
+  // The old camera has nothing more to say.
+  first?.listener?.trouble('stuck');
+  pass(2);
+  expect(sitting.view().trouble).toBeNull();
+  expect(sitting.view().ready).toBe('clear');
+});
+
+it('says so when a camera source fails in a way nobody expected', async () => {
+  sitting = new Sitting('someone', {
+    clock: { now: () => now },
+    recorder,
+    chimes: { ring: () => {}, close: () => {} },
+    source: () => ({ start: () => Promise.reject(new Error('no bridge')), stop: async () => {} }),
+  });
+  agree();
+  await Promise.resolve();
+  await Promise.resolve();
+  sitting.tick();
+  expect(sitting.view().trouble?.what satisfies Trouble | undefined).toBe('stuck');
+});
+
+it('closing the window in the middle leaves nothing running', () => {
+  sit('someone');
+  agree();
+  pass(2);
+  sitting.start();
+  pass(5);
+  sitting.close();
+  expect(camera()).toBe(false);
+  expect(recorder.running()).toBeNull();
+  expect(recorder.takes).toEqual([]);
+});
