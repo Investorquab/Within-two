@@ -21,7 +21,7 @@ npm run app:demo
 
 The demo shows a drawn person and a made-up signal, so it needs no camera and no key. For a real session, start it with `npm run app`. It asks for a [Presage key](https://physiology.presagetech.com) and keeps it encrypted on your computer.
 
-**On Ubuntu 23.10 or newer** it stops at once with a message about a sandbox. Ubuntu blocks it for programs that don't come from its own store. Give the file named in the message the rights it asks for, once:
+**On Ubuntu 23.10 or newer** it stops at once with a message about a sandbox, which Ubuntu only allows for programs it knows. Give the file named in the message the rights it asks for, once:
 
 ```bash
 sudo chown root:root node_modules/electron/dist/chrome-sandbox
