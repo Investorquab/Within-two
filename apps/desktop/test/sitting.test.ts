@@ -56,25 +56,27 @@ function sit(kind: Kind) {
   });
 }
 
+/** Hands over what the camera saw at one moment. */
+function see(at: number) {
+  const live = sources.at(-1);
+  if (!live?.listener || live.stopped) return;
+  live.listener.framing(person.framing);
+  if (person.framing === 'no face') return;
+  live.listener.breathing({
+    upperTrace: [1, 2, 3].map((i) => ({
+      timestamp: (at + i / 30) * 1e6,
+      value: Math.cos((2 * Math.PI * (at + i / 30 - START)) / person.gap),
+    })),
+    rate: [{ timestamp: at * 1e6, value: 60 / person.gap, confidence: person.confidence }],
+  });
+}
+
 /** Lets time pass, with the person in front of the camera breathing all the while. */
 function pass(seconds: number) {
   const until = now + seconds;
   while (now < until) {
     now += 0.1;
-    const live = sources.at(-1);
-    if (live?.listener && !live.stopped) {
-      live.listener.framing(person.framing);
-      if (person.framing !== 'no face') {
-        const at = now * 1e6;
-        live.listener.breathing({
-          upperTrace: [1, 2, 3].map((i) => ({
-            timestamp: at + (i * 1e6) / 30,
-            value: Math.cos((2 * Math.PI * (now + i / 30 - START)) / person.gap),
-          })),
-          rate: [{ timestamp: at, value: 60 / person.gap, confidence: person.confidence }],
-        });
-      }
-    }
+    see(now);
     sitting.tick();
   }
 }
@@ -90,6 +92,23 @@ beforeEach(() => {
   sources = [];
   rings = [];
   recorder = makeRecorder();
+});
+
+it('hears what is still waiting after a pause, before it gives up on a minute', () => {
+  sit('yourself');
+  agree();
+  pass(35);
+  sitting.start();
+  pass(58);
+  // The computer is busy for a while, and only then hands over what the camera saw.
+  const from = now;
+  now += 20;
+  sitting.tick();
+  expect(step()).toBe('count');
+  for (let at = from + 0.1; at < now; at += 0.1) see(at);
+  sitting.tick();
+  expect(sitting.view().seen).toMatchObject([{ unclear: null }]);
+  expect(sitting.view().seen[0]?.breaths).toHaveLength(15);
 });
 
 it('runs two minutes from start to finish', () => {

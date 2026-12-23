@@ -72,6 +72,8 @@ export class Sitting {
   #wasClear = false;
   #goneSince: number | null = null;
   #touched: number;
+  /** The turn before this one. */
+  #ticked: number;
   #listeners = new Set<() => void>();
   #view: View;
 
@@ -80,7 +82,7 @@ export class Sitting {
     private readonly parts: Parts,
   ) {
     this.#session = begin(kind);
-    this.#touched = this.#waitingSince = parts.clock.now();
+    this.#touched = this.#waitingSince = this.#ticked = parts.clock.now();
     this.#view = this.#look();
   }
 
@@ -131,6 +133,7 @@ export class Sitting {
       this.act({ do: 'stop', by: 'waiting' });
     }
     this.#countFinished(now);
+    this.#ticked = now;
     this.#publish();
   }
 
@@ -172,7 +175,8 @@ export class Sitting {
     if (!minute) return;
     const end = minute.start + MINUTE;
     const heardTo = this.#log.trace.at(-1)?.[0] ?? 0;
-    const more = !this.#trouble && heardTo < end + TAIL && now < end + LONGEST_TAIL;
+    // Out of time only if it already was a turn ago. After a pause, the signal may still be waiting.
+    const more = !this.#trouble && heardTo < end + TAIL && this.#ticked < end + LONGEST_TAIL;
     if (now < end || more) return;
     this.#seen.push(cameraCount(this.#log, minute.start));
     if (this.#trouble || this.#seen.length === minutesIn(kind)) void this.#turnOff();
