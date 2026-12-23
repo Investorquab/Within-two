@@ -30,8 +30,9 @@ export function Ready({ kind, demo, onNext, onHome }: Props) {
         <div className="result-title">
           <h1>{alone ? 'One minute on your own' : 'Before they sit down'}</h1>
           <p className="lead">
-            {!alone && "They'll be facing the screen, so read this on your own. "}A chime starts{' '}
-            {alone ? 'the' : 'each'} minute and a double chime ends it.
+            {alone
+              ? 'It begins when you press start, and a chime ends it.'
+              : "Read this on your own: they'll face the screen. Nothing marks the start of a minute. A chime ends it."}
           </p>
         </div>
         {alone ? (
@@ -41,8 +42,8 @@ export function Ready({ kind, demo, onNext, onHome }: Props) {
         ) : (
           <>
             <Plan title="First minute" text="Don't say when.">
-              Hold their wrist as if you're taking their pulse. Count their breaths instead. One rise and one
-              fall is one breath.
+              Hold their wrist as if you're taking their pulse. Press “Fingers in place” and count their
+              breaths instead. One rise and one fall is one breath.
             </Plan>
             <Plan title="Second minute" text="Tell them first.">
               Say you're going to count their breathing. Then count again.

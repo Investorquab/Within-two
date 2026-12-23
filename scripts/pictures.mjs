@@ -56,7 +56,7 @@ async function result() {
   await press('Count someone');
   await press('Call them over');
   await press("I'm 18 or over and I agree");
-  await press('Start the first minute');
+  await press('Fingers in place');
   await count('16');
   await press('Start the second minute');
   await count('18');

@@ -146,7 +146,7 @@ export class Sitting {
     const index = after.minutes.length - 1;
     if (before.step === 'agree' && after.step === 'check') this.#turnOn();
     if (after.step === 'minute') {
-      this.parts.chimes.ring(1);
+      // Quietly. The learner pressed the button, and a chime would tell the other person when.
       this.#goneSince = null;
       this.#source?.minute?.(index);
       if (this.#picture) this.parts.recorder.start(this.#picture, index);

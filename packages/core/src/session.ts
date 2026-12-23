@@ -7,7 +7,7 @@ export type Step =
   'agree' | 'declined' | 'check' | 'minute' | 'count' | 'tell' | 'result' | 'replay' | 'finish' | 'stopped';
 
 export interface Minute {
-  /** When the chime sounded, in seconds. */
+  /** When it began, in seconds. */
   start: number;
   /** The number typed in. Null: lost count. Undefined: not asked yet. */
   yours?: number | null;

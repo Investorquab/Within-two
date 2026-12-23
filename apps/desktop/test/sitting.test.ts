@@ -102,12 +102,13 @@ it('runs two minutes from start to finish', () => {
   expect(sitting.view().ready).toBe('clear');
 
   sitting.start();
-  expect(rings).toEqual([1]);
+  // A chime here would tell the person on camera when it begins.
+  expect(rings).toEqual([]);
   pass(59);
   expect(step()).toBe('minute');
   pass(1.2);
   expect(step()).toBe('count');
-  expect(rings).toEqual([1, 2]);
+  expect(rings).toEqual([2]);
   type(15);
   expect(step()).toBe('tell');
 
@@ -126,7 +127,7 @@ it('runs two minutes from start to finish', () => {
     [12, null],
   ]);
   expect(takes).toHaveLength(2);
-  expect(rings).toEqual([1, 2, 1, 2]);
+  expect(rings).toEqual([2, 2]);
 
   sitting.act({ do: 'finish' });
   expect(sitting.view().takes).toEqual([]);
@@ -192,7 +193,7 @@ describe('stopping', () => {
     expect(sitting.view().session.minutes).toEqual([]);
     pass(70);
     expect(step()).toBe('stopped');
-    expect(rings.length).toBeLessThanOrEqual(4);
+    expect(rings.length).toBeLessThanOrEqual(2);
   });
 });
 

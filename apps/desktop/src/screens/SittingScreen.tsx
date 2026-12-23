@@ -101,7 +101,8 @@ function Step(props: SittingProps) {
       );
     case 'check':
       return (
-        <Waiting {...props} button="Start the first minute">
+        // The other person reads this button too, so it doesn't say what it starts.
+        <Waiting {...props} button={alone ? 'Start the minute' : 'Fingers in place'}>
           <h1>{view.ready === 'clear' ? 'Ready when you are' : 'Getting a clear picture'}</h1>
           <p className="lead">
             {alone ? 'Sit still, no talking.' : 'Fingers on the wrist. Sit still, no talking.'}
@@ -120,7 +121,7 @@ function Step(props: SittingProps) {
         <main className="stage">
           <section>
             <h1>{alone ? 'Count in your head' : second ? 'Count again' : 'Fingers on the wrist'}</h1>
-            <p className="lead">Keep still until the double chime.</p>
+            <p className="lead">Keep still until the chime.</p>
           </section>
           <Clock view={view} />
           <section />
@@ -223,6 +224,7 @@ function Waiting({
   const { session, picture, framing, trouble, ready, waitingSince, now } = view;
   const waited = now - waitingSince;
   const help = trouble && HELP[trouble.what];
+  const alone = session.kind === 'yourself';
   return (
     <main className="stage">
       <section>
@@ -276,7 +278,13 @@ function Waiting({
         )}
       </Dial>
       <section className="advice" aria-live="polite">
-        {!help && session.left && <p>They left the picture, so that minute didn't count. Start it again.</p>}
+        {!help && session.left && (
+          <p>
+            {alone
+              ? "You left the picture. Try again when you're back in it."
+              : "They left the picture. Try again when they're back in it."}
+          </p>
+        )}
         {!help &&
           (ready === 'clear' ? (
             <p>The picture is clear.</p>
@@ -303,15 +311,14 @@ function Picture({ stream }: { stream: MediaStream }) {
   return <video ref={video} className="dial-picture mirrored" autoPlay muted playsInline />;
 }
 
-/** The minute itself. No picture and no signal: watching your own breathing changes it. */
+/**
+ * The minute itself. No picture and no signal, because watching your own breathing changes it. And
+ * nothing that says a count has begun: in the first minute that would tell them when.
+ */
 function Clock({ view }: { view: View }) {
   const minute = view.session.minutes.at(-1);
   const gone = minute ? elapsed(minute, view.now) : 0;
-  return (
-    <Dial label={`Measuring. ${Math.ceil((60 - gone) / 10) * 10} seconds left`} at={gone} flash={gone < 0.6}>
-      <p className="dial-words">Measuring</p>
-    </Dial>
-  );
+  return <Dial label={`Measuring. ${Math.ceil((60 - gone) / 10) * 10} seconds left`} at={gone} />;
 }
 
 function YourNumber({ session, act, view }: { session: Session; act: SittingProps['act']; view: View }) {

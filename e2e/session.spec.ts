@@ -30,7 +30,7 @@ test('two minutes, from the first screen to keeping the numbers', async () => {
   await expect(page.getByText('Measuring', { exact: true })).toBeVisible();
   await inspect(page, 'check');
   expect(await page.innerText('body')).not.toMatch(GIVES_AWAY);
-  await button(page, 'Start the first minute').click();
+  await button(page, 'Fingers in place').click();
   await title(page, 'What did you get?');
   await expect(page.getByLabel('Your count')).toBeFocused();
   await inspect(page, 'count');
@@ -101,7 +101,7 @@ test('says nothing about breathing while the first minute runs', async () => {
   app = await open({ speed: 9 });
   const { page } = app;
   await sitDown(page);
-  await button(page, 'Start the first minute').click();
+  await button(page, 'Fingers in place').click();
   await title(page, 'Fingers on the wrist');
   await expect(page.locator('video')).toHaveCount(0);
   await expect(page.getByRole('navigation').getByText('Measuring')).toBeVisible();
@@ -118,7 +118,7 @@ test('one minute on your own, with nothing kept', async () => {
   app = await open({ speed: 12 });
   const { page, folder } = app;
   await sitDown(page, 'yourself');
-  await button(page, 'Start the first minute').click();
+  await button(page, 'Start the minute').click();
   await title(page, 'Count in your head');
   await button(page, 'I lost count').click();
   await title(page, 'No grade this time');
@@ -167,11 +167,11 @@ test('stops at every step, and says what happens to the numbers', async () => {
   const { page } = app;
   const steps: [string, () => Promise<unknown>][] = [
     ['Getting a clear picture', async () => {}],
-    ['What did you get?', () => button(page, 'Start the first minute').click()],
+    ['What did you get?', () => button(page, 'Fingers in place').click()],
     [
       'Now say it',
       async () => {
-        await button(page, 'Start the first minute').click();
+        await button(page, 'Fingers in place').click();
         await page.getByLabel('Your count').fill('16');
         await button(page, 'Next').click();
       },
@@ -189,7 +189,7 @@ test('stops at every step, and says what happens to the numbers', async () => {
   }
   // In the middle of a minute too.
   await sitDown(page);
-  await button(page, 'Start the first minute').click();
+  await button(page, 'Fingers in place').click();
   await button(page, 'Stop').click();
   await title(page, 'Stopped');
   await button(page, 'Home').click();
@@ -211,7 +211,7 @@ test('gives no grade when the camera is unsure', async () => {
   app = await open({ scene: 'unsure' });
   const { page } = app;
   await sitDown(page);
-  await expect(button(page, 'Start the first minute')).toBeDisabled();
+  await expect(button(page, 'Fingers in place')).toBeDisabled();
   await expect(button(page, 'Carry on anyway')).toBeEnabled();
   await expect(page.getByText('you may not get an answer')).toBeVisible();
   await button(page, 'Carry on anyway').click();
@@ -232,8 +232,8 @@ test('starts a minute again when they leave the picture', async () => {
   app = await open({ scene: 'leaves', speed: 12 });
   const { page } = app;
   await sitDown(page);
-  await button(page, 'Start the first minute').click();
-  await expect(page.getByText("They left the picture, so that minute didn't count.")).toBeVisible();
+  await button(page, 'Fingers in place').click();
+  await expect(page.getByText("They left the picture. Try again when they're back in it.")).toBeVisible();
   await inspect(page, 'left the picture');
 });
 
@@ -283,7 +283,7 @@ test('the demo talks to nobody', async () => {
   app = await open({ switches: [`--proxy-server=127.0.0.1:${(proxy.address() as AddressInfo).port}`] });
   const { page } = app;
   await sitDown(page, 'yourself');
-  await button(page, 'Start the first minute').click();
+  await button(page, 'Start the minute').click();
   await title(page, 'What did you get?');
   // Even a page that tried couldn't reach anything.
   const reached = await page.evaluate(() =>

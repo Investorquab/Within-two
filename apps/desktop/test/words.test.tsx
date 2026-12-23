@@ -84,6 +84,8 @@ const beforeTelling: [string, View][] = [
 describe('nothing gives the first minute away', () => {
   it.each(beforeTelling)('%s', (_, v) => {
     expect(show(v)).not.toMatch(/breath|respirat|inhale|exhale|lungs?|count (their|your|his|her)|told|tell/i);
+    // Nor that a count begins, or that this is the first of two.
+    expect(show(v)).not.toMatch(/\bfirst\b|\bstart|\bbegin|double/i);
   });
 
   it('and the telling comes before the second', () => {
