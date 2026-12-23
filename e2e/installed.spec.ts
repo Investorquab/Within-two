@@ -1,8 +1,10 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import net from 'node:net';
+import os from 'node:os';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
-import { type Opened, open } from './open.ts';
+import { type Opened, open, title } from './open.ts';
 
 const program = process.env.WITHIN_TWO_APP ?? '';
 test.skip(process.platform !== 'win32' || !program, 'Only for the Windows program');
@@ -33,4 +35,24 @@ test('carries the licences of everything inside it', () => {
   expect(licences).toEqual(
     expect.arrayContaining(['THIRD_PARTY.md', 'react.txt', 'overpass.txt', 'smartspectra']),
   );
+});
+
+test("can't be used to run somebody else's script", async () => {
+  // Built the usual way, any Electron app doubles as Node. Malware uses that to work under a trusted name.
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'within-two-script-'));
+  const script = path.join(folder, 'script.cjs').replaceAll('\\', '/');
+  const proof = path.join(folder, 'it ran');
+  fs.writeFileSync(script, `require('node:fs').writeFileSync(${JSON.stringify(proof)}, '')`);
+  const inspector = 9329;
+  // As Node it would turn down these switches and close. It has to open like any other time.
+  app = await open({
+    env: { ELECTRON_RUN_AS_NODE: '1', NODE_OPTIONS: `--require "${script}"` },
+    switches: [`--inspect=${inspector}`, `--require=${script}`],
+  });
+  await title(app.page, "Count someone's breathing");
+  expect(fs.existsSync(proof)).toBe(false);
+  const answers = await new Promise((resolve) => {
+    net.connect(inspector, '127.0.0.1', () => resolve(true)).on('error', () => resolve(false));
+  });
+  expect(answers).toBe(false);
 });

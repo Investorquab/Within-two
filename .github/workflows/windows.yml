@@ -33,6 +33,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm test
       - name: Copy Microsoft's C++ runtime
         run: node apps/desktop/runtime.mjs
       - name: Make the installer
@@ -54,6 +55,18 @@ jobs:
         env:
           # Presage can be reached from here, so a made-up key has to be turned down.
           WITHIN_TWO_ONLINE: 1
+      - name: Install it again, and check that nothing is lost
+        shell: pwsh
+        run: |
+          $data = "$env:APPDATA\Within Two"
+          New-Item -ItemType Directory -Force $data | Out-Null
+          $kept = 'kept-counts.json', 'presage-key'
+          $kept | ForEach-Object { Set-Content "$data\$_" 'from the version before' }
+          Start-Process -Wait 'apps/desktop/release/Within-Two-Setup.exe' -ArgumentList '/S'
+          if (-not (Test-Path $env:WITHIN_TWO_APP)) { throw 'The program is gone' }
+          foreach ($file in $kept) {
+            if ((Get-Content "$data\$file") -ne 'from the version before') { throw "It lost $file" }
+          }
       - name: Uninstall it, and check what is left
         if: ${{ !cancelled() && env.WITHIN_TWO_APP }}
         shell: pwsh
@@ -61,8 +74,7 @@ jobs:
           $since = (Get-Item 'apps/desktop/release/Within-Two-Setup.exe').LastWriteTime
           $folder = Split-Path $env:WITHIN_TWO_APP
           $data = "$env:APPDATA\Within Two"
-          New-Item -ItemType Directory -Force $data | Out-Null
-          Set-Content "$data\kept-counts.json" '[]'
+          if (-not (Test-Path "$data\kept-counts.json")) { throw 'There are no counts to take away' }
           Start-Process -Wait "$folder\Uninstall Within Two.exe" -ArgumentList '/S', '/currentuser'
           for ($i = 0; $i -lt 40 -and ((Test-Path $env:WITHIN_TWO_APP) -or (Test-Path $data)); $i++) { Start-Sleep -Milliseconds 500 }
           if (Test-Path $env:WITHIN_TWO_APP) { throw 'The program is still there' }
