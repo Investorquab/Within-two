@@ -79,7 +79,7 @@ export function Key({ onOpen, onTerms, onSave, onDone, onBack, onHome }: Props) 
                   {result === 'not a key' &&
                     "That doesn't look like a key. Copy it again, without any spaces."}
                   {result === 'for now' &&
-                    "This computer can't encrypt it, so it wasn't saved. It works until you close the app."}
+                    "It couldn't be kept safely on this computer. It works until you close the app."}
                   {result === null && 'Kept encrypted on this computer, and only sent to Presage.'}
                 </p>
                 {result === 'for now' && (

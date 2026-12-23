@@ -26,8 +26,12 @@ export class KeyStore {
     if (!/^[\x21-\x7e]{8,300}$/.test(key)) return 'not a key';
     this.#held = key;
     if (!this.#canSeal()) return 'for now';
-    fs.writeFileSync(this.file, this.safe.encryptString(key), { mode: 0o600 });
-    return 'saved';
+    try {
+      fs.writeFileSync(this.file, this.safe.encryptString(key), { mode: 0o600 });
+      return 'saved';
+    } catch {
+      return 'for now';
+    }
   }
 
   read(): string | null {

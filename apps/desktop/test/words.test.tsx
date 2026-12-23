@@ -61,6 +61,7 @@ const show = (v: View) =>
       onChangeKey={nothing}
       onOpen={nothing}
       onKeep={nothing}
+      notKept={false}
     />,
   );
 

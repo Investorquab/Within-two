@@ -49,6 +49,13 @@ it.each([
   expect(new KeyStore(file, safe(more)).read()).toBeNull();
 });
 
+it('holds on to the key for now when the disk refuses', () => {
+  fs.mkdirSync(file);
+  const store = new KeyStore(file, safe());
+  expect(store.save(KEY)).toBe('for now');
+  expect(store.read()).toBe(KEY);
+});
+
 it('asks again when the file was sealed for someone else', () => {
   new KeyStore(file, safe()).save(KEY);
   const broken = safe({

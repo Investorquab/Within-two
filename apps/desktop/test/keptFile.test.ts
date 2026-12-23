@@ -53,6 +53,15 @@ it('holds the latest 200', () => {
   expect(all.at(-1)).toEqual(entry(20));
 });
 
+it('says so when the disk refuses, and keeps what was there', () => {
+  const kept = new KeptFile(file);
+  kept.add(entry(16));
+  // A folder stands where the new file should go.
+  fs.mkdirSync(`${file}.new`);
+  expect(kept.add(entry(18))).toBe(false);
+  expect(kept.list()).toEqual([entry(16)]);
+});
+
 it('deletes everything', () => {
   const kept = new KeptFile(file);
   kept.add(entry(16));

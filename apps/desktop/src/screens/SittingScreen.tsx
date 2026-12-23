@@ -22,6 +22,8 @@ export interface SittingProps {
   onChangeKey: () => void;
   onOpen: (place: Place) => void;
   onKeep: () => void;
+  /** They pressed Keep, and it didn't work. */
+  notKept: boolean;
 }
 
 /** Everything from "do you agree" to "keep the numbers?". */
@@ -81,7 +83,7 @@ export function SittingScreen(props: SittingProps) {
 }
 
 function Step(props: SittingProps) {
-  const { view, act, onHome, onKeep } = props;
+  const { view, act, onHome, onKeep, notKept } = props;
   const { session } = view;
   const second = session.minutes.length === 2;
   const alone = session.kind === 'yourself';
@@ -144,6 +146,11 @@ function Step(props: SittingProps) {
               Keep
             </button>
           </p>
+          {notKept && (
+            <p className="lead" role="alert">
+              That didn't work, so nothing was kept. The disk may be full.
+            </p>
+          )}
         </Closing>
       );
     case 'stopped':

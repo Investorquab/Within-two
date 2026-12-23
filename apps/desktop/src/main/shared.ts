@@ -15,7 +15,7 @@ export const PLACES = {
 
 export type Place = keyof typeof PLACES;
 
-/** How a key was put away. "for now" means this computer can't encrypt it, so it's forgotten on closing. */
+/** How a key was put away. "for now" means it couldn't be encrypted or written, so it's forgotten on closing. */
 export type KeySaved = 'saved' | 'for now' | 'not a key';
 
 /** What the screens know from the start. */

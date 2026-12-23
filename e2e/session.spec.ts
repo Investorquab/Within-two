@@ -134,6 +134,26 @@ test('one minute on your own, with nothing kept', async () => {
   expect(files(folder).some((file) => file.endsWith('kept-counts.json'))).toBe(false);
 });
 
+test("says so when the numbers can't be kept", async () => {
+  app = await open();
+  const { page, folder } = app;
+  await sitDown(page, 'yourself');
+  await button(page, 'Start the minute').click();
+  await page.getByLabel('Your count').fill('16');
+  await page.keyboard.press('Enter');
+  await button(page, 'Finish').click();
+  // A folder stands where the file should go, which is as good as a full disk.
+  fs.mkdirSync(path.join(folder, 'kept-counts.json.new'));
+  await button(page, 'Keep').click();
+  await expect(page.getByRole('alert')).toHaveText(
+    "That didn't work, so nothing was kept. The disk may be full.",
+  );
+  await inspect(page, 'not kept');
+  await button(page, "Don't keep").click();
+  await title(page, "Count someone's breathing");
+  await expect(page.getByText(/Not told when|camera \d+/)).toHaveCount(0);
+});
+
 test('Back and Esc lead to the screen before', async () => {
   app = await open();
   const { page } = app;

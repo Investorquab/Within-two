@@ -174,6 +174,7 @@ function OneSitting({ kind, about, camera, onHome, onChangeKey, onOpen }: Sittin
     });
   });
   const view = useSyncExternalStore(sitting.subscribe, sitting.view);
+  const [notKept, setNotKept] = useState(false);
 
   useEffect(() => {
     const bridge = window.withinTwo;
@@ -195,8 +196,8 @@ function OneSitting({ kind, about, camera, onHome, onChangeKey, onOpen }: Sittin
     const day = [today.getFullYear(), today.getMonth() + 1, today.getDate()]
       .map((n) => String(n).padStart(2, '0'))
       .join('-');
-    await window.withinTwo.keep(toKeep(view.session, view.seen, day));
-    onHome();
+    if (await window.withinTwo.keep(toKeep(view.session, view.seen, day))) onHome();
+    else setNotKept(true);
   };
 
   return (
@@ -211,6 +212,7 @@ function OneSitting({ kind, about, camera, onHome, onChangeKey, onOpen }: Sittin
       onChangeKey={onChangeKey}
       onOpen={onOpen}
       onKeep={() => void keep()}
+      notKept={notKept}
     />
   );
 }

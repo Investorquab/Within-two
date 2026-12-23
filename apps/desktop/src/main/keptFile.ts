@@ -16,14 +16,19 @@ export class KeptFile {
     }
   }
 
+  /** Says whether it was kept. A full disk is reason enough for it not to be. */
   add(entry: unknown): boolean {
     const kept = readKept(entry);
     if (!kept) return false;
     const all = [...this.list(), kept].slice(-MOST);
-    // Written beside the old file first, so a crash halfway can't lose what was there.
-    fs.writeFileSync(`${this.file}.new`, JSON.stringify(all));
-    fs.renameSync(`${this.file}.new`, this.file);
-    return true;
+    try {
+      // Written beside the old file first, so a crash halfway can't lose what was there.
+      fs.writeFileSync(`${this.file}.new`, JSON.stringify(all));
+      fs.renameSync(`${this.file}.new`, this.file);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   clear(): void {
