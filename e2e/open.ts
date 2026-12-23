@@ -14,6 +14,8 @@ export interface Opened {
   page: Page;
   /** The app's own folder, where it keeps its settings. */
   folder: string;
+  /** Its folder for temporary files, empty when it starts. */
+  temporary: string;
   child: ChildProcess;
   /** Everything the app printed. */
   output: () => string;
@@ -37,6 +39,7 @@ interface Options {
 export async function open(options: Options = {}): Promise<Opened> {
   const { demo = true, speed = 40, scene = '', switches = [] } = options;
   const folder = options.folder ?? fs.mkdtempSync(path.join(os.tmpdir(), 'within-two-'));
+  const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'within-two-temporary-'));
   const installed = process.env.WITHIN_TWO_APP;
   const port = await freePort();
   const args = [
@@ -48,7 +51,12 @@ export async function open(options: Options = {}): Promise<Opened> {
     ...switches,
   ];
   const child = spawn(installed ?? (require('electron') as string), args, {
-    env: { ...process.env, WITHIN_TWO_SPEED: String(speed), WITHIN_TWO_SCENE: scene },
+    env: {
+      ...process.env,
+      ...{ TMPDIR: temporary, TEMP: temporary, TMP: temporary },
+      WITHIN_TWO_SPEED: String(speed),
+      WITHIN_TWO_SCENE: scene,
+    },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   let printed = '';
@@ -67,7 +75,7 @@ export async function open(options: Options = {}): Promise<Opened> {
     browser = await connect(port, child, () => printed);
     const page = await firstPage(browser);
     await page.locator('h1').first().waitFor();
-    return { page, folder, child, output: () => printed, close };
+    return { page, folder, temporary, child, output: () => printed, close };
   } catch (error) {
     await close();
     throw error;

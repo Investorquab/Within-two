@@ -18,6 +18,9 @@ export function connectSdk(win: BrowserWindow, readKey: () => string | null): st
       LIBRARY[process.platform] ?? '',
     );
   }
+  // Left alone, Presage's library writes log files named after the computer and the person using it. The
+  // SDK has a setting for that, but the part that serves Electron drops it, so ask the library itself.
+  process.env.GLOG_logtostderr = '1';
   try {
     const { bindSmartSpectraIpc } =
       require('@smartspectra/node-sdk/main') as typeof import('@smartspectra/node-sdk/main');

@@ -27,7 +27,7 @@ test('loads the SmartSpectra SDK and asks for a key before anyone sits down', as
 
 test('sends the picture to the real SDK, and says so when Presage turns the key down @online', async () => {
   app = await withFakeCamera();
-  const { page, folder } = app;
+  const { page, folder, temporary } = app;
   await button(page, 'Count someone').click();
   await page.getByLabel('Paste it here.').fill(MADE_UP);
   await button(page, 'Save key').click();
@@ -61,6 +61,8 @@ test('sends the picture to the real SDK, and says so when Presage turns the key 
   expect(files(folder).some((file) => file.endsWith('presage-key'))).toBe(false);
   await app.close();
   expect(holding(folder, MADE_UP)).toEqual([]);
+  // Presage's library would name its log files after the computer and the person using it.
+  expect(files(temporary).filter((file) => /smartspectra/i.test(file))).toEqual([]);
 });
 
 test('keeps the page away from the key, the system and the web', async () => {

@@ -54,6 +54,18 @@ jobs:
         env:
           # Presage can be reached from here, so a made-up key has to be turned down.
           WITHIN_TWO_ONLINE: 1
+      - name: List what Presage's library leaves on the computer
+        shell: pwsh
+        run: |
+          $since = (Get-Item 'apps/desktop/release/Within-Two-Setup.exe').LastWriteTime
+          $app = Split-Path $env:WITHIN_TWO_APP
+          Get-ChildItem $env:USERPROFILE, $env:ProgramData -Recurse -File -Force -ErrorAction SilentlyContinue |
+            Where-Object {
+              $_.LastWriteTime -gt $since -and -not $_.FullName.StartsWith($app) -and
+              $_.FullName -match 'presage|smartspectra|physiology|\\Microsoft\\(Crypto|Protect)\\'
+            } |
+            ForEach-Object { '{0,8} bytes  {1}' -f $_.Length, $_.FullName }
+          Get-ChildItem 'HKCU:\Software' | Where-Object Name -match 'presage|smartspectra' | ForEach-Object Name
       - name: Uninstall it, and check that nothing is left
         shell: pwsh
         run: |
