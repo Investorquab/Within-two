@@ -66,8 +66,10 @@ export function Dial({ label, at, marks, shownTo = 60, shortcut, until, time, fl
 /** The parts that never move. */
 const Face = memo(({ quiet, shortcut, until }: { quiet: boolean; shortcut: boolean; until?: number }) => (
   <svg className="dial-face" viewBox="-320 -320 640 640" aria-hidden="true">
-    <rect x="-66" y="250" width="132" height="2000" fill="var(--ink)" />
-    <path d="M-40,330h80M-40,352h80M-40,374h80" stroke="#2b4270" strokeWidth="7" strokeLinecap="round" />
+    <g className="dial-strap">
+      <rect x="-66" y="250" width="132" height="2000" fill="var(--ink)" />
+      <path d="M-40,330h80M-40,352h80M-40,374h80" stroke="#2b4270" strokeWidth="7" strokeLinecap="round" />
+    </g>
     <rect x="296" y="-24" width="30" height="48" rx="7" fill="#8fa3bc" />
     <path d="M318,-24v48M310,-24v48" stroke="#6f86a3" strokeWidth="2" />
     <circle className="dial-case" r="304" strokeWidth="3" />

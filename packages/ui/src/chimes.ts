@@ -6,6 +6,8 @@ const TONES = [
 ] as const;
 
 export interface Chimes {
+  /** Call it from a click: some browsers only allow sound that begins with one. */
+  wake(): void;
   /** Once to start, twice to end. */
   ring(times: 1 | 2): void;
   close(): void;
@@ -26,15 +28,20 @@ export function makeChimes(): Chimes {
       tone.stop(at + 1.15);
     }
   };
+  const wake = () => {
+    try {
+      audio ??= new AudioContext();
+      void audio.resume();
+    } catch {
+      // No sound card. The dial flashes as well, so the moment isn't lost.
+    }
+    return audio;
+  };
   return {
+    wake,
     ring(times) {
-      try {
-        audio ??= new AudioContext();
-        void audio.resume();
-        for (let i = 0; i < times; i++) strike(audio, audio.currentTime + 0.02 + i * 0.32);
-      } catch {
-        // No sound card. The dial flashes as well, so the moment isn't lost.
-      }
+      const context = wake();
+      for (let i = 0; context && i < times; i++) strike(context, context.currentTime + 0.02 + i * 0.32);
     },
     close() {
       void audio?.close();

@@ -9,8 +9,8 @@ import {
   VERDICT,
   WHY_UNCLEAR,
 } from '@within-two/core';
-import { Dial } from '@within-two/ui';
-import { useEffect, useRef, useState } from 'react';
+import { Dial, lessMotion, useSeconds } from '@within-two/ui';
+import { useState } from 'react';
 import type { View } from './sitting.ts';
 
 /** Seconds each watch takes to fill, and the pause after it. */
@@ -30,7 +30,8 @@ export function Result({ view, revealed, onRevealed, onReplay }: Props) {
   const { minutes, kind } = session;
   const settled = seen.length === minutes.length;
   const length = minutes.length * (FILL + PAUSE);
-  const at = useSeconds(settled && !revealed, length, onRevealed);
+  const [still] = useState(() => typeof window !== 'undefined' && lessMotion());
+  const at = useSeconds(settled && !revealed, length, onRevealed, { still });
   const done = revealed || at >= length;
   const first = seen[0];
   const second = seen[1];
@@ -154,26 +155,4 @@ function Watch({ title, text, minute, seen, filled, shortcut }: WatchProps) {
 export function either(all: number[]): string {
   const each = [...new Set(all)].sort((a, b) => a - b).map(String);
   return each.length < 2 ? each.join() : `${each.slice(0, -1).join(', ')} or ${each.at(-1)}`;
-}
-
-/** Seconds since it began, until `length`. Jumps to the end for people who prefer less motion. */
-function useSeconds(running: boolean, length: number, onEnd: () => void): number {
-  const [at, setAt] = useState(0);
-  const end = useRef(onEnd);
-  end.current = onEnd;
-  useEffect(() => {
-    if (!running) return;
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const began = performance.now() - (still ? length * 1000 : 0);
-    let frame = 0;
-    const step = () => {
-      const seconds = (performance.now() - began) / 1000;
-      setAt(seconds);
-      if (seconds < length) frame = requestAnimationFrame(step);
-      else end.current();
-    };
-    frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
-  }, [running, length]);
-  return at;
 }

@@ -39,7 +39,7 @@ function sit(kind: Kind) {
   sitting = new Sitting(kind, {
     clock: { now: () => now },
     recorder,
-    chimes: { ring: (times) => rings.push(times), close: () => {} },
+    chimes: { wake: () => {}, ring: (times) => rings.push(times), close: () => {} },
     source: () => {
       const source = { listener: null as Listener | null, stopped: false };
       sources.push(source);
@@ -322,7 +322,7 @@ it('says so when a camera source fails in a way nobody expected', async () => {
   sitting = new Sitting('someone', {
     clock: { now: () => now },
     recorder,
-    chimes: { ring: () => {}, close: () => {} },
+    chimes: { wake: () => {}, ring: () => {}, close: () => {} },
     source: () => ({ start: () => Promise.reject(new Error('no bridge')), stop: async () => {} }),
   });
   agree();
