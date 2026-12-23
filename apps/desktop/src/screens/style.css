@@ -193,9 +193,13 @@ h3 {
 .page-reading h1 {
   margin-bottom: 26px;
 }
+/* Nobody should have to scroll to see what they agree to. */
+.page-agree {
+  padding-bottom: 16px;
+}
 /* Read from the chair, not from the desk */
 .agree p {
-  font-size: clamp(20px, 1.75vw, 25px);
+  font-size: clamp(17px, min(1.75vw, 3.3vh), 25px);
   line-height: 1.4;
   max-width: 32em;
 }

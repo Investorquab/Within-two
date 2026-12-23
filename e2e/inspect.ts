@@ -6,6 +6,12 @@ const axe = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe
 
 /** The smallest window the app allows. */
 const SMALLEST = { width: 960, height: 528 };
+/** Windows that fill the screen of a small laptop, a common one, and a big one with everything enlarged. */
+const FULL = [
+  { width: 1366, height: 690 },
+  { width: 1536, height: 784 },
+  { width: 1280, height: 656 },
+];
 
 /** Checks that a screen reader can read it, and that there is enough contrast for everyone else. */
 export async function accessible(page: Page, name: string) {
@@ -40,6 +46,15 @@ export async function inspect(page: Page, name: string) {
       })
       .map((element) => `${element.tagName} "${element.textContent?.slice(0, 40)}"`),
   );
+  // Nobody should have to scroll to see what they agree to.
+  for (const size of [SMALLEST, ...FULL]) {
+    await page.setViewportSize(size);
+    const hidden = await page.evaluate(() => {
+      const agreement = document.querySelector('.page-agree');
+      return agreement ? agreement.scrollHeight - agreement.clientHeight : 0;
+    });
+    expect(hidden, `pixels of "${name}" hidden at ${size.width} by ${size.height}`).toBe(0);
+  }
   await page.setViewportSize(before);
   expect(outside, `parts of "${name}" outside a small window`).toEqual([]);
 }
