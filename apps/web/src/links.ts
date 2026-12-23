@@ -1,6 +1,7 @@
 const REPOSITORY = 'https://github.com/Investorquab/Within-two';
 
 export const LINKS = {
+  site: 'https://withintwo.vercel.app',
   code: REPOSITORY,
   issues: `${REPOSITORY}/issues`,
   runFromCode: `${REPOSITORY}#run-it-from-the-code`,

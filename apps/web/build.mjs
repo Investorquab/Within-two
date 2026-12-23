@@ -5,8 +5,6 @@ import { build } from 'vite';
 const here = import.meta.dirname;
 const configFile = `${here}/vite.config.ts`;
 const out = process.env.OUT ?? `${here}/dist`;
-// Other sites want the full address of a link's picture.
-const site = process.env.SITE ?? 'https://within-two.vercel.app';
 await build({ configFile, logLevel: 'warn' });
 await build({
   configFile,
@@ -18,10 +16,11 @@ await build({
   },
   ssr: { noExternal: true },
 });
-const { prerender } = await import(`${out}/.prerender/prerender.js`);
+const { LINKS, prerender } = await import(`${out}/.prerender/prerender.js`);
+// Other sites want the full address of a link's picture.
 for (const page of ['index', 'judges', 'terms', '404']) {
   const file = `${out}/${page}.html`;
   const html = fs.readFileSync(file, 'utf8');
-  fs.writeFileSync(file, html.replace('<!--page-->', () => prerender(page)).replaceAll('%SITE%', site));
+  fs.writeFileSync(file, html.replace('<!--page-->', () => prerender(page)).replaceAll('%SITE%', LINKS.site));
 }
 fs.rmSync(`${out}/.prerender`, { recursive: true });
