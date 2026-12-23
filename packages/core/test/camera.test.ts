@@ -60,6 +60,18 @@ describe('the count for one minute', () => {
     expect(cameraCount({ ...steady(4), rates: rates(17) }, 30).unclear).toBe('disagree');
   });
 
+  it.each([
+    ['last', 78, 90],
+    ['first', 30, 41],
+  ])("isn't trusted when the %s breaths of the minute left no mark", (_, from, to) => {
+    // They shift in the chair and the chest hardly shows for a while. Presage's own rate carries on.
+    const tops = every(3.5);
+    const shown = tops.filter((at) => at < from || at > to);
+    const signal = { trace: wave(shown), rates: rates(60 / 3.5) };
+    expect(cameraCount(signal, 30)).toMatchObject({ unclear: 'disagree' });
+    expect(cameraCount({ ...signal, trace: wave(tops) }, 30).unclear).toBeNull();
+  });
+
   it('is trusted when breathing speeds up during the minute, because both look at the same 30 seconds', () => {
     // Every 5 seconds until second 60, then every 3. Presage's rate lags by its 30 second window.
     const tops = [...every(5, { to: 60 }), ...every(3, { from: 62, to: 99 })];
