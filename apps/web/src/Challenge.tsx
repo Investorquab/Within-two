@@ -31,8 +31,7 @@ export function Challenge() {
 
   const go = (to: Stage) => {
     setStage(to);
-    // On a phone the buttons sit below the watch, so it may have scrolled away. Tapping while the
-    // page glides also stops it halfway.
+    // On a phone the buttons sit below the watch, so it may have scrolled away.
     const narrow = window.matchMedia('(max-width: 860px)').matches;
     if (narrow) hero.current?.scrollIntoView({ behavior: lessMotion() ? 'auto' : 'smooth' });
   };

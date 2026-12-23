@@ -69,13 +69,18 @@ for (const [size, options] of Object.entries(SIZES)) {
     await title(page, 'Count my breathing');
     await readable(page, 'ready');
 
+    // The watch and the count have to be in view together, or nobody could count.
+    const inPlace = async () => {
+      await expect(page.locator('.hero .dial')).toBeInViewport({ ratio: 0.97 });
+      await expect(page.locator('.count-box')).toBeInViewport({ ratio: 1 });
+    };
     await button(page, 'Start the clock').click();
+    // The page glides there in real time. Playwright would scroll to the button by itself and cancel that.
+    await inPlace();
     await pass(page, 4);
     for (let i = 0; i < 4; i++) await button(page, 'One more').click();
     await expect(page.getByRole('img', { name: 'Second 4 of 20' })).toBeVisible();
-    // The watch and the count have to be in view together, or nobody could count.
-    await expect(page.locator('.hero .dial')).toBeInViewport({ ratio: 0.97 });
-    await expect(page.locator('.count-box')).toBeInViewport({ ratio: 1 });
+    await inPlace();
     await readable(page, 'counting');
     await pass(page, 17);
     await expect(box).toHaveValue('4');
