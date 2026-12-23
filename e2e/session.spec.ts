@@ -31,10 +31,6 @@ test('two minutes, from the first screen to keeping the numbers', async () => {
   await inspect(page, 'check');
   expect(await page.innerText('body')).not.toMatch(GIVES_AWAY);
   await button(page, 'Start the first minute').click();
-  await title(page, 'Fingers on the wrist');
-  await expect(page.locator('video')).toHaveCount(0);
-  expect(await page.innerText('body')).not.toMatch(GIVES_AWAY);
-
   await title(page, 'What did you get?');
   await expect(page.getByLabel('Your count')).toBeFocused();
   await inspect(page, 'count');
@@ -48,7 +44,6 @@ test('two minutes, from the first screen to keeping the numbers', async () => {
   await expect(page.getByText("I'm going to count your breathing for one minute.")).toBeVisible();
   await inspect(page, 'tell');
   await button(page, 'Start the second minute').click();
-  await title(page, 'Count again');
   await page.getByLabel('Your count').fill('18');
   await button(page, 'See how you did').click();
 
@@ -101,8 +96,26 @@ test('two minutes, from the first screen to keeping the numbers', async () => {
   await inspect(page, 'terms');
 });
 
+// The other tests run the clock 40 times too fast, and a slow computer would miss these two screens.
+test('says nothing about breathing while the first minute runs', async () => {
+  app = await open({ speed: 9 });
+  const { page } = app;
+  await sitDown(page);
+  await button(page, 'Start the first minute').click();
+  await title(page, 'Fingers on the wrist');
+  await expect(page.locator('video')).toHaveCount(0);
+  await expect(page.getByRole('navigation').getByText('Measuring')).toBeVisible();
+  expect(await page.innerText('body')).not.toMatch(GIVES_AWAY);
+  await inspect(page, 'first minute');
+  await page.getByLabel('Your count').fill('16');
+  await button(page, 'Next').click();
+  await button(page, 'Start the second minute').click();
+  await title(page, 'Count again');
+  await inspect(page, 'second minute');
+});
+
 test('one minute on your own, with nothing kept', async () => {
-  app = await open();
+  app = await open({ speed: 12 });
   const { page, folder } = app;
   await sitDown(page, 'yourself');
   await button(page, 'Start the first minute').click();
@@ -154,7 +167,6 @@ test('stops at every step, and says what happens to the numbers', async () => {
   const { page } = app;
   const steps: [string, () => Promise<unknown>][] = [
     ['Getting a clear picture', async () => {}],
-    ['Fingers on the wrist', () => button(page, 'Start the first minute').click()],
     ['What did you get?', () => button(page, 'Start the first minute').click()],
     [
       'Now say it',
@@ -175,6 +187,12 @@ test('stops at every step, and says what happens to the numbers', async () => {
     await expect(page.locator('video')).toHaveCount(0);
     await button(page, 'Home').click();
   }
+  // In the middle of a minute too.
+  await sitDown(page);
+  await button(page, 'Start the first minute').click();
+  await button(page, 'Stop').click();
+  await title(page, 'Stopped');
+  await button(page, 'Home').click();
   await inspect(page, 'home');
 });
 
