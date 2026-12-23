@@ -322,6 +322,18 @@ for (const [scene, heading, way] of TROUBLE) {
   });
 }
 
+test('starts again when the page crashes, instead of leaving a dead window', async () => {
+  app = await open();
+  await sitDown(app.page);
+  const devtools = await app.page.context().newCDPSession(app.page);
+  devtools.send('Page.crash').catch(() => {});
+  await app.page.waitForEvent('crash');
+  const page = await app.look();
+  await title(page, "Count someone's breathing");
+  await sitDown(page);
+  await expect(button(page, 'Fingers in place')).toBeEnabled();
+});
+
 test('the demo talks to nobody', async () => {
   const asked: string[] = [];
   const proxy = http

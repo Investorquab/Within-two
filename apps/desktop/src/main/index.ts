@@ -104,15 +104,25 @@ app.whenReady().then(() => {
     if (url) return shell.openExternal(url);
   });
   let blocker: number | null = null;
-  answer('stay awake', (on) => {
+  const stayAwake = (on: boolean) => {
     if (blocker !== null) powerSaveBlocker.stop(blocker);
-    blocker = on === true ? powerSaveBlocker.start('prevent-display-sleep') : null;
-  });
+    blocker = on ? powerSaveBlocker.start('prevent-display-sleep') : null;
+  };
+  answer('stay awake', (on) => stayAwake(on === true));
 
   // The window only ever shows our own page.
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (event) => event.preventDefault());
   win.webContents.on('will-attach-webview', (event) => event.preventDefault());
+
+  // A page that crashes leaves a dead window. Start it again, unless that is what just made it crash.
+  let restarted = 0;
+  win.webContents.on('render-process-gone', () => {
+    stayAwake(false);
+    if (win.isDestroyed() || Date.now() - restarted < 5000) return;
+    restarted = Date.now();
+    win.reload();
+  });
   win.once('ready-to-show', () => win.show());
   app.on('second-instance', () => {
     if (win.isMinimized()) win.restore();

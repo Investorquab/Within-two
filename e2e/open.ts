@@ -19,6 +19,8 @@ export interface Opened {
   child: ChildProcess;
   /** Everything the app printed. */
   output: () => string;
+  /** The page as it is now. A page that crashed can't be used again, not even after it reloads. */
+  look: () => Promise<Page>;
   close: () => Promise<void>;
 }
 
@@ -65,19 +67,23 @@ export async function open(options: Options = {}): Promise<Opened> {
   child.stdout?.on('data', (text) => (printed += text));
   child.stderr?.on('data', (text) => (printed += text));
 
-  let browser: Browser | null = null;
+  const browsers: Browser[] = [];
+  const look = async () => {
+    const browser = await connect(port, child, () => printed);
+    browsers.push(browser);
+    const page = await firstPage(browser);
+    await page.locator('h1').first().waitFor();
+    return page;
+  };
   const close = async () => {
-    await browser?.close().catch(() => {});
+    for (const browser of browsers) await browser.close().catch(() => {});
     if (child.exitCode === null && child.signalCode === null) {
       child.kill();
       await once(child, 'exit');
     }
   };
   try {
-    browser = await connect(port, child, () => printed);
-    const page = await firstPage(browser);
-    await page.locator('h1').first().waitFor();
-    return { page, folder, temporary, child, output: () => printed, close };
+    return { page: await look(), folder, temporary, child, output: () => printed, look, close };
   } catch (error) {
     await close();
     throw error;
