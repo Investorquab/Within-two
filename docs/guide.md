@@ -125,17 +125,17 @@ If the signal isn't clear after 90 seconds, you can **carry on anyway**. The app
 
 ## When something goes wrong
 
-| It says                         | What to do                                                                                                           |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Presage didn't accept the key   | Copy it again from your Presage account, without spaces, or make a new one there                                     |
-| No Presage credits left         | Your plan is used up. You can see it in your Presage account                                                         |
-| Can't reach Presage             | The software needs the internet. A school or company network may block it                                            |
-| No camera found                 | Plug in a webcam and try again. With several, choose one in **Settings**                                             |
-| The camera is in use            | Close the other app that uses it, often a video call                                                                 |
-| The camera is too slow          | It sends too few pictures to measure anything. Close other apps, add light, and press **Try again**                  |
-| The camera is blocked           | Turn on camera access for desktop apps in Windows' privacy settings. The button takes you there                      |
-| The camera software can't start | Windows N editions leave out a part it needs. Add the Media Feature Pack in Optional features, then restart          |
-| The camera software stopped     | Try again. If it keeps happening, restart the app and [report it](https://github.com/Investorquab/Within-two/issues) |
+| It says                         | What to do                                                                                                                   |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Presage didn't accept the key   | Copy it again from your Presage account, without spaces, or make a new one there                                             |
+| No Presage credits left         | Your plan is used up. You can see it in your Presage account                                                                 |
+| Can't reach Presage             | The software needs the internet. A school or company network may block it, and then this can take about 15 seconds to appear |
+| No camera found                 | Plug in a webcam and try again. With several, choose one in **Settings**                                                     |
+| The camera is in use            | Close the other app that uses it, often a video call                                                                         |
+| The camera is too slow          | It sends too few pictures to measure anything. Close other apps, add light, and press **Try again**                          |
+| The camera is blocked           | Turn on camera access for desktop apps in Windows' privacy settings. The button takes you there                              |
+| The camera software can't start | Windows N editions leave out a part it needs. Add the Media Feature Pack in Optional features, then restart                  |
+| The camera software stopped     | Try again. If it keeps happening, restart the app and [report it](https://github.com/Investorquab/Within-two/issues)         |
 
 ## Your data
 
