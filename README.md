@@ -16,7 +16,7 @@ _The result of a session. The pictures of the app come from its built-in demo, w
 | Live signals | Breathing rate with its confidence, and chest movement, both from the SmartSpectra SDK 3.5.0                        |
 | Runs on      | Windows 10 and 11. On a Mac or Linux, from the code                                                                 |
 | Needs        | A webcam, an adult who says yes, and your own Presage key. Their trial is free and needs no credit card             |
-| Tested by    | 241 unit tests, 32 that drive the app's real window, 9 for the web page, and an [internal audit](docs/audit.md)     |
+| Tested by    | 243 unit tests, 32 that drive the app's real window, 9 for the web page, and an [internal audit](docs/audit.md)     |
 
 [Why](#why-this-exists) · [What it does](#what-it-does) · [How it works](#how-it-works) · [Why it is built this way](#why-it-is-built-this-way) · [Consent and data](#consent-and-data-handling) · [Install](#install-it-on-windows) · [Run from the code](#run-it-from-the-code) · [The code](#the-code) · [Testing](#testing) · [Limits](#limits) · [Sources](#sources) · [Guide](docs/guide.md)
 
@@ -231,14 +231,15 @@ flowchart LR
 
 ## Testing
 
-| What                  | How                                                                                                                                                                                        |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Counting and grading  | 241 unit tests, among them clocks that jump, signals with holes and minutes with breaths missing at the edges                                                                              |
-| Awkward breathing     | `npm run fuzz -- 500` makes up 4,500 minutes of uneven, shallow, held, noisy and fidgety breathing where the right number is known                                                         |
-| The app's window      | 32 tests press the buttons in the real window: whole sessions, consent, Stop at every step, a crash, a full disk. Each screen has to be readable by a screen reader and fit a small window |
-| The installed program | GitHub builds the installer on Windows, installs it, runs those tests on the installed copy, updates it, uninstalls it and looks at what is left behind                                    |
-| The web page          | 9 tests on a laptop and a phone: the counting, the film and its captions, every link, and all of it without a script                                                                       |
-| Attacks on all of it  | An [internal audit](docs/audit.md): what was tried, what broke, and how it was fixed                                                                                                       |
+| What                  | How                                                                                                                                                                                                                                                         |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Counting and grading  | 243 unit tests, among them clocks that jump, signals with holes and minutes with breaths missing at the edges                                                                                                                                               |
+| Awkward breathing     | `npm run fuzz -- 500` makes up 4,500 minutes of uneven, shallow, held, noisy and fidgety breathing where the right number is known                                                                                                                          |
+| A real signal         | 85 seconds of SmartSpectra that the maker of [Glassbreath](https://github.com/Sarcastic-Soul/glassbreath) recorded and published. The count is never more than one away from counting the waves by eye, and the minutes Presage wasn't sure of get no grade |
+| The app's window      | 32 tests press the buttons in the real window: whole sessions, consent, Stop at every step, a crash, a full disk. Each screen has to be readable by a screen reader and fit a small window                                                                  |
+| The installed program | GitHub builds the installer on Windows, installs it, runs those tests on the installed copy, updates it, uninstalls it and looks at what is left behind                                                                                                     |
+| The web page          | 9 tests on a laptop and a phone: the counting, the film and its captions, every link, and all of it without a script                                                                                                                                        |
+| Attacks on all of it  | An [internal audit](docs/audit.md): what was tried, what broke, and how it was fixed                                                                                                                                                                        |
 
 ```bash
 npm ci
@@ -256,7 +257,7 @@ GitHub runs all of it on Linux after every change, and on Windows when the app c
 
 ## Limits
 
-- **No live session is on record yet.** So far it has been tested with made-up signals, with one recorded signal, and with the real SDK up to the point where Presage refuses a made-up key.
+- **No live session is on record yet.** So far it has been tested with made-up signals, with [a real SmartSpectra recording](packages/core/test/recording.test.ts) of 85 seconds, and with the real SDK up to the point where Presage refuses a made-up key.
 - It needs light, somebody who sits still and about 45 seconds before the signal settles.
 - The camera can be one breath out. In made-up tests with awkward breathing, 2 of 3,452 graded minutes were three breaths off.
 - One person and two minutes prove nothing about people in general. And they have read that they'll be counted, only not when, so being told may change less here than in the studies.
