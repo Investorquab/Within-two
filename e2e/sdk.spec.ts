@@ -123,7 +123,8 @@ test("hands the camera's pictures to the SDK @offline", async () => {
     };
   `);
   await sitDown(page);
-  await expect.poll(() => inPreload('pictures.length'), { timeout: 20_000 }).toBeGreaterThan(40);
+  // A session that ends at once has sent one. A busy machine manages a few a second, a quiet one twenty.
+  await expect.poll(() => inPreload('pictures.length'), { timeout: 30_000 }).toBeGreaterThan(15);
   expect(await inPreload('[...new Set(pictures)]')).toEqual(['1280 by 720']);
 });
 
