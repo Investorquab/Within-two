@@ -400,9 +400,35 @@ main > section h2 + p {
   font-size: 16px;
 }
 .recorded input {
+  accent-color: var(--ink);
+}
+.recorded input[type="range"] {
   width: 100%;
   height: 32px;
-  accent-color: var(--ink);
+}
+.recorded fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  margin: 20px 0 0;
+  border: 0;
+  padding: 0;
+  font-size: 16px;
+}
+.recorded legend {
+  float: left;
+  padding: 0;
+}
+.recorded fieldset label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+}
+.recorded input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
 }
 code {
   white-space: nowrap;

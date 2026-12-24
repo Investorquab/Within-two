@@ -5,7 +5,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!packages/core/recording/glassbreath.json"]
+    "includes": ["**", "!packages/core/recording/*.json"]
   },
   "formatter": {
     "indentStyle": "space",

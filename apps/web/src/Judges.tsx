@@ -66,26 +66,29 @@ export function Judges() {
           <a href={GUIDE}>The guide</a> goes through the app screen by screen.
         </p>
 
-        <h2 id="signal">A real signal, counted here</h2>
+        <h2 id="signal">Real signals, counted here</h2>
         <p>
-          85 seconds of a real SmartSpectra session. It isn't mine: the maker of{' '}
-          <a href="https://github.com/Sarcastic-Soul/glassbreath">Glassbreath</a>, an entry from November,
-          recorded and published it. The red line is the chest movement that the SDK sent, with the jitter and
-          the slow drift taken out. The line, the marks and the count are worked out in your browser, by the
-          code the app uses.
+          Two real SmartSpectra sessions by two people. They aren't mine: the makers of{' '}
+          <a href="https://github.com/Sarcastic-Soul/glassbreath">Glassbreath</a> and{' '}
+          <a href="https://github.com/PawanBhandari03/smartspectra-challenge">CrossRoads</a>, two entries from
+          November, recorded and published them. The red line is the chest movement that the SDK sent, with
+          the jitter and the slow drift taken out. The line, the marks and the count are worked out in your
+          browser, by the code the app uses.
         </p>
         <Recorded />
         <p>
-          Begin after second 17, and Presage's confidence is under 75 for too much of the minute. Then the app
-          doesn't guess.
+          In Glassbreath, every minute gets an answer, and each is the same as a count of the waves by eye.
+          CrossRoads is harder. Before second 67, fewer than four in five of Presage's readings are sure, so
+          there's no answer. Then, for about a minute, its rate runs two or three breaths above the waves you
+          can see, and the app doesn't guess. Of the 49 minutes that do get an answer, 42 are the same as by
+          eye and 7 are one breath out.
         </p>
         <p>
-          With a live camera, a minute can only start once Presage has been sure three times in a row. That
-          took 34 seconds here, and the recording is too short for a whole minute after it. So these minutes
-          begin earlier than they would in the app.
+          With a live camera, a minute can only start once Presage has been sure three times in a row. In both
+          sessions that took 34 seconds. Here you can begin sooner.
         </p>
         <p className="small">
-          The recording is © Anish Kumar, under the{' '}
+          © Anish Kumar and © PawanCodes, under the{' '}
           <a href={source('packages/core/recording/LICENSE.txt')}>MIT licence</a>.
         </p>
 
@@ -109,7 +112,7 @@ export function Judges() {
           <li>The SDK gives back the chest movement and a breathing rate with a confidence.</li>
           <li>The app marks the top of every wave in that movement and counts the marks.</li>
           <li>
-            The marks have to agree with Presage's own rate, at a confidence of 75 or more. If they don't, or
+            The marks have to agree with Presage's own rate, at a confidence of 60 or more. If they don't, or
             the signal drops out, there is no answer.
           </li>
           <li>

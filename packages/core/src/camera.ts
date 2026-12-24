@@ -3,13 +3,14 @@ import type { Rate, Signal } from './signal.ts';
 
 export const MINUTE = 60;
 /**
- * Presage's confidence, from 0 to 100. At 75 or more, its model card gives an average error of
- * 0.41 breaths a minute across 93 people.
+ * Presage's confidence, from 0 to 100. At 60 or more, its model card gives an average error of
+ * 0.48 breaths a minute across 93 people. At 75 that's 0.41, but webcams at home often stay below it:
+ * a third of the minutes answered in the two real recordings would get no answer then.
  */
-export const SURE = 75;
+export const SURE = 60;
 /** Presage looks at the last 30 seconds to work out a rate. */
 const RATE_WINDOW = 30;
-/** It sends a rate about every two seconds, so in half a minute there have to be at least this many. */
+/** It sends about two rates for every breath, so in half a minute there have to be at least this many. */
 const FEWEST = 8;
 /** The marks and Presage's own rate have to agree this closely on average, in breaths a minute. */
 export const AGREE = 1.5;

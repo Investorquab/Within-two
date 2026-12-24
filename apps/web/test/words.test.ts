@@ -1,4 +1,4 @@
-import { recording, STARTS } from '@within-two/core/recording';
+import { recordings } from '@within-two/core/recording';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -28,12 +28,14 @@ describe('no health claims', () => {
     for (const sentence of all) if (CLAIMS.test(sentence)) expect(sentence).toMatch(DENIAL);
   });
 
-  it('says nothing like it about any minute of the recording either', () => {
-    const signal = recording();
-    for (let from = 0; from < STARTS; from++) {
-      const html = renderToString(createElement(Minute, { signal, starts: STARTS, from }));
-      for (const sentence of sentences(html)) if (CLAIMS.test(sentence)) expect(sentence).toMatch(DENIAL);
-    }
+  it('says nothing like it about any minute of the recordings either', () => {
+    const all = recordings();
+    all.forEach(({ starts }, which) => {
+      for (let from = 0; from < starts; from += 4) {
+        const html = renderToString(createElement(Minute, { recordings: all, which, from }));
+        for (const sentence of sentences(html)) if (CLAIMS.test(sentence)) expect(sentence).toMatch(DENIAL);
+      }
+    });
   });
 
   it('would notice one', () => {

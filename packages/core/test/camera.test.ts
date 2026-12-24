@@ -128,7 +128,7 @@ describe('the count for one minute', () => {
   });
 
   it("isn't trusted when Presage isn't confident", () => {
-    expect(cameraCount(steady(4, 74), 30).unclear).toBe('unsure');
+    expect(cameraCount(steady(4, 59), 30).unclear).toBe('unsure');
     expect(cameraCount({ ...steady(4), rates: [] }, 30)).toMatchObject({ rate: null, unclear: 'unsure' });
   });
 

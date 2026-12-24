@@ -117,7 +117,7 @@ A wrong answer key would teach you the wrong thing, so the app would rather give
 | It says                                                           | What happened                                                                                                                                 |
 | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | The signal dropped out during this minute                         | For more than a second and a half there was nothing to count. Usually the person moved or turned away                                         |
-| The camera wasn't sure enough                                     | Presage's confidence was below 75 of 100 for too much of the minute, or it hardly sent a reading. Light in front and a plain top usually help |
+| The camera wasn't sure enough                                     | Presage's confidence was below 60 of 100 for too much of the minute, or it hardly sent a reading. Light in front and a plain top usually help |
 | The marks and Presage's own rate didn't agree, so neither is used | The app counts breaths one by one, Presage works out a rate on its own, and the two said different things                                     |
 | They left the picture                                             | No face for three seconds. The minute is thrown away, and you can start it again                                                              |
 

@@ -116,20 +116,29 @@ A wrong answer key would be worse than none. So the app gets the number in two w
 
 **Its own count.** The SDK gives the movement of the chest. The app smooths it over half a second, takes out the slow drift of somebody sinking into a chair, and marks the top of every wave ([`breaths.ts`](packages/core/src/breaths.ts)). A wave only counts once the chest has risen and fallen by 30% of its recent swing, so small wobbles don't. The number of marks inside the minute is the camera's count, and each mark can be checked against the video.
 
-**Presage's rate.** The SDK also works out a breathing rate by itself, with a confidence from 0 to 100. The app only listens at 75 or more. There, Presage gives an average error of 0.41 breaths a minute, measured on 93 people [5].
+**Presage's rate.** The SDK also works out a breathing rate by itself, with a confidence from 0 to 100. The app listens at 60 or more. There, Presage gives an average error of 0.48 breaths a minute, measured on 93 people [5]. At 75 it would be 0.41, but then a third of the answers in the two real sessions below would be missing.
 
 **Then they have to agree** ([`camera.ts`](packages/core/src/camera.ts)):
 
 | The app checks                                                                                        | If not, there is no answer, because                                               |
 | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | The chest movement has no hole longer than 1.5 seconds                                                | a breath could have been missed                                                   |
-| Of Presage's readings for the minute, at least eight and at least 80% have a confidence of 75 or more | Presage wasn't sure                                                               |
+| Of Presage's readings for the minute, at least eight and at least 80% have a confidence of 60 or more | Presage wasn't sure                                                               |
 | The rhythm of the marks is within 1.5 breaths a minute of Presage's rate                              | the two measurements disagree                                                     |
 | The number of marks is within two of what Presage's rate gives for the minute                         | breaths may be missing at the start or the end, where the rhythm wouldn't show it |
 
-![A watch face with a red line round it that moves with the chest, and a mark at each of its 17 waves. Beside it: 17 breaths marked by the app, Presage's own rate 17.9 a minute, and Presage was 77 to 88 out of 100 sure.](docs/screenshots/recording.webp)
+![A watch face with a red line round it that moves with the chest, and a mark at each of its 18 waves. Beside it: 18 breaths marked by the app, Presage's own rate 17.9 a minute, and all 16 of its readings with a confidence of 60 or more.](docs/screenshots/recording.webp)
 
-_A real signal: 85 seconds of SmartSpectra that the maker of [Glassbreath](https://github.com/Sarcastic-Soul/glassbreath) recorded and published, counted by the code above. On [the judges' page](https://withintwo.vercel.app/judges#signal) you can play it, and move to the part where Presage was too unsure for an answer._
+_A minute of a real SmartSpectra session, counted by the code above. On [the judges' page](https://withintwo.vercel.app/judges#signal) you can play it, begin at any other second, and switch to a second person._
+
+Two people recorded those sessions for their own entries and published them. The code above has counted every minute that can begin in them, one second apart, and each count was held against one of the waves by eye:
+
+| Real session                                                                                 | Minutes | The same as by eye | One breath out | No answer |
+| -------------------------------------------------------------------------------------------- | ------- | ------------------ | -------------- | --------- |
+| [Glassbreath](https://github.com/Sarcastic-Soul/glassbreath), 85 seconds                     | 23      | 23                 | 0              | 0         |
+| [CrossRoads](https://github.com/PawanBhandari03/smartspectra-challenge), nearly four minutes | 173     | 42                 | 7              | 124       |
+
+In CrossRoads Presage was unsure in 67 of those minutes, and in 57 its rate and the marks disagreed. By eye, the marks were right or one out in 56 of those 57. But the app can't know that, so it says nothing.
 
 ### What the app takes from the SDK
 
@@ -243,15 +252,15 @@ flowchart LR
 
 ## Testing
 
-| What                  | How                                                                                                                                                                                                                                                          |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Counting and grading  | 284 unit tests, among them clocks that jump, signals with holes and minutes with breaths missing at the edges                                                                                                                                                |
-| Awkward breathing     | `npm run fuzz -- 500` makes up 4,500 minutes of uneven, shallow, held, noisy and fidgety breathing where the right number is known                                                                                                                           |
-| A real signal         | 85 seconds of SmartSpectra that the maker of [Glassbreath](https://github.com/Sarcastic-Soul/glassbreath) recorded and published. The count is never more than one away from counting the waves by eye, and the minutes Presage wasn't sure of get no answer |
-| The app's window      | 34 tests press the buttons in the real window: whole sessions, consent, Stop at every step, a crash, a full disk. Each screen has to be readable by a screen reader and fit a small window                                                                   |
-| The installed program | GitHub builds the installer on Windows, installs it, runs those tests on the installed copy, updates it, uninstalls it and looks at what is left behind                                                                                                      |
-| The web page          | 10 tests on a laptop and a phone: the counting, the replayed signal, the film and its captions, every link, and all of it without a script                                                                                                                   |
-| Attacks on all of it  | An [internal audit](docs/audit.md): what was tried, what broke, and how it was fixed                                                                                                                                                                         |
+| What                  | How                                                                                                                                                                                        |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Counting and grading  | 284 unit tests, among them clocks that jump, signals with holes and minutes with breaths missing at the edges                                                                              |
+| Awkward breathing     | `npm run fuzz -- 500` makes up 4,500 minutes of uneven, shallow, held, noisy and fidgety breathing where the right number is known                                                         |
+| Real signals          | [Two SmartSpectra sessions](packages/core/test/recording.test.ts) by two people. Of the 72 minutes that get an answer, 65 have the same count as by eye, and 7 are one breath out          |
+| The app's window      | 34 tests press the buttons in the real window: whole sessions, consent, Stop at every step, a crash, a full disk. Each screen has to be readable by a screen reader and fit a small window |
+| The installed program | GitHub builds the installer on Windows, installs it, runs those tests on the installed copy, updates it, uninstalls it and looks at what is left behind                                    |
+| The web page          | 10 tests on a laptop and a phone: the counting, the replayed signal, the film and its captions, every link, and all of it without a script                                                 |
+| Attacks on all of it  | An [internal audit](docs/audit.md): what was tried, what broke, and how it was fixed                                                                                                       |
 
 ```bash
 npm ci
@@ -269,8 +278,8 @@ GitHub runs all of it on Linux after every change, and on Windows when the app c
 
 ## Limits
 
-- **No live session is on record yet.** So far it has been tested with made-up signals, with [a real SmartSpectra recording](packages/core/test/recording.test.ts) of 85 seconds, and with the real SDK up to the point where Presage refuses a made-up key.
-- It needs light, somebody who sits still and about 45 seconds before the signal settles.
+- **No live session is on record yet.** So far it has been tested with made-up signals, with [two real SmartSpectra sessions](packages/core/recording/index.ts) that other people published, and with the real SDK up to the point where Presage refuses a made-up key.
+- It needs light, somebody who sits still and about 45 seconds before the signal settles. Some minutes get no answer all the same, more often when somebody breathes unevenly.
 - The camera can be a breath out, now and then two. Of 4,500 made-up minutes of awkward breathing, 3,452 were clear enough for an answer: 2,760 counted exactly, 623 one out, 67 two out and 2 three out. Presage's rate was made up there as well, so this tests the counting and not the camera.
 - One person and two minutes prove nothing about people in general. And they have read that they'll be counted, only not when, so being told may change less here than in the studies.
 - The installer is for Windows and isn't signed.
