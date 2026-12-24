@@ -16,9 +16,29 @@ _The result of a session. All pictures here come from the built-in demo, with a 
 | Live signals | Breathing rate with its confidence, and chest movement, both from the SmartSpectra SDK 3.5.0                        |
 | Runs on      | Windows 10 and 11. On a Mac or Linux, from the code                                                                 |
 | Needs        | A webcam, an adult who says yes, and your own Presage key. Their trial is free and needs no credit card             |
-| Tested by    | 239 unit tests, 31 that drive the app's real window, 8 for the web page, and an [internal audit](audit.md)         |
+| Tested by    | 239 unit tests, 31 that drive the app's real window, 8 for the web page, and an [internal audit](docs/audit.md)     |
 
-[Why](#why-this-exists) · [What it does](#what-it-does) · [How it works](#how-it-works) · [Consent and data](#consent-and-data-handling) · [Install](#install-it-on-windows) · [Run from the code](#run-it-from-the-code) · [The code](#the-code) · [Limits](#limits) · [Sources](#sources)
+[Why](#why-this-exists) · [What it does](#what-it-does) · [How it works](#how-it-works) · [Why it is built this way](#why-it-is-built-this-way) · [Consent and data](#consent-and-data-handling) · [Install](#install-it-on-windows) · [Run from the code](#run-it-from-the-code) · [The code](#the-code) · [Testing](#testing) · [Limits](#limits) · [Sources](#sources) · [Guide](docs/guide.md)
+
+## See it in five minutes
+
+1. **[Count a clip](https://withintwo.vercel.app)** in your browser. It takes 20 seconds and needs no camera and no key.
+2. **Start the app's demo.** It goes through a whole session with a drawn person and a made-up signal, and says so on every screen. You need [Node.js](https://nodejs.org) 22 or newer:
+
+   ```bash
+   npm install
+   npm run app:demo:fast
+   ```
+
+3. **Look at the integration.** The camera goes into the SDK in [`live.ts`](apps/desktop/src/screens/live.ts), and what comes out is judged in [`camera.ts`](packages/core/src/camera.ts). [All the places](#what-the-app-takes-from-the-sdk) are listed below.
+
+| The challenge asks for         | Where it is                                                                                                                                                                         |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A live Presage signal          | Two: breathing rate with its confidence, and chest movement. Without them there is no answer key, so there is no app                                                                |
+| Setup instructions             | [Install](#install-it-on-windows), [run from the code](#run-it-from-the-code) and a [guide](docs/guide.md) for every screen                                                         |
+| Consent and data handling      | [Below](#consent-and-data-handling), on a card in the app before the camera comes on, and in full under Terms and privacy                                                           |
+| No diagnosis or medical claims | It compares two counts of the same minute. It never says whether a rate is high, low or normal, and a [test](apps/desktop/test/words.test.tsx) searches every screen for such words |
+| Nobody measured in secret      | The person on camera reads that they'll be counted once without being told when, and agrees with their own hand                                                                     |
 
 ## Why this exists
 
@@ -82,25 +102,48 @@ sequenceDiagram
     A-->>L: Both minutes, every breath marked
 ```
 
-A wrong answer key would be worse than none, so the app counts twice and compares:
+### From a picture to a number
 
-- **Its own count.** The SDK gives the movement of the chest. The app marks the top of every wave in it, and the number of marks is the camera's count ([`breaths.ts`](packages/core/src/breaths.ts)).
-- **Presage's rate.** The SDK also works out a breathing rate by itself, with a confidence from 0 to 100. The app only uses it at 75 or more. There, Presage gives an average error of 0.41 breaths a minute, measured on 93 people [5].
-- **They have to agree,** on the rhythm and on the number of breaths. If they don't, or the signal has a hole longer than 1.5 seconds, there is no grade ([`camera.ts`](packages/core/src/camera.ts)).
+A wrong answer key would be worse than none. So the app gets the number in two ways, and only gives a grade when they agree.
 
-### Where the SDK is used
+**Its own count.** The SDK gives the movement of the chest. The app smooths it over half a second, takes out the slow drift of somebody sinking into a chair, and marks the top of every wave ([`breaths.ts`](packages/core/src/breaths.ts)). A wave only counts once the chest has risen and fallen by 30% of its recent swing, so small wobbles don't. The number of marks inside the minute is the camera's count, and each mark can be checked against the video.
 
-| What                                                                | File                                                                     |
-| ------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| The live camera goes into the SDK, breathing comes out              | [`apps/desktop/src/screens/live.ts`](apps/desktop/src/screens/live.ts)   |
-| The key is added on the way, where no screen can read it back       | [`apps/desktop/src/main/guard.ts`](apps/desktop/src/main/guard.ts)       |
-| The SDK's checks on the picture become one plain hint at a time     | [`apps/desktop/src/screens/words.ts`](apps/desktop/src/screens/words.ts) |
-| The chest movement becomes counted breaths                          | [`packages/core/src/breaths.ts`](packages/core/src/breaths.ts)           |
-| Presage's rate and confidence decide whether a minute can be graded | [`packages/core/src/camera.ts`](packages/core/src/camera.ts)             |
+**Presage's rate.** The SDK also works out a breathing rate by itself, with a confidence from 0 to 100. The app only listens at 75 or more. There, Presage gives an average error of 0.41 breaths a minute, measured on 93 people [5].
+
+**Then they have to agree** ([`camera.ts`](packages/core/src/camera.ts)):
+
+| The app checks                                                                | If not, there is no grade, because                                                |
+| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| The chest movement has no hole longer than 1.5 seconds                        | a breath could have been missed                                                   |
+| At least 80% of Presage's readings have a confidence of 75 or more            | Presage wasn't sure                                                               |
+| The rhythm of the marks is within 1.5 breaths a minute of Presage's rate      | the two measurements disagree                                                     |
+| The number of marks is within two of what Presage's rate gives for the minute | breaths may be missing at the start or the end, where the rhythm wouldn't show it |
+
+### What the app takes from the SDK
+
+| From the SmartSpectra SDK         | What it's for                                                                                                                                 | File                                                                                            |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Chest movement                    | Drawn live round the watch before a minute on your own, turned into counted breaths, and drawn again when you watch the minute back           | [`live.ts`](apps/desktop/src/screens/live.ts), [`breaths.ts`](packages/core/src/breaths.ts)     |
+| Breathing rate and its confidence | Three sure readings in a row mean the picture is clear and a minute can start. Afterwards they decide whether it can be graded                | [`sitting.ts`](apps/desktop/src/screens/sitting.ts), [`camera.ts`](packages/core/src/camera.ts) |
+| Its checks on the picture         | One plain hint at a time, such as "Put a light in front of you". None of them mentions breathing, because the person on camera reads them too | [`words.ts`](apps/desktop/src/screens/words.ts)                                                 |
+| Its errors                        | Key refused, no credits, offline, camera busy: each has its own screen with a way out                                                         | [`live.ts`](apps/desktop/src/screens/live.ts), [`words.ts`](apps/desktop/src/screens/words.ts)  |
+| The list of signals to measure    | Fixed to the two for breathing. Pulse, expressions and the rest are never asked for, and Presage's telemetry is off                           | [`guard.ts`](apps/desktop/src/main/guard.ts)                                                    |
+| The key                           | Added by the main process on its way to the SDK. The screens never have it                                                                    | [`guard.ts`](apps/desktop/src/main/guard.ts), [`key.ts`](apps/desktop/src/main/key.ts)          |
 
 ![Before a minute on your own. The hand of the watch draws a red line that moves with the chest of the person in the middle.](docs/screenshots/live.webp)
 
 _Before a minute on your own, the watch draws the chest movement live. This picture is from the demo, so its signal is made up._
+
+## Why it is built this way
+
+- **The first minute isn't announced, but it isn't a secret either.** The person has read that it will come and has agreed to it. They only don't know when. That's as close to the textbook's advice as it gets without measuring anyone behind their back.
+- **The button says "Fingers in place", not "Start counting".** The other person faces the screen and reads it too. In the first minute nothing on it mentions breathing, no picture shows and no chime marks the start. Tests look for words that would give it away.
+- **Yes and no are the same size** on the consent card, and the space bar does nothing there. Nobody agrees by accident.
+- **No live signal while two people practise.** A line that moves with your chest tells you what's being measured. On your own you see it until the minute starts, and then it goes, because watching your breathing changes it.
+- **Three apart is "too close to call".** The exam allows two, and the camera itself can be one out. Calling three a miss would sometimes be wrong.
+- **One breath more or less isn't called a change.** It can come from where the minute happened to begin.
+- **One watch does everything.** Nurses wear a fob watch to count by. Here it's the clock, the frame for the camera, the result and the player, so there is one thing to learn.
+- **You check the camera, not only the camera you.** Every mark can be watched back against the video, with Presage's own rate beside it.
 
 ## Consent and data handling
 
@@ -125,36 +168,36 @@ The whole text is in the app under Terms and privacy, and [on the web page](http
 2. Start it. Windows warns you, because the installer isn't signed. Choose **More info**, then **Run anyway**.
 3. [Register with Presage](https://physiology.presagetech.com/auth/register) and copy your key. The app asks for it once.
 
-Sit the other person where light falls on their front, face and chest in the picture. A plain, light top helps.
+Sit the other person where light falls on their front, face and chest in the picture. A plain, light top helps. The [guide](docs/guide.md) goes through a session step by step, with what to do when there's no grade.
 
 ## Run it from the code
 
-You need [Node.js](https://nodejs.org) 22 or newer.
+You need [Node.js](https://nodejs.org) 22 or newer. These two lines start the demo, which needs no camera and no key:
 
 ```bash
 npm install
 npm run app:demo
 ```
 
-The demo shows a drawn person and a made-up signal, so it needs no camera and no key. For a real session, start it with `npm run app`. It asks for a [Presage key](https://physiology.presagetech.com/auth/register) and keeps it encrypted on your computer.
-
-The same demo with its clock running ten times faster:
-
-```bash
-npm run app:demo:fast
-```
-
-When the camera isn't sure, there's no grade. The demo can show that too:
-
-```bash
-npm run app:demo:unsure
-```
+| Command                   | What it does                                                                                                     |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `npm run app:demo`        | A whole session with a drawn person and a made-up signal, in real time                                           |
+| `npm run app:demo:fast`   | The same, with its clock running ten times faster                                                                |
+| `npm run app:demo:unsure` | The camera isn't sure, so there is no grade                                                                      |
+| `npm run app`             | The real app. It uses your webcam and asks for a [Presage key](https://physiology.presagetech.com/auth/register) |
+| `npm run web`             | The web page, on your own computer                                                                               |
 
 **On Ubuntu 23.10 or newer** it stops at once with a message about a sandbox, which Ubuntu only allows for programs it knows. Give the file named in the message the rights it asks for, once:
 
 ```bash
 sudo chown root:root node_modules/electron/dist/chrome-sandbox
 sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
+```
+
+**In a container, or as root,** start the demo without the sandbox. Without a screen, put `xvfb-run -a` in front:
+
+```bash
+npm run app:demo:fast -- --no-sandbox
 ```
 
 ## The code
@@ -182,21 +225,30 @@ flowchart LR
 
 **To change things:** the exam's tolerance is one line in [`grade.ts`](packages/core/src/grade.ts), the hints are in [`words.ts`](apps/desktop/src/screens/words.ts), and what breathes on the web page is listed in [`clips.ts`](apps/web/src/clips.ts).
 
-Run everything that is checked before each change:
+## Testing
+
+| What                  | How                                                                                                                                                                                        |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Counting and grading  | 239 unit tests, among them clocks that jump, signals with holes and minutes with breaths missing at the edges                                                                              |
+| Awkward breathing     | `npm run fuzz -- 500` makes up 4,500 minutes of uneven, shallow, held, noisy and fidgety breathing where the right number is known                                                         |
+| The app's window      | 31 tests press the buttons in the real window: whole sessions, consent, Stop at every step, a crash, a full disk. Each screen has to be readable by a screen reader and fit a small window |
+| The installed program | GitHub builds the installer on Windows, installs it, runs those tests on the installed copy, updates it, uninstalls it and looks at what is left behind                                    |
+| The web page          | 8 tests on a laptop and a phone, also without any script and with less motion                                                                                                              |
+| Attacks on all of it  | An [internal audit](docs/audit.md): what was tried, what broke, and how it was fixed                                                                                                       |
 
 ```bash
 npm ci
 npm run check
 ```
 
-The window and the web page have tests of their own:
+That runs the types, the style, the unit tests and the builds. The window and the web page have tests of their own:
 
 ```bash
 npx playwright install chromium
 npm run e2e
 ```
 
-GitHub runs all of it on Linux after every change. When the app changes, it also builds the installer on Windows, installs it, tests the installed copy and uninstalls it. What was attacked, what broke and how it was fixed is in the [internal audit](audit.md).
+GitHub runs all of it on Linux after every change, and on Windows when the app changes.
 
 ## Limits
 
