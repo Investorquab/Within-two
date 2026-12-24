@@ -33,6 +33,11 @@ export const Film = () => (
           The app is real, and here it runs its built-in demo, with a drawn person and a made-up signal. No
           camera measures anyone in this film.
         </li>
+        <li>
+          The recording after the code is a real SmartSpectra signal, © Anish Kumar, the maker of{' '}
+          <a href="https://github.com/Sarcastic-Soul/glassbreath">Glassbreath</a>.{' '}
+          <a href="/judges#signal">You can play it yourself.</a>
+        </li>
         <li>Both voices are computer-made.</li>
       </ul>
 

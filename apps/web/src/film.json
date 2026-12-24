@@ -1,42 +1,37 @@
 [
   {
     "at": 0,
-    "see": "A man sits facing the camera and breathes. Beside him, a watch runs for ten seconds. Then it shows three marks, the wave of his breathing and the number 3.",
+    "see": "A man sits still, facing the camera. Beside him, a watch starts, and he breathes for ten seconds. Then it shows three marks, the wave of his breathing and the number 3.",
     "say": "Count his breaths for ten seconds. Three. We know, because he's computer-made. But when you practise on a real person, who tells you?"
   },
   {
-    "at": 22.9,
+    "at": 22.5,
     "see": "The exam's own words, “within plus or minus 2 breaths of evaluator's reading”, beside a watch that gets a mark for every breath of a minute. It ends on 17.",
     "say": "People who train as nurse aides can be tested on this, for a full minute. In Northern California, they may be two breaths out, no more."
   },
   {
-    "at": 33.4,
+    "at": 33.0,
     "see": "Two people at a table, seen from above. One has two fingers on the other's wrist, and the laptop's camera sees the other's chest. Then the card the person on camera reads, with the buttons “I'm 18 or over and I agree” and “No thanks”.",
     "say": "Within Two tells you how close you were. You count, and a webcam counts the same minute. The person on camera reads their own card first, and can say no."
   },
   {
-    "at": 46.7,
-    "see": "A study with 82 volunteers: about two breaths a minute slower once they'd been told. The app's first minute, which only says “Fingers on the wrist”. The table again, with the sentence the learner says. Then the result: two watches fill with marks, and end on 17 and 14.",
-    "say": "People tend to breathe slower once they know they're being counted. So the first minute isn't announced. They've agreed to that. Then you say it. “I'm going to count your breathing for one minute.” Seventeen breaths before. Fourteen after."
+    "at": 46.3,
+    "see": "A study with 82 volunteers: about two breaths a minute slower once they'd been told. The app's first minute, a plain watch with the words “Fingers on the wrist”: pressing “Fingers in place” changes nothing but the button. Then the learner types 16. The table again, with the sentence the learner says. Then the result: the camera's number climbs mark by mark beside the learner's 16 and stops at 17, “One fewer, within two”. The second watch ends on 15, and the app says: two fewer breaths once they were told.",
+    "say": "People tend to breathe slower once they know they're being counted. So the first minute isn't announced. They've agreed to that. You count sixteen. Then you say it. “I'm going to count your breathing for one minute.” The camera finds seventeen. Within two. And fifteen, once they'd been told."
   },
   {
-    "at": 68.5,
-    "see": "The app on your own: a red line draws the chest's movement round the watch. Four lines of live.ts, the file that connects the SDK. Then a finished minute with a mark for every wave, and Presage's own rate beside it: 16.9 a minute, against 17 marks.",
-    "say": "On your own, you see the signal live. This is the demo, so here it's made up. With a Presage key, that line is your own chest. The webcam goes into Presage's SmartSpectra SDK. The movement of the chest and a breathing rate come out. The app marks every wave. Presage's rate is the second opinion. Only when the two agree do you get a grade."
+    "at": 72.9,
+    "see": "The app on your own: a red line draws the chest's movement round the watch, and the app says that this is the demo. Four lines of live.ts, the file that connects the SDK. Then a real SmartSpectra recording in the same watch, credited to the maker of Glassbreath: 17 waves, 17 marks, and Presage's own rate, 17.9 a minute. The same recording a little later, where Presage was less sure: “No grade”.",
+    "say": "On your own, you see the signal live. This is the demo. With a Presage key, it's your own chest. The webcam goes into Presage's SDK. Chest movement and a breathing rate come out. This is a real recording, from the maker of another entry. The app marks every wave, and Presage's own rate has to agree. And when Presage isn't sure, there's no grade."
   },
   {
-    "at": 96.7,
-    "see": "The app says “No grade this time” and gives the reason: the camera wasn't sure enough, and a light in front and a plain, light top usually help.",
-    "say": "And when the camera can't see well enough, it doesn't guess. You get a reason instead."
+    "at": 102.5,
+    "see": "“Watch it back”: the video runs inside the watch while the marks appear. Then the last screen, “Keep the numbers?”, and a note: sent to Presage are the breathing rate and the chest movement, and not the video, pictures, sound or names.",
+    "say": "Afterwards you watch it back together, breath by breath. Then the video is gone, never saved and never sent. The breathing numbers do go to Presage, and the card says so."
   },
   {
-    "at": 103.8,
-    "see": "“Watch it back”: the video runs inside the watch while the marks appear. Then “The video is gone”, and a note: sent to Presage are the breathing rate and the chest movement, and not the video, pictures, sound or names.",
-    "say": "Afterwards you check the camera's work yourselves, breath by breath. When you finish, the video is gone. It's never saved, and never sent. The breathing numbers do go to Presage, and the card says so."
-  },
-  {
-    "at": 119.1,
+    "at": 116.1,
     "see": "The web page, where a drawn person breathes inside a watch. Then the addresses of the page and the code.",
-    "say": "You can try the counting right now, in your browser, without a camera. Can you count someone's breathing?"
+    "say": "Try the counting in your browser. It needs no camera. Can you count someone's breathing?"
   }
 ]

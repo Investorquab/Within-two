@@ -3,95 +3,89 @@ WEBVTT
 00:00:00.600 --> 00:00:03.376
 Count his breaths for ten seconds.
 
-00:00:14.776 --> 00:00:15.903
+00:00:14.326 --> 00:00:15.453
 Three.
 
-00:00:16.003 --> 00:00:18.701
+00:00:15.553 --> 00:00:18.251
 We know, because he’s computer-made.
 
-00:00:18.951 --> 00:00:22.775
+00:00:18.501 --> 00:00:22.325
 But when you practise on a real person, who tells you?
 
-00:00:23.333 --> 00:00:25.463
+00:00:22.867 --> 00:00:24.997
 People who train as nurse aides
 
-00:00:25.463 --> 00:00:28.580
+00:00:24.997 --> 00:00:28.113
 can be tested on this, for a full minute.
 
-00:00:28.630 --> 00:00:33.088
+00:00:28.163 --> 00:00:32.621
 In Northern California, they may be two breaths out, no more.
 
-00:00:33.833 --> 00:00:37.100
+00:00:33.367 --> 00:00:36.634
 Within Two tells you how close you were.
 
-00:00:37.200 --> 00:00:40.712
+00:00:36.734 --> 00:00:40.246
 You count, and a webcam counts the same minute.
 
-00:00:41.062 --> 00:00:46.175
+00:00:40.596 --> 00:00:45.708
 The person on camera reads their own card first, and can say no.
 
-00:00:47.133 --> 00:00:51.887
+00:00:46.667 --> 00:00:51.420
 People tend to breathe slower once they know they’re being counted.
 
-00:00:52.237 --> 00:00:56.303
+00:00:51.570 --> 00:00:55.636
 So the first minute isn’t announced. They’ve agreed to that.
 
-00:00:56.653 --> 00:00:58.460
+00:00:55.786 --> 00:00:57.625
+You count sixteen.
+
+00:00:58.075 --> 00:00:59.882
 Then you say it.
 
-00:00:58.560 --> 00:01:01.384
+00:00:59.932 --> 00:01:02.756
 “I’m going to count your breathing for one minute.”
 
-00:01:02.534 --> 00:01:05.001
-Seventeen breaths before.
+00:01:04.106 --> 00:01:06.782
+The camera finds seventeen.
 
-00:01:05.751 --> 00:01:07.754
-Fourteen after.
+00:01:06.832 --> 00:01:08.420
+Within two.
 
-00:01:09.000 --> 00:01:12.041
+00:01:08.970 --> 00:01:11.952
+And fifteen, once they’d been told.
+
+00:01:13.400 --> 00:01:16.441
 On your own, you see the signal live.
 
-00:01:12.291 --> 00:01:15.045
-This is the demo, so here it’s made up.
+00:01:16.491 --> 00:01:21.047
+This is the demo. With a Presage key, it’s your own chest.
 
-00:01:15.045 --> 00:01:18.785
-With a Presage key, that line is your own chest.
+00:01:21.297 --> 00:01:24.082
+The webcam goes into Presage’s SDK.
 
-00:01:19.235 --> 00:01:22.804
-The webcam goes into Presage’s SmartSpectra SDK.
+00:01:24.082 --> 00:01:28.012
+Chest movement and a breathing rate come out.
 
-00:01:22.804 --> 00:01:27.318
-The movement of the chest and a breathing rate come out.
+00:01:28.262 --> 00:01:32.881
+This is a real recording, from the maker of another entry.
 
-00:01:27.568 --> 00:01:30.236
-The app marks every wave.
+00:01:32.931 --> 00:01:37.743
+The app marks every wave, and Presage’s own rate has to agree.
 
-00:01:30.386 --> 00:01:32.942
-Presage’s rate is the second opinion.
+00:01:38.193 --> 00:01:41.868
+And when Presage isn’t sure, there’s no grade.
 
-00:01:32.942 --> 00:01:36.263
-Only when the two agree do you get a grade.
+00:01:42.933 --> 00:01:46.834
+Afterwards you watch it back together, breath by breath.
 
-00:01:37.200 --> 00:01:40.997
-And when the camera can’t see well enough, it doesn’t guess.
+00:01:47.084 --> 00:01:51.088
+Then the video is gone, never saved and never sent.
 
-00:01:41.047 --> 00:01:43.525
-You get a reason instead.
-
-00:01:44.167 --> 00:01:48.792
-Afterwards you check the camera’s work yourselves, breath by breath.
-
-00:01:49.142 --> 00:01:51.531
-When you finish, the video is gone.
-
-00:01:51.531 --> 00:01:54.084
-It’s never saved, and never sent.
-
-00:01:54.134 --> 00:01:58.699
+00:01:51.138 --> 00:01:55.703
 The breathing numbers do go to Presage, and the card says so.
 
-00:01:59.533 --> 00:02:04.545
-You can try the counting right now, in your browser, without a camera.
+00:01:56.467 --> 00:02:00.647
+Try the counting in your browser. It needs no camera.
 
-00:02:06.195 --> 00:02:08.689
+00:02:01.897 --> 00:02:04.391
 Can you count someone’s breathing?

@@ -20,8 +20,9 @@ playwright-report/
 *.tsbuildinfo
 *.log
 
-# Recordings of people never belong here
+# Recordings of people never belong here. The film shows none.
 *.webm
+!apps/web/public/film/within-two.webm
 recordings/
 
 .DS_Store
