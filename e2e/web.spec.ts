@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { type Browser, type BrowserContextOptions, devices, expect, type Page, test } from '@playwright/test';
-import { serve } from '../scripts/serve.ts';
+import { serve } from './serve.ts';
 import { accessible, remembered } from './inspect.ts';
 
 const web = path.resolve(import.meta.dirname, '../apps/web');
