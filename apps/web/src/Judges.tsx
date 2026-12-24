@@ -86,8 +86,8 @@ export function Judges() {
             the signal drops out, there is no grade.
           </li>
           <li>
-            Your number against the marks: up to two apart is within two, three is too close to call because
-            the camera can be one out, and more is outside.
+            Your number against the marks: none or one apart is within two, and two is only just within. Three
+            is too close to call, because the camera can be a breath out itself. Four or more is outside.
           </li>
         </ol>
 
@@ -107,7 +107,9 @@ export function Judges() {
         <ul>
           <li>
             <b>No live session is on record yet.</b> So far the app has been tested with made-up signals, with
-            one recorded signal, and with the real SDK up to the point where Presage refuses a made-up key.
+            a real SmartSpectra recording that the maker of{' '}
+            <a href="https://github.com/Sarcastic-Soul/glassbreath">another entry</a> published, and with the
+            real SDK up to the point where Presage refuses a made-up key.
           </li>
           <li>It needs light, a person sitting still and about 45 seconds to settle.</li>
           <li>One person and two minutes prove nothing about people in general. The result says so.</li>
