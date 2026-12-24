@@ -1,5 +1,5 @@
 import type { Unclear } from './camera.ts';
-import { changed, type Grade, type Verdict } from './grade.ts';
+import { type Compared, changed, type Verdict } from './compare.ts';
 
 const NUMBERS = 'no one two three four five six seven eight nine ten eleven twelve'.split(' ');
 
@@ -16,8 +16,8 @@ export function headline(by: number | null): string {
 }
 
 /** The one line after a minute on your own. */
-export function ownHeadline({ apart }: Grade): string {
-  if (apart === null) return 'No grade this time';
+export function ownHeadline({ apart }: Compared): string {
+  if (apart === null) return 'No answer this time';
   if (apart === 0) return 'The same as the camera';
   const far = Math.abs(apart);
   return `${capital(inWords(far))} ${far === 1 ? 'breath' : 'breaths'} ${apart < 0 ? 'fewer' : 'more'} than the camera`;
@@ -34,7 +34,7 @@ export const VERDICT: Record<Verdict, string> = {
   'only just': 'Only just within two',
   'too close': 'Too close to call',
   outside: 'Outside two',
-  'no grade': 'No grade',
+  'no answer': 'No answer',
 };
 
 export const WHY_UNCLEAR: Record<Unclear, string> = {

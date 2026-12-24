@@ -159,7 +159,7 @@ test('counts a real recording, and refuses where Presage was unsure', async ({ b
   await expect(marks).toHaveCount(17);
   await page.getByRole('slider').fill('20');
   await expect(marks).toHaveCount(0);
-  await expect(middle).toHaveText('No grade');
+  await expect(middle).toHaveText('No answer');
   await expect(panel).toContainText("Presage wasn't sure for long enough");
   await readable(page, 'the recording');
   expect(problems).toEqual([]);

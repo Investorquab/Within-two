@@ -4,16 +4,17 @@ import type { CameraCount } from './camera.ts';
  * The exam's rule is "within plus or minus two breaths" of the examiner.
  * The camera can be one breath out, so three apart is too close to call.
  */
-export type Verdict = 'within' | 'only just' | 'too close' | 'outside' | 'no grade';
+export type Verdict = 'within' | 'only just' | 'too close' | 'outside' | 'no answer';
 
-export interface Grade {
+export interface Compared {
   verdict: Verdict;
-  /** Your number minus the camera's. Null when there is no grade. */
+  /** Your number minus the camera's. Null when there is no answer. */
   apart: number | null;
 }
 
-export function grade(yours: number | null, camera: CameraCount): Grade {
-  if (yours === null || camera.unclear) return { verdict: 'no grade', apart: null };
+/** Your count of a minute, next to the camera's. */
+export function compare(yours: number | null, camera: CameraCount): Compared {
+  if (yours === null || camera.unclear) return { verdict: 'no answer', apart: null };
   const apart = yours - camera.breaths.length;
   const far = Math.abs(apart);
   return {

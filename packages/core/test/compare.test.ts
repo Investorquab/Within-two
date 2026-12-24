@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type CameraCount, change, grade, headline, inWords, ownHeadline, shortcut } from '../src/index.ts';
+import { type CameraCount, change, compare, headline, inWords, ownHeadline, shortcut } from '../src/index.ts';
 
 const camera = (count: number, unclear: CameraCount['unclear'] = null): CameraCount => ({
   breaths: Array.from({ length: count }, (_, i) => (i * 60) / count),
@@ -7,7 +7,7 @@ const camera = (count: number, unclear: CameraCount['unclear'] = null): CameraCo
   unclear,
 });
 
-describe('grading a count', () => {
+describe("your count next to the camera's", () => {
   it.each([
     [17, 0, 'within'],
     [16, -1, 'within'],
@@ -20,13 +20,13 @@ describe('grading a count', () => {
     [21, 4, 'outside'],
     [60, 43, 'outside'],
   ])('%i against 17 is %i apart: %s', (yours, apart, verdict) => {
-    expect(grade(yours, camera(17))).toEqual({ apart, verdict });
+    expect(compare(yours, camera(17))).toEqual({ apart, verdict });
   });
 
-  it('gives no grade for a lost count or an unclear minute', () => {
-    expect(grade(null, camera(17))).toEqual({ apart: null, verdict: 'no grade' });
+  it('gives no answer for a lost count or an unclear minute', () => {
+    expect(compare(null, camera(17))).toEqual({ apart: null, verdict: 'no answer' });
     for (const why of ['dropped', 'unsure', 'disagree'] as const) {
-      expect(grade(17, camera(17, why))).toEqual({ apart: null, verdict: 'no grade' });
+      expect(compare(17, camera(17, why))).toEqual({ apart: null, verdict: 'no answer' });
     }
   });
 });
@@ -55,10 +55,10 @@ describe('a minute on your own', () => {
     [15, 'The same as the camera'],
     [14, 'One breath fewer than the camera'],
     [17, 'Two breaths more than the camera'],
-  ])('%i against 15: %s', (yours, words) => expect(ownHeadline(grade(yours, camera(15)))).toBe(words));
+  ])('%i against 15: %s', (yours, words) => expect(ownHeadline(compare(yours, camera(15)))).toBe(words));
 
-  it('says when there is no grade', () =>
-    expect(ownHeadline(grade(null, camera(15)))).toBe('No grade this time'));
+  it('says when there is no answer', () =>
+    expect(ownHeadline(compare(null, camera(15)))).toBe('No answer this time'));
 });
 
 it('works out the 15 second shortcut for each quarter', () => {

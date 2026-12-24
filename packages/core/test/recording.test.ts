@@ -15,15 +15,15 @@ describe('a real recording', () => {
     second,
     ...cameraCount(signal, start + second),
   }));
-  const graded = minutes.filter(({ unclear }) => !unclear);
+  const answered = minutes.filter(({ unclear }) => !unclear);
 
-  it('is graded where Presage was sure of its signal, and refused where it was not', () => {
-    expect(graded).toHaveLength(18);
+  it('gets an answer where Presage was sure of its signal, and none where it was not', () => {
+    expect(answered).toHaveLength(18);
     expect(minutes.filter(({ unclear }) => unclear === 'unsure')).toHaveLength(5);
   });
 
   it('gets the same count as the waves seen by eye, the shallow one after 13 seconds too', () => {
-    for (const { second, breaths } of graded) {
+    for (const { second, breaths } of answered) {
       const seen = BY_EYE.filter((at) => at >= second && at < second + 60).length;
       expect(breaths, `from second ${second}`).toHaveLength(seen);
     }

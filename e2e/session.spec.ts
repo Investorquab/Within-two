@@ -179,7 +179,7 @@ test('one minute on your own, with nothing kept', async () => {
   await title(page, 'Count in your head');
   await expect(page.locator('.dial-wave')).toHaveCount(0);
   await button(page, 'I lost count').click();
-  await title(page, 'No grade this time');
+  await title(page, 'No answer this time');
   await expect(page.getByText('Watch it back and count along with the marks')).toBeVisible();
   await inspect(page, 'result on your own');
   await button(page, 'Finish').click();
@@ -412,7 +412,7 @@ test('takes no for an answer', async () => {
   await inspect(page, 'declined');
 });
 
-test('gives no grade when the camera is unsure', async () => {
+test('gives no answer when the camera is unsure', async () => {
   app = await open({ scene: 'unsure' });
   const { page } = app;
   await sitDown(page);
@@ -429,8 +429,8 @@ test('gives no grade when the camera is unsure', async () => {
   await page.getByLabel('Your count').fill('16');
   await button(page, 'See how you did').click();
   await title(page, 'No comparison this time');
-  await expect(page.getByText('No grade', { exact: true })).toHaveCount(2);
-  await inspect(page, 'result without a grade');
+  await expect(page.getByText('No answer', { exact: true })).toHaveCount(2);
+  await inspect(page, 'result without an answer');
   await button(page, 'Watch it back').click();
   await expect(page.getByText("This minute wasn't clear enough, so nothing is marked.")).toBeVisible();
   await expect(page.locator('.dial-mark')).toHaveCount(0);

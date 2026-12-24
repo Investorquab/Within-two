@@ -98,7 +98,7 @@ function TheApp() {
         <p>
           Afterwards you both see the two counts, breath by breath. You can watch the minutes back, with the
           chest movement Presage measured drawn round the watch and a mark for every breath. When the camera
-          isn't sure, it says so and gives no grade.
+          isn't sure, it says so and gives no answer.
         </p>
       </div>
       <figure>

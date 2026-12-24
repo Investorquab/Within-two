@@ -38,7 +38,7 @@ const TROUBLE: Record<number, Trouble> = {
   [SmartSpectraErrorCode.kSustainedLowFrameRate]: 'too slow',
 };
 
-/** Single frames that went wrong. If enough are lost, the minute shows a hole and gets no grade. */
+/** Single frames that went wrong. If enough are lost, the minute shows a hole and gets no answer. */
 const PASSING: number[] = [
   SmartSpectraErrorCode.kFrameConversionFailed,
   SmartSpectraErrorCode.kNonMonotonicTimestamp,

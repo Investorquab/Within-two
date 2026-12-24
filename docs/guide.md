@@ -9,7 +9,7 @@ How to use Within Two, from the first start to reading the result. In a hurry? T
 - [A session with two people](#a-session-with-two-people)
 - [A minute on your own](#a-minute-on-your-own)
 - [Read the result](#read-the-result)
-- [When there is no grade](#when-there-is-no-grade)
+- [When there is no answer](#when-there-is-no-answer)
 - [When something goes wrong](#when-something-goes-wrong)
 - [Your data](#your-data)
 - [Try it without a camera or a key](#try-it-without-a-camera-or-a-key)
@@ -45,7 +45,7 @@ The app keeps it encrypted and never shows it again. To change or delete it, ope
 
 ![Two people at a table, seen from above. The laptop's camera sees the chest of one of them. The other sits beside them, out of the picture, with two fingers on their wrist.](../apps/web/public/pictures/seats.svg)
 
-Most minutes without a grade come from the light or from moving. Before anyone sits down:
+Most minutes without an answer come from the light or from moving. Before anyone sits down:
 
 - **Light in front,** a window or a lamp. A window behind the person makes them too dark.
 - **Face and chest in the picture,** and the person facing the camera.
@@ -92,7 +92,7 @@ Choose **On your own**. You agree to the camera, and while it settles the watch 
 ![Two watch faces side by side, with a mark at every breath. In the middle of each: what you counted, what the camera counted, and by how much they differ.](../apps/web/public/pictures/result.webp)
 
 - **Each watch is one minute.** Every mark on the rim is one breath, at the second it happened.
-- **In the middle** are two numbers, yours and the camera's, how far they are apart, and the grade:
+- **In the middle** are two numbers, yours and the camera's, how far they are apart, and what that means:
 
   | Your number against the camera's | It says              |
   | -------------------------------- | -------------------- |
@@ -110,7 +110,7 @@ The app never says whether a breathing rate is high, low or normal. That's not s
 
 **Watch it back** plays the minute inside the watch. The red line is the chest's movement as Presage measured it, and a mark appears at every breath. Drag the slider to look at one breath again, or play it twice as fast. Presage's own breathing rate is written beside it.
 
-## When there is no grade
+## When there is no answer
 
 A wrong answer key would teach you the wrong thing, so the app would rather give none. It says why:
 
@@ -165,7 +165,7 @@ A demo minute takes a real minute. This one runs ten times faster:
 npm run app:demo:fast
 ```
 
-This one shows what happens when the camera isn't sure, so there is no grade:
+This one shows what happens when the camera isn't sure, so there is no answer:
 
 ```bash
 npm run app:demo:unsure

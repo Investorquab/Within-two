@@ -1,4 +1,4 @@
-import { grade, VERDICT } from '@within-two/core';
+import { compare, VERDICT } from '@within-two/core';
 import { Dial } from '@within-two/ui';
 import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
 import type { Take } from './recorder.ts';
@@ -20,7 +20,7 @@ export function Replay({ view, demo, speed, onBack }: Props) {
   const player = usePlayer(takes[which] ?? null, speed);
   if (!minute || !camera) return null;
   const yours = minute.yours ?? null;
-  const { verdict } = grade(yours, camera);
+  const { verdict } = compare(yours, camera);
   const so = camera.breaths.filter((mark) => mark <= player.at).length;
   const names = session.minutes.length === 2 ? ['Not told when', 'Told first'] : [];
 
@@ -108,7 +108,7 @@ export function Replay({ view, demo, speed, onBack }: Props) {
         {camera.rate !== null && !camera.unclear && (
           <p className="small">
             {demo ? "The demo's made-up rate" : "Presage's own rate"} was {camera.rate.toFixed(1)} a minute.
-            If it didn't match the marks, there'd be no grade.
+            If it didn't match the marks, there'd be no answer.
           </p>
         )}
       </section>

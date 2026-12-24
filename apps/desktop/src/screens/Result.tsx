@@ -2,7 +2,7 @@ import {
   apartInWords,
   type CameraCount,
   change,
-  grade,
+  compare,
   headline,
   type Minute,
   ownHeadline,
@@ -51,7 +51,7 @@ export function Result({ view, revealed, onRevealed, onReplay }: Props) {
 
   const alone = kind === 'yourself';
   const by = second ? change(first, second) : null;
-  const own = grade(minutes[0]?.yours ?? null, first);
+  const own = compare(minutes[0]?.yours ?? null, first);
   const title = alone ? ownHeadline(own) : headline(by);
   const note = !alone
     ? by === null
@@ -127,7 +127,7 @@ interface WatchProps {
 function Watch({ title, text, minute, seen, filled, shortcut }: WatchProps) {
   const to = 60 * Math.min(1, Math.max(0, filled));
   const yours = minute.yours ?? null;
-  const { verdict, apart } = grade(yours, seen);
+  const { verdict, apart } = compare(yours, seen);
   const complete = filled >= 1;
   return (
     <section className="watch">

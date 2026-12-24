@@ -61,7 +61,7 @@ export function Minute({
         wave={wave}
         shownTo={shownTo}
       >
-        <p className={unclear ? 'recorded-none' : 'dial-number'}>{unclear ? 'No grade' : marks.length}</p>
+        <p className={unclear ? 'recorded-none' : 'dial-number'}>{unclear ? 'No answer' : marks.length}</p>
       </Dial>
       <div>
         <dl>
@@ -82,8 +82,8 @@ export function Minute({
         </dl>
         <p>
           {unclear
-            ? "Presage wasn't sure for long enough, so this minute gets no grade."
-            : "The marks and Presage's rate agree, so a count of this minute can be graded."}
+            ? "Presage wasn't sure for long enough, so this minute gets no answer."
+            : "The marks and Presage's rate agree, so your count of this minute would get an answer."}
         </p>
         <button
           type="button"

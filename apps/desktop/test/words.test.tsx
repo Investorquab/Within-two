@@ -254,7 +254,7 @@ describe('the result', () => {
     const text = result(results[2]?.[1] as View);
     expect(text).toContain('No comparison this time');
     expect(text).toContain("The camera wasn't sure enough");
-    expect(text).toContain('No grade');
+    expect(text).toContain('No answer');
     expect(text).not.toContain('fewer breaths');
   });
 
@@ -275,7 +275,7 @@ describe('the result', () => {
     expect(result(lost)).toContain('You lost count');
   });
 
-  it('says what to do about a minute on your own that has no grade', () => {
+  it('says what to do about a minute on your own that has no answer', () => {
     const alone = (camera: CameraCount, yours: number | null) =>
       result(view('result', 1, { seen: [camera] }, { kind: 'yourself', minutes: [{ start: 100, yours }] }));
     expect(alone(seen(17), 16)).toContain('An exam for nurse aides allows two breaths either way.');

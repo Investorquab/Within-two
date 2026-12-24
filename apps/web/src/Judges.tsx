@@ -10,7 +10,7 @@ const WORK = [
   ],
   ['The chest movement becomes counted breaths', 'packages/core/src/breaths.ts'],
   [
-    "Presage's own rate and its confidence decide whether a minute can be graded",
+    "Presage's own rate and its confidence decide whether a minute gets an answer",
     'packages/core/src/camera.ts',
   ],
   ["Presage's checks on the picture become one plain hint at a time", 'apps/desktop/src/screens/words.ts'],
@@ -57,7 +57,7 @@ export function Judges() {
             Run a whole session without a key or a webcam, in the app's demo. On Windows, pick it on the app's
             first screen. From the code, it's <code>npm install</code>, then{' '}
             <code>npm run app:demo:fast</code>. It uses a drawn person and a made-up signal, and says so.{' '}
-            <code>npm run app:demo:unsure</code> shows it refusing to grade.{' '}
+            <code>npm run app:demo:unsure</code> shows it refusing to answer.{' '}
             <a href={LINKS.runFromCode}>The README</a> has one more step for Ubuntu.
           </li>
         </ol>
@@ -104,7 +104,7 @@ export function Judges() {
           <li>The app marks the top of every wave in that movement and counts the marks.</li>
           <li>
             The marks have to agree with Presage's own rate, at a confidence of 75 or more. If they don't, or
-            the signal drops out, there is no grade.
+            the signal drops out, there is no answer.
           </li>
           <li>
             Your number against the marks: none or one apart is within two, and two is only just within. Three

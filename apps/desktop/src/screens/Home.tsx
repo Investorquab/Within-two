@@ -1,4 +1,4 @@
-import { grade, type Kept, type Kind, VERDICT } from '@within-two/core';
+import { compare, type Kept, type Kind, VERDICT } from '@within-two/core';
 import { Dial } from '@within-two/ui';
 import { useEffect, useState } from 'react';
 import { Frame } from './Frame.tsx';
@@ -159,7 +159,7 @@ export function Counts({ kept }: { kept: Kept[] }) {
 }
 
 const verdict = (yours: number | null, camera: number | null) =>
-  grade(yours, {
+  compare(yours, {
     breaths: Array.from({ length: camera ?? 0 }, () => 0),
     rate: null,
     unclear: camera === null ? 'unsure' : null,

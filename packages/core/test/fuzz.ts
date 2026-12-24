@@ -11,7 +11,7 @@ const kinds = KINDS.filter((kind) => !wanted.length || wanted.includes(kind));
 const line = (...cells: (string | number)[]) =>
   console.log(cells.map((cell, i) => String(cell)[i ? 'padStart' : 'padEnd'](i ? 9 : 11)).join(''));
 
-line('breathing', 'minutes', 'graded', 'right', '1 off', '2 off', '3 off', 'more');
+line('breathing', 'minutes', 'answered', 'right', '1 off', '2 off', '3 off', 'more');
 const all = [0, 0, 0, 0, 0];
 for (const kind of kinds) {
   const chance = dice(KINDS.indexOf(kind));

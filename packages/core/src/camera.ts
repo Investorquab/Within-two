@@ -18,7 +18,7 @@ export const MOST_APART = 2;
 /** The longest hole in the wave that still leaves every breath visible. */
 const LONGEST_HOLE = 1.5;
 
-/** Why there is no grade. */
+/** Why there is no answer. */
 export type Unclear = 'dropped' | 'unsure' | 'disagree';
 
 export interface CameraCount {
