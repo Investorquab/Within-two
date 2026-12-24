@@ -42,6 +42,10 @@ export const HELP: Record<Trouble, Help> = {
     text: 'Turn on camera access, including for desktop apps, in your computer’s privacy settings. Then try again.',
     open: { place: 'camera settings', label: 'Open camera settings' },
   },
+  'too slow': {
+    title: 'The camera is too slow',
+    text: 'Close other apps and add light, then try again.',
+  },
   'key refused': {
     title: "Presage didn't accept the key",
     text: 'Copy it again from your Presage account, or make a new one there.',

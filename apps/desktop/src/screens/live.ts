@@ -29,6 +29,8 @@ const TROUBLE: Record<number, Trouble> = {
   [SmartSpectraErrorCode.kNetworkError]: 'offline',
   [SmartSpectraErrorCode.kServerError]: 'offline',
   [SmartSpectraErrorCode.kInputUnavailable]: 'camera busy',
+  // The SDK has ended its session by then, and its guide says to leave starting again to the person.
+  [SmartSpectraErrorCode.kSustainedLowFrameRate]: 'too slow',
 };
 
 /** Single frames that went wrong. If enough are lost, the minute shows a hole and gets no grade. */
@@ -52,46 +54,41 @@ export class LiveSource implements Source {
   #sdk: SmartSpectraSDK | null = null;
   #stopped = false;
 
+  /** `camera` is the one picked in Settings, if any. */
   constructor(private readonly camera: string | null) {}
 
   async start(listener: Listener): Promise<void> {
-    let stream: MediaStream;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: {
-          width: { ideal: 1280 },
-          height: { ideal: 720 },
-          frameRate: { ideal: 30 },
-          ...(this.camera ? { deviceId: { exact: this.camera } } : {}),
-        },
-      });
-    } catch (error) {
-      const { name, message } = error as DOMException;
-      listener.trouble(CAMERA_TROUBLE[name] ?? 'stuck', message);
-      return;
-    }
-    this.#stream = stream;
-    // Stop was pressed while the camera was still coming on.
-    if (this.#stopped) return this.stop();
-    listener.picture(stream);
-    stream.getVideoTracks()[0]?.addEventListener('ended', () => listener.trouble('no camera'));
-
     // The key is not here: the main process adds it on the way to the SDK (see src/main/sdk.ts).
     const sdk = new SmartSpectraSDK({ enableTelemetry: false });
     this.#sdk = sdk;
+    const show = (stream: MediaStream) => {
+      this.#stream = stream;
+      // Stop was pressed while the camera was still coming on.
+      if (this.#stopped) return void this.stop();
+      listener.picture(stream);
+      stream.getVideoTracks()[0]?.addEventListener('ended', () => listener.trouble('no camera'));
+    };
+    sdk.on('streamAvailable', show);
     sdk.on('metrics', (buffer) => listener.breathing(decodeMetrics(buffer).breathing as BreathingMessage));
     sdk.on('validationStatus', (code) => listener.framing(FRAMING[code] ?? 'ok'));
     sdk.on('error', (code, message) => {
-      if (code === SmartSpectraErrorCode.kSustainedLowFrameRate) listener.framing('slow');
-      else if (!PASSING.includes(code)) listener.trouble(TROUBLE[code] ?? 'stuck', message);
+      if (!PASSING.includes(code)) listener.trouble(TROUBLE[code] ?? 'stuck', message);
     });
-    sdk.useMediaStream(stream);
     try {
+      // Left to itself, the SDK opens the camera, holds its brightness, colour and focus still while it
+      // measures, and turns it off again. Only somebody who picked a camera gets that one instead.
+      if (this.camera) {
+        const stream = await pickedCamera(this.camera);
+        show(stream);
+        if (this.#stopped) return;
+        sdk.useMediaStream(stream);
+      }
       await sdk.start();
     } catch (error) {
-      const { code, message } = error as { code: unknown; message: string };
-      if (code !== 'SMARTSPECTRA_DESTROYED') listener.trouble(TROUBLE[Number(code)] ?? 'stuck', message);
+      // When the camera is the problem, the browser's own error is inside the SDK's.
+      const { code, name, message, cause } = error as Error & { code?: unknown };
+      const trouble = CAMERA_TROUBLE[(cause as Error | undefined)?.name ?? name] ?? TROUBLE[Number(code)];
+      if (code !== 'SMARTSPECTRA_DESTROYED') listener.trouble(trouble ?? 'stuck', message);
     }
   }
 
@@ -103,3 +100,14 @@ export class LiveSource implements Source {
     this.#stream = null;
   }
 }
+
+const pickedCamera = (id: string): Promise<MediaStream> =>
+  navigator.mediaDevices.getUserMedia({
+    audio: false,
+    video: {
+      deviceId: { exact: id },
+      width: { ideal: 1280 },
+      height: { ideal: 720 },
+      frameRate: { ideal: 30 },
+    },
+  });

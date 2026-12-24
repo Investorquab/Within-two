@@ -20,7 +20,14 @@ export type Framing =
 
 /** Something that stops the session until somebody does something about it. */
 export type Trouble =
-  'no camera' | 'camera busy' | 'camera blocked' | 'key refused' | 'no credit' | 'offline' | 'stuck';
+  | 'no camera'
+  | 'camera busy'
+  | 'camera blocked'
+  | 'too slow'
+  | 'key refused'
+  | 'no credit'
+  | 'offline'
+  | 'stuck';
 
 export interface Listener {
   /** The live picture, as soon as the camera is on. */
