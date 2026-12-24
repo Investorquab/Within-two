@@ -1,0 +1,205 @@
+# Guide
+
+How to use Within Two, from the first start to reading the result. In a hurry? [Try it without a camera](#try-it-without-a-camera-or-a-key) takes two commands.
+
+- [What you need](#what-you-need)
+- [Install it on Windows](#install-it-on-windows)
+- [Get a Presage key](#get-a-presage-key)
+- [Set up the room](#set-up-the-room)
+- [A session with two people](#a-session-with-two-people)
+- [A minute on your own](#a-minute-on-your-own)
+- [Read the result](#read-the-result)
+- [When there is no grade](#when-there-is-no-grade)
+- [When something goes wrong](#when-something-goes-wrong)
+- [Your data](#your-data)
+- [Try it without a camera or a key](#try-it-without-a-camera-or-a-key)
+- [Run it from the code](#run-it-from-the-code)
+
+## What you need
+
+- A Windows 10 or 11 PC with a webcam. On a Mac or Linux it [runs from the code](#run-it-from-the-code).
+- The internet, because Presage's software checks your key and reports its numbers to Presage.
+- Your own Presage key. The trial is free and needs no credit card.
+- An adult who says yes, or just yourself.
+- About five minutes. Two people are on camera for about four.
+
+## Install it on Windows
+
+1. Download `Within-Two-Setup.exe` from the [latest release](https://github.com/Investorquab/Within-two/releases/latest).
+2. Start it. Windows says it protected your PC, because the installer isn't signed. Choose **More info**, then **Run anyway**.
+3. It installs for your account only, so it doesn't ask for an administrator.
+
+To remove it, uninstall it like any app. That deletes your key and your kept counts too. Presage's software leaves one small file of its own, in `AppData\Local\Presage`.
+
+## Get a Presage key
+
+The key tells Presage whose account to use. The app asks for it the first time you start a session.
+
+1. [Make an account with Presage](https://physiology.presagetech.com/auth/register), or sign in to yours.
+2. Copy the API key you find there.
+3. Paste it into the app and press **Save key**.
+
+The app keeps it encrypted and never shows it again. To change or delete it, open **Settings**.
+
+## Set up the room
+
+Most minutes without a grade come from the light or from moving. Before anyone sits down:
+
+- **Light in front,** a window or a lamp. A window behind the person makes them too dark.
+- **Face and chest in the picture,** and the person facing the camera.
+- **A plain, light top.** On it the chest's movement shows best.
+- **A chair with a back,** and no talking during a minute.
+- With two people, the learner sits beside the other person and out of the picture.
+
+While the camera settles, the app gives one hint at a time:
+
+| It says                                                                     | What helps                                                                 |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| No face in the picture. Sit facing the camera                               | Turn to the camera, with the whole face in the picture                     |
+| There are two faces in the picture                                          | The learner has to move out of it                                          |
+| Move back a little. Move a little closer. Move to the middle                | Move the chair, not only the head                                          |
+| Sit a little lower, or tilt the camera up. Sit up a little, or tilt it down | On a laptop, tilt the screen                                               |
+| Your chest has to be in the picture                                         | Move back, or tilt the camera down                                         |
+| It's too dark. It's too bright                                              | A lamp behind the screen, or turn away from the window                     |
+| The camera is running slowly                                                | Close other apps, and add light. In the dark a webcam takes fewer pictures |
+| Sit still, and no talking                                                   | Lean back and let the hands rest                                           |
+| Good. Hold still while it settles, about 45 seconds                         | Nothing to do. Presage needs that long to be sure                          |
+
+## A session with two people
+
+One of you is the learner, who counts. The other one sits on camera.
+
+1. **Count someone.** The learner reads the plan alone, because the other person will face the screen later. Then press **Call them over**.
+2. **The card.** The other person reads it and presses one of two buttons: **I'm 18 or over and I agree**, or **No thanks**. They have to do that themselves. The camera is off until then.
+3. **Getting a clear picture.** Hold their wrist as if you were taking their pulse. When the title says **Ready when you are**, the signal is clear.
+4. **First minute.** Press **Fingers in place**, or the space bar. Now count their breaths in your head: one rise and one fall is one breath. Don't say that the minute has begun. Nothing on the screen mentions breathing either.
+5. **Two chimes** end the minute. Type your number and press Enter. If you lost count, say so, and the camera's count still stands.
+6. **Now say it.** Read the sentence on the screen out loud, then press **Start the second minute** and count again.
+7. **The result** shows both minutes. [How to read it](#read-the-result).
+8. **Watch it back** together, and see if you agree with the marks.
+9. **Finish.** The video is gone. If you both want to, keep the numbers.
+
+**Esc** or **Stop** ends a session at any moment. The video and the numbers are gone then.
+
+## A minute on your own
+
+Choose **On your own**. You agree to the camera, and while it settles the watch draws a red line that moves with your chest. That is Presage's signal, live. The line goes away when the minute starts, because watching your own breathing changes it. Then you count yourself for a minute and see how close you were.
+
+## Read the result
+
+![Two watch faces side by side, with a mark at every breath and the learner's number under each.](../apps/web/public/pictures/result.webp)
+
+- **Each watch is one minute.** Every mark on the rim is one breath, at the second it happened. The big number is how many there were.
+- **Your number is below it,** with the grade:
+
+  | Your number against the camera's | It says              |
+  | -------------------------------- | -------------------- |
+  | The same, or one apart           | Within two           |
+  | Two apart                        | Only just within two |
+  | Three apart                      | Too close to call    |
+  | Four or more apart               | Outside two          |
+
+  Three is too close to call because the camera itself can be one out.
+
+- **The title** says whether they breathed differently once they were told. One breath more or less can come from where the minute happened to start, so the app only calls it a change from two.
+- **The pink part of the first watch** is the shortcut: counting 15 seconds and multiplying by four. The text beside it says which numbers that would have given.
+
+The app never says whether a breathing rate is high, low or normal. That's not something it knows.
+
+**Watch it back** plays the minute inside the watch. The red line is the chest's movement as Presage measured it, and a mark appears at every breath. Drag the slider to look at one breath again, or play it twice as fast. Presage's own breathing rate is written beside it.
+
+## When there is no grade
+
+A wrong answer key would teach you the wrong thing, so the app would rather give none. It says why:
+
+| It says                                                           | What happened                                                                                                    |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| The signal dropped out during this minute                         | For more than a second and a half there was nothing to count. Usually the person moved or turned away            |
+| The camera wasn't sure enough                                     | Presage's confidence was below 75 of 100 for too much of the minute. Light in front and a plain top usually help |
+| The marks and Presage's own rate didn't agree, so neither is used | The app counts breaths one by one, Presage works out a rate on its own, and the two said different things        |
+| They left the picture                                             | No face for three seconds. The minute is thrown away, and you can start it again                                 |
+
+If the signal isn't clear after 90 seconds, you can **carry on anyway**. The app then warns you that you may not get an answer.
+
+## When something goes wrong
+
+| It says                         | What to do                                                                                                           |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Presage didn't accept the key   | Copy it again from your Presage account, without spaces, or make a new one there                                     |
+| No Presage credits left         | Your plan is used up. You can see it in your Presage account                                                         |
+| Can't reach Presage             | The software needs the internet. A school or company network may block it                                            |
+| No camera found                 | Plug in a webcam and try again. With several, choose one in **Settings**                                             |
+| The camera is in use            | Close the other app that uses it, often a video call                                                                 |
+| The camera is blocked           | Turn on camera access for desktop apps in Windows' privacy settings. The button takes you there                      |
+| The camera software can't start | Windows N editions leave out a part it needs. Add the Media Feature Pack in Optional features, then restart          |
+| The camera software stopped     | Try again. If it keeps happening, restart the app and [report it](https://github.com/Investorquab/Within-two/issues) |
+
+## Your data
+
+- The video is only held in memory. It's gone when you finish, stop or close the app.
+- Kept counts are the day and the numbers, without a name. **Settings**, **Delete all counts** removes them.
+- **Settings**, **Forget the key** deletes the key.
+- Your breathing rate and chest movement go to Presage in the United States as numbers. To have them deleted, write to support@presagetech.com. The app has the full text under **Settings**, **Terms and privacy**, and so has [the web page](https://withintwo.vercel.app/terms).
+
+## Try it without a camera or a key
+
+The demo shows a drawn person with a made-up signal, and says so on every screen. You need [Node.js](https://nodejs.org) 22 or newer.
+
+```bash
+npm install
+npm run app:demo
+```
+
+A demo minute takes a real minute. This one runs ten times faster:
+
+```bash
+npm run app:demo:fast
+```
+
+This one shows what happens when the camera isn't sure, so there is no grade:
+
+```bash
+npm run app:demo:unsure
+```
+
+The demo can play everything else that goes wrong as well. Put one of these after `--scene=`:
+
+```bash
+npm run app:demo -- --speed=10 --scene=leaves
+```
+
+| Scene            | What happens                                   |
+| ---------------- | ---------------------------------------------- |
+| `unsure`         | Presage's confidence stays too low             |
+| `dark`           | The picture is too dark                        |
+| `leaves`         | The person walks off in the middle of a minute |
+| `key-refused`    | Presage doesn't accept the key                 |
+| `no-credit`      | The Presage account has run out                |
+| `offline`        | Presage can't be reached                       |
+| `no-camera`      | There is no webcam                             |
+| `camera-busy`    | Another app uses the webcam                    |
+| `camera-blocked` | The system doesn't allow the webcam            |
+
+## Run it from the code
+
+```bash
+npm install
+npm run app
+```
+
+This is the real app. It asks for a [Presage key](#get-a-presage-key) and uses your webcam.
+
+**Ubuntu 23.10 or newer** stops it at once with a message about a sandbox, which Ubuntu only allows for programs it knows. Give the file named in the message the rights it asks for, once:
+
+```bash
+sudo chown root:root node_modules/electron/dist/chrome-sandbox
+sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
+```
+
+**In a container, or as root,** Electron refuses to start with its sandbox. For the demo you can switch that off:
+
+```bash
+npm run app:demo -- --no-sandbox
+```
+
+Without a screen, give it a pretend one: `xvfb-run -a npm run app:demo -- --no-sandbox`.
