@@ -55,6 +55,11 @@ jobs:
         env:
           # Presage can be reached from here, so a made-up key has to be turned down.
           WITHIN_TWO_ONLINE: 1
+      - name: Test it again with Presage out of reach
+        shell: pwsh
+        run: |
+          Add-Content "$env:windir\System32\drivers\etc\hosts" "`n127.0.0.1 cont-api.physiology.presagetech.com"
+          npx playwright test --project app --grep '@online|@offline'
       - name: Say what was on the screen when a test failed
         if: failure()
         shell: pwsh

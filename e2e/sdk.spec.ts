@@ -86,8 +86,12 @@ test('sends the picture to the real SDK, and says so when Presage turns the key 
   expect(files(temporary).filter((file) => /smartspectra/i.test(file))).toEqual([]);
 });
 
-test("hands the camera's pictures to the SDK", async () => {
-  // Presage can't be reached here, so the SDK keeps trying and nothing cuts this short.
+test("hands the camera's pictures to the SDK @offline", async () => {
+  // Out of Presage's reach the SDK keeps trying for a while, and nothing cuts this short. A proxy that leads
+  // nowhere does that, but not on Windows: there the library takes no notice of it, and the made-up key is
+  // turned down after the first picture. So windows.yml takes Presage's address away and runs this again.
+  const windows = process.platform === 'win32';
+  test.skip(windows && Boolean(process.env.WITHIN_TWO_ONLINE), 'Presage can be reached');
   const nowhere = 'http://127.0.0.1:1';
   app = await open({
     demo: false,
