@@ -34,6 +34,7 @@ vi.mock('@smartspectra/node-sdk/renderer', async (original) => ({
   },
 }));
 
+const { ProcessingStatus } = await import('@smartspectra/node-sdk/renderer');
 const { LiveSource } = await import('../src/screens/live.ts');
 
 function camera() {
@@ -78,6 +79,30 @@ it('gives the SDK the camera somebody picked, and never asks for sound', async (
   expect(asked.mock.calls[0]?.[0]).toMatchObject({ audio: false, video: { deviceId: { exact: 'desk' } } });
   expect(sdk.made[0]?.given).toBe(stream);
   expect(listener.picture).toHaveBeenCalledWith(stream);
+});
+
+it('holds a picked camera still once the SDK measures, as far as that camera can', async () => {
+  const { stream, track } = camera();
+  const applyConstraints = vi.fn((_: MediaTrackConstraints) => Promise.reject(new Error('It moved')));
+  const can = {
+    exposureMode: ['continuous', 'manual'],
+    whiteBalanceMode: ['continuous'],
+    focusMode: ['manual'],
+  };
+  Object.assign(track, { getCapabilities: () => can, applyConstraints });
+  useCamera(() => Promise.resolve(stream));
+  const listener = listen();
+  await new LiveSource('desk').start(listener);
+  const status = sdk.made[0]?.heard.processingStatus;
+  status?.(ProcessingStatus.kIdle);
+  expect(applyConstraints).not.toHaveBeenCalled();
+  status?.(ProcessingStatus.kRunning);
+  // One mode the camera doesn't have would make it refuse the others too.
+  expect(applyConstraints.mock.calls).toEqual([
+    [{ advanced: [{ exposureMode: 'manual', focusMode: 'manual' }] }],
+  ]);
+  await Promise.resolve();
+  expect(listener.trouble).not.toHaveBeenCalled();
 });
 
 it.each([null, 'desk'])(

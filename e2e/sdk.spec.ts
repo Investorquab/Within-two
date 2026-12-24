@@ -86,32 +86,38 @@ test('sends the picture to the real SDK, and says so when Presage turns the key 
   expect(files(temporary).filter((file) => /smartspectra/i.test(file))).toEqual([]);
 });
 
-test("hands the camera's pictures to the SDK @offline", async () => {
-  // Out of Presage's reach the SDK keeps trying for a while, and nothing cuts this short. A proxy that leads
-  // nowhere does that, but not on Windows: there the library takes no notice of it, and the made-up key is
-  // turned down after the first picture. So windows.yml takes Presage's address away and runs this again.
-  const windows = process.platform === 'win32';
-  test.skip(windows && Boolean(process.env.WITHIN_TWO_ONLINE), 'Presage can be reached');
-  const nowhere = 'http://127.0.0.1:1';
-  app = await open({
-    demo: false,
-    switches: ['--use-fake-device-for-media-stream'],
-    env: { https_proxy: nowhere, HTTPS_PROXY: nowhere },
-  });
-  const { page } = app;
-  await page.evaluate((key) => window.withinTwo.saveKey(key), MADE_UP);
-  await page.reload();
-  await button(page, 'Count someone').waitFor();
+for (const whose of ['its own camera', 'a picked camera'])
+  test(`hands the pictures of ${whose} to the SDK @offline`, async () => {
+    // Out of Presage's reach the SDK keeps trying for a while, and nothing cuts this short. A proxy that leads
+    // nowhere does that, but not on Windows: there the library takes no notice of it, and the made-up key is
+    // turned down after the first picture. So windows.yml takes Presage's address away and runs this again.
+    const windows = process.platform === 'win32';
+    test.skip(windows && Boolean(process.env.WITHIN_TWO_ONLINE), 'Presage can be reached');
+    const nowhere = 'http://127.0.0.1:1';
+    app = await open({
+      demo: false,
+      switches: ['--use-fake-device-for-media-stream'],
+      env: { https_proxy: nowhere, HTTPS_PROXY: nowhere },
+    });
+    const { page } = app;
+    await page.evaluate((key) => window.withinTwo.saveKey(key), MADE_UP);
+    await page.reload();
+    await button(page, 'Count someone').waitFor();
+    if (whose === 'a picked camera') {
+      await button(page, 'Settings').click();
+      await page.getByLabel('Camera', { exact: true }).selectOption({ index: 1 });
+      await button(page, 'Back').click();
+    }
 
-  // The pictures go to the main process through a port that only the preload script can reach.
-  const tools = await page.context().newCDPSession(page);
-  const worlds: { id: number; name: string }[] = [];
-  tools.on('Runtime.executionContextCreated', ({ context }) => worlds.push(context));
-  await tools.send('Runtime.enable');
-  const contextId = worlds.find(({ name }) => name === 'Electron Isolated Context')?.id;
-  const inPreload = async (expression: string) =>
-    (await tools.send('Runtime.evaluate', { contextId, expression, returnByValue: true })).result.value;
-  await inPreload(`
+    // The pictures go to the main process through a port that only the preload script can reach.
+    const tools = await page.context().newCDPSession(page);
+    const worlds: { id: number; name: string }[] = [];
+    tools.on('Runtime.executionContextCreated', ({ context }) => worlds.push(context));
+    await tools.send('Runtime.enable');
+    const contextId = worlds.find(({ name }) => name === 'Electron Isolated Context')?.id;
+    const inPreload = async (expression: string) =>
+      (await tools.send('Runtime.evaluate', { contextId, expression, returnByValue: true })).result.value;
+    await inPreload(`
     globalThis.pictures = [];
     const send = MessagePort.prototype.postMessage;
     MessagePort.prototype.postMessage = function (message, ...rest) {
@@ -122,11 +128,11 @@ test("hands the camera's pictures to the SDK @offline", async () => {
       return send.call(this, message, ...rest);
     };
   `);
-  await sitDown(page);
-  // A session that ends at once has sent one. A busy machine manages a few a second, a quiet one twenty.
-  await expect.poll(() => inPreload('pictures.length'), { timeout: 30_000 }).toBeGreaterThan(15);
-  expect(await inPreload('[...new Set(pictures)]')).toEqual(['1280 by 720']);
-});
+    await sitDown(page);
+    // A session that ends at once has sent one. A busy machine manages a few a second, a quiet one twenty.
+    await expect.poll(() => inPreload('pictures.length'), { timeout: 30_000 }).toBeGreaterThan(15);
+    expect(await inPreload('[...new Set(pictures)]')).toEqual(['1280 by 720']);
+  });
 
 test('keeps the page away from the key, the system and the web', async () => {
   app = await withFakeCamera();

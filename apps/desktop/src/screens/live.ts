@@ -1,6 +1,7 @@
 import { decodeMetrics } from '@smartspectra/node-sdk/messages';
 import {
   MetricType,
+  ProcessingStatus,
   SmartSpectraErrorCode,
   SmartSpectraSDK,
   ValidationCode,
@@ -85,11 +86,15 @@ export class LiveSource implements Source {
     });
     try {
       // Left to itself, the SDK opens the camera, holds its brightness, colour and focus still while it
-      // measures, and turns it off again. Only somebody who picked a camera gets that one instead.
+      // measures, and turns it off again. Only somebody who picked a camera gets that one instead, and
+      // then all of that is up to the app.
       if (this.camera) {
         const stream = await pickedCamera(this.camera);
         show(stream);
         if (this.#stopped) return;
+        sdk.on('processingStatus', (status) => {
+          if (status === ProcessingStatus.kRunning) void holdStill(stream);
+        });
         sdk.useMediaStream(stream);
       }
       await sdk.start();
@@ -120,3 +125,14 @@ const pickedCamera = (id: string): Promise<MediaStream> =>
       frameRate: { ideal: 30 },
     },
   });
+
+/** Whichever of the three this camera can hold. One that refuses can still be measured from. */
+async function holdStill(stream: MediaStream): Promise<void> {
+  const [track] = stream.getVideoTracks();
+  const can = track?.getCapabilities() as Record<string, unknown> | undefined;
+  const held = ['exposureMode', 'whiteBalanceMode', 'focusMode'].flatMap((mode) => {
+    const ways = can?.[mode];
+    return Array.isArray(ways) && ways.includes('manual') ? [[mode, 'manual']] : [];
+  });
+  if (held.length) await track?.applyConstraints({ advanced: [Object.fromEntries(held)] }).catch(() => {});
+}
