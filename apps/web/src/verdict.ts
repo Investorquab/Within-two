@@ -2,6 +2,10 @@ import { inWords } from '@within-two/core';
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
+/** "Two right in a row. " One on its own needs no words. */
+export const inARow = (right: number): string =>
+  right > 1 ? `${capital(inWords(right))} right in a row. ` : '';
+
 interface Verdict {
   /** Whether to go on to the next one, or to watch this one back first. */
   good: boolean;

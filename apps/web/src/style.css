@@ -107,6 +107,12 @@ nav a {
   margin: 24px 0 30px;
   max-width: 17em;
 }
+/* Not where there is no keyboard. */
+@media (pointer: coarse) {
+  .keys {
+    display: none;
+  }
+}
 .hero-words .small {
   margin-top: 20px;
 }
@@ -114,6 +120,9 @@ nav a {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
+}
+.buttons + p {
+  margin-top: 16px;
 }
 .rule {
   font-size: 17px;

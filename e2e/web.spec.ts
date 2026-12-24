@@ -17,25 +17,30 @@ test.beforeAll(async () => {
 test.afterAll(() => site.close());
 
 /**
- * Opens a page with its clock standing still, so time only passes when a test says so. Keeps
- * everything that goes wrong on it, a blocked script or an outside request included.
+ * Opens a page with its clock standing still, so time only passes when a test says so. The breaths are
+ * always the same too, 5, 6 and 16 of them, unless the test wants new ones. Keeps everything that goes
+ * wrong on the page, a blocked script or an outside request included.
  */
 async function visit(
   browser: Browser,
   at: string,
   options: BrowserContextOptions = {},
-  address = site.address,
+  breaths: 'the same' | 'new' = 'the same',
 ) {
   const page = await (await browser.newContext(options)).newPage();
+  if (breaths === 'the same')
+    await page.addInitScript(() => {
+      Math.random = () => 0.5;
+    });
   const problems: string[] = [];
   page.on('console', (message) => message.type() !== 'log' && problems.push(message.text()));
   page.on('pageerror', (error) => problems.push(error.message));
   page.on('request', (request) => {
-    if (!/^(data|blob):/.test(request.url()) && !request.url().startsWith(address))
+    if (!/^(data|blob):/.test(request.url()) && !request.url().startsWith(site.address))
       problems.push(request.url());
   });
   await page.clock.install();
-  await page.goto(new URL(at, address).href);
+  await page.goto(new URL(at, site.address).href);
   await page.evaluate(() => document.fonts.ready);
   await hold(page);
   return { page, problems };
@@ -85,7 +90,7 @@ for (const [size, options] of Object.entries(SIZES)) {
     if (options !== phone) await expect(box).toBeFocused();
     await box.fill('');
     await button(page, 'Check my count').click();
-    await expect(page.getByText('A whole number, 1 or more.')).toBeVisible();
+    await expect(page.getByText('A whole number from 1 to 60.')).toBeVisible();
     await readable(page, 'asking');
     await box.fill('4');
     await button(page, 'Check my count').click();
@@ -113,6 +118,7 @@ for (const [size, options] of Object.entries(SIZES)) {
     await pass(page, 3);
     await title(page, 'Exactly right');
     await expect(page.locator('.hero-words .button').first()).toHaveText('Try the full minute');
+    await expect(page.getByText('in a row')).toHaveCount(0);
     await button(page, 'Try the full minute').click();
     await title(page, 'Count the whole minute');
     await button(page, 'Start the clock').click();
@@ -121,6 +127,7 @@ for (const [size, options] of Object.entries(SIZES)) {
     await box.press('Enter');
     await pass(page, 3);
     await title(page, 'Within two');
+    await expect(page.getByText('Two right in a row.')).toBeVisible();
     await expect(page.getByText('A drawing breathes the same whatever you tell it.')).toBeVisible();
     await readable(page, 'the minute');
     expect(await sideways(page)).toBe(0);
@@ -163,6 +170,84 @@ test('counts a real recording, and refuses where Presage was unsure', async ({ b
   await expect(panel).toContainText("Presage wasn't sure for long enough");
   await readable(page, 'the recording');
   expect(problems).toEqual([]);
+});
+
+test('plays from the keyboard alone, and the page stays where it is', async ({ browser }) => {
+  // So low that the space bar would scroll it.
+  const { page } = await visit(browser, '/', { viewport: { width: 1366, height: 500 } });
+  const box = page.getByLabel('How many did you count?');
+  const scrolled = () => page.evaluate(() => scrollY);
+  await button(page, 'Start the clock').focus();
+  await page.evaluate(() => scrollTo(0, 40));
+  await page.keyboard.press('Enter');
+  await pass(page, 2);
+  await page.keyboard.press('Space');
+  await page.keyboard.press('+');
+  await page.keyboard.press('=');
+  await expect(box).toHaveValue('3');
+  // Nothing on the page has the focus any more after a click on the watch.
+  await page.locator('.hero .dial').click();
+  await page.keyboard.press('Space');
+  await expect(box).toHaveValue('4');
+  await box.focus();
+  await page.keyboard.press('+');
+  await page.keyboard.press('Space');
+  await page.keyboard.press('-');
+  await expect(box).toHaveValue('5');
+  // Together with Ctrl, the plus key is the browser's.
+  const taken = await page.evaluate(() => {
+    const zoom = { key: '+', ctrlKey: true, bubbles: true, cancelable: true };
+    const places = [document.body, document.querySelector('.count-box input') as Element];
+    return places.map((place) => !place.dispatchEvent(new KeyboardEvent('keydown', zoom)));
+  });
+  expect(taken).toEqual([false, false]);
+  await expect(box).toHaveValue('5');
+  expect(await scrolled()).toBe(40);
+
+  await pass(page, 19);
+  await expect(box).toBeFocused();
+  await page.keyboard.press('Enter');
+  await pass(page, 3);
+  await title(page, 'Exactly right');
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('much less evenly')).toBeVisible();
+  await page.keyboard.press('Enter');
+  await pass(page, 1);
+  await expect(page.getByRole('img', { name: 'Second 1 of 20' })).toBeVisible();
+  expect(await scrolled()).toBe(40);
+
+  // Once the clock has stopped, the space bar is the page's again.
+  await pass(page, 20);
+  await page.locator('.hero .dial').click();
+  await page.keyboard.press('Space');
+  await expect.poll(scrolled).toBeGreaterThan(100);
+});
+
+test('has new breaths every round', async ({ browser }) => {
+  const { page } = await visit(browser, '/', {}, 'new');
+  const marks = page.locator('.dial-mark');
+  const seen = new Set<string>();
+  await button(page, 'Start the clock').click();
+  for (let round = 0; round < 6; round++) {
+    await pass(page, 21);
+    await page.getByLabel('How many did you count?').fill('5');
+    await page.keyboard.press('Enter');
+    await pass(page, 3);
+    const count = await marks.count();
+    expect(count).toBeGreaterThan(3);
+    expect(count).toBeLessThan(7);
+    await title(page, count === 5 ? 'Exactly right' : count === 6 ? 'You missed one' : 'One too many');
+    const at = () => marks.evaluateAll((all) => all.map((mark) => mark.outerHTML).join());
+    const before = await at();
+    seen.add(before);
+    // Watching it back shows the same ones.
+    await button(page, 'Watch it back').click();
+    await pass(page, 21);
+    expect(await at()).toBe(before);
+    await button(page, 'Go again').click();
+    await expect(marks).toHaveCount(0);
+  }
+  expect(seen.size).toBe(6);
 });
 
 test('starting again puts the clock back', async ({ browser }) => {

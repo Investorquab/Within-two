@@ -4,6 +4,8 @@ import type { Clip } from './clips.ts';
 
 interface Props {
   clip: Clip;
+  /** The second at the top of each breath. */
+  tops: number[];
   /** The second to show. Null: just breathe, before the clock starts. */
   at: number | null;
   still: boolean;
@@ -14,10 +16,10 @@ interface Props {
 const SMALL = 300;
 
 /** A drawing that breathes at the times it's given. */
-export function Drawing({ clip, at, still, hidden }: Props) {
+export function Drawing({ clip, tops, at, still, hidden }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const now = useRef(at);
-  now.current = at;
+  const now = useRef({ at, tops });
+  now.current = { at, tops };
   useEffect(() => {
     let frame = 0;
     let gone = false;
@@ -27,8 +29,9 @@ export function Drawing({ clip, at, still, hidden }: Props) {
       const small = (canvas.current?.clientWidth || SMALL) < SMALL;
       const depth = Math.min(1, clip.depth * (small ? 1.7 : 1));
       const step = () => {
+        const { at, tops } = now.current;
         const idle = still ? 0 : ((performance.now() - began) / 1000) % clip.seconds;
-        if (canvas.current) draw(canvas.current, depth * chestAt(clip.tops, now.current ?? idle));
+        if (canvas.current) draw(canvas.current, depth * chestAt(tops, at ?? idle));
         frame = requestAnimationFrame(step);
       };
       step();

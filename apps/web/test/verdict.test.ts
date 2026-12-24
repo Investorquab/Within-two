@@ -1,5 +1,6 @@
-import { expect, it } from 'vitest';
-import { CLIPS } from '../src/clips.ts';
+import { chestAt } from '@within-two/ui';
+import { describe, expect, it } from 'vitest';
+import { breathe, CLIPS } from '../src/clips.ts';
 import { verdict } from '../src/verdict.ts';
 
 it('needs the exact number in a short clip, and says what a miss would mean over a minute', () => {
@@ -31,11 +32,31 @@ it('gives the full minute the two breaths the exam gives', () => {
   ]);
 });
 
-it.each(CLIPS.map((clip, i) => [i + 1, clip] as const))('clip %i can be counted', (_, { tops, seconds }) => {
-  const gaps = tops.slice(1).map((top, i) => top - (tops[i] as number));
-  expect(Math.min(...gaps)).toBeGreaterThan(2);
-  expect(Math.max(...gaps)).toBeLessThan(7);
-  // Nobody should have to guess whether a breath at the very edge counts.
-  expect(tops[0]).toBeGreaterThan(1);
-  expect(tops.at(-1)).toBeLessThan(seconds - 1);
+describe.each(CLIPS.map((clip, i) => [i + 1, clip] as const))('clip %i', (_, clip) => {
+  const { seconds, breaths } = clip;
+  const rounds = Array.from({ length: 400 }, () => breathe(clip));
+
+  it('can be counted, every time', () => {
+    for (const tops of rounds) {
+      const gaps = tops.slice(1).map((top, i) => top - (tops[i] as number));
+      expect(Math.min(...gaps)).toBeGreaterThan(2);
+      expect(Math.max(...gaps)).toBeLessThan(7);
+      // Nobody should have to guess whether a breath at the very edge counts.
+      expect(chestAt(tops, 0)).toBeCloseTo(0);
+      expect(chestAt(tops, seconds)).toBeCloseTo(0);
+      // As many as the chest rises, seen thirty times a second.
+      const chest = Array.from({ length: seconds * 30 }, (_, i) => chestAt(tops, i / 30));
+      const seen = chest.filter((now, i) => now > 0.5 && (chest[i - 1] ?? 1) <= 0.5);
+      expect(seen).toHaveLength(tops.length);
+    }
+  });
+
+  it("doesn't tell from the last round what comes next", () => {
+    const [fewest, most] = breaths;
+    const counts = new Set(rounds.map((tops) => tops.length));
+    expect([...counts].sort((a, b) => a - b)).toEqual(
+      Array.from({ length: most - fewest + 1 }, (_, i) => fewest + i),
+    );
+    expect(new Set(rounds.map(String)).size).toBe(rounds.length);
+  });
 });

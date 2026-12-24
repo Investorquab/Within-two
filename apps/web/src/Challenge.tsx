@@ -5,15 +5,16 @@ import {
   Dial,
   lessMotion,
   makeChimes,
+  stepped,
   Tally,
   useSeconds,
   wholeNumber,
 } from '@within-two/ui';
 import { useEffect, useRef, useState } from 'react';
-import { CLIPS, type Clip } from './clips.ts';
+import { breathe, CLIPS, type Clip } from './clips.ts';
 import { Drawing } from './Drawing.tsx';
 import { LINKS } from './links.ts';
-import { verdict } from './verdict.ts';
+import { inARow, verdict } from './verdict.ts';
 
 type Stage = 'ready' | 'counting' | 'asking' | 'result' | 'replay';
 
@@ -23,6 +24,10 @@ const FILL = 2.2;
 /** Count the person in the watch, then see every breath marked. */
 export function Challenge() {
   const [index, setIndex] = useState(0);
+  const clip = CLIPS[index] ?? CLIPS[0];
+  const next = CLIPS[index + 1];
+  /** The second at the top of each breath in this round. */
+  const [tops, setTops] = useState(() => breathe(clip));
   const [stage, setStage] = useState<Stage>('ready');
   const [text, setText] = useState('');
   const [asked, setAsked] = useState(false);
@@ -32,10 +37,26 @@ export function Challenge() {
   const [run, setRun] = useState(0);
   const hero = useRef<HTMLDivElement>(null);
   const chimes = useRef<Chimes | null>(null);
-  const clip = CLIPS[index] ?? CLIPS[0];
-  const next = CLIPS[index + 1];
+  /** Rounds in a row that were right. */
+  const [streak, setStreak] = useState(0);
 
   useEffect(() => () => chimes.current?.close(), []);
+  useCounting(stage === 'counting', () => setText((text) => stepped(text, 1)));
+  // What had the focus is often gone on the next screen. It goes to what comes next, so the whole game can
+  // be played from the keyboard.
+  useEffect(() => {
+    if (!run && !index) return;
+    // Not into the number on a phone, where the keyboard would cover the page.
+    const typing = window.matchMedia('(pointer: fine)').matches;
+    const to = {
+      ready: '.hero-words .button',
+      counting: '.count-box button:last-child',
+      asking: typing ? 'input' : '',
+      result: landed ? '.hero-words .button' : '',
+      replay: '',
+    }[stage];
+    if (to) hero.current?.querySelector<HTMLElement>(to)?.focus({ preventScroll: true });
+  }, [stage, run, index, landed]);
 
   const go = (to: Stage) => {
     setStage(to);
@@ -46,6 +67,7 @@ export function Challenge() {
   const start = () => {
     chimes.current ??= makeChimes();
     chimes.current.wake();
+    setTops(breathe(clip));
     setText('');
     setAsked(false);
     setRun(run + 1);
@@ -54,28 +76,28 @@ export function Challenge() {
   const timeUp = () => {
     chimes.current?.ring(2);
     go('asking');
-    // Ready to type, but not on a phone, where the keyboard would cover the page.
-    if (window.matchMedia('(pointer: fine)').matches) hero.current?.querySelector('input')?.focus();
   };
   const good = isWholeCount(wholeNumber(text));
   const check = () => {
     if (!good) return setAsked(true);
     setLanded(false);
+    setStreak(right ? streak + 1 : 0);
     go('result');
   };
   const replay = () => {
     setRun(run + 1);
     go('replay');
   };
-  const another = () => {
+  const another = (next: Clip) => {
     setIndex(index + 1);
+    setTops(breathe(next));
     setRun(0);
     setText('');
     setAsked(false);
     go('ready');
   };
 
-  const { good: right, title, text: said } = verdict(Number(text), clip.tops.length, clip.seconds);
+  const { good: right, title, text: said } = verdict(Number(text), tops.length, clip.seconds);
   const over = stage === 'result' || stage === 'replay';
   // After a miss, seeing it comes before the next one.
   const replayFirst = !right && stage === 'result';
@@ -94,7 +116,7 @@ export function Challenge() {
       type="button"
       key="next"
       className={replayFirst ? 'button button-plain' : 'button'}
-      onClick={another}
+      onClick={() => another(next)}
     >
       {clip.next}
     </button>
@@ -127,9 +149,14 @@ export function Challenge() {
         {(stage === 'counting' || stage === 'asking') && (
           <>
             <p className="lead">
-              {stage === 'counting'
-                ? 'Count in your head, or press + on every breath.'
-                : 'Time. What did you get?'}
+              {stage === 'counting' ? (
+                <>
+                  Count in your head, or press + on every breath.
+                  <span className="keys"> The space bar works too.</span>
+                </>
+              ) : (
+                'Time. What did you get?'
+              )}
             </p>
             <button type="button" className="link" onClick={start}>
               Start again
@@ -138,8 +165,16 @@ export function Challenge() {
         )}
         {over && (
           <div data-shown={landed}>
-            <p className="lead">{said}</p>
+            <p className="lead">
+              {inARow(streak)}
+              {said}
+            </p>
             <p className="buttons">{replayFirst ? [watchItBack, onward] : [onward, watchItBack]}</p>
+            <p>
+              <button type="button" className="link" onClick={start}>
+                Go again
+              </button>
+            </p>
           </div>
         )}
       </section>
@@ -147,6 +182,7 @@ export function Challenge() {
       <Watch
         key={index}
         clip={clip}
+        tops={tops}
         stage={stage}
         run={run}
         yours={Number(text)}
@@ -171,7 +207,7 @@ export function Challenge() {
               value={text}
               onChange={setText}
               onEnter={stage === 'asking' ? check : undefined}
-              problem={asked && !good ? 'A whole number, 1 or more.' : undefined}
+              problem={asked && !good ? 'A whole number from 1 to 60.' : undefined}
             />
             {stage === 'asking' ? (
               <button type="button" className="button" onClick={check}>
@@ -191,8 +227,30 @@ export function Challenge() {
   );
 }
 
+/** Counts a breath for the space bar or the plus key, wherever on the page they are pressed. */
+function useCounting(on: boolean, oneMore: () => void) {
+  const latest = useRef(oneMore);
+  latest.current = oneMore;
+  useEffect(() => {
+    if (!on) return;
+    const press = (event: KeyboardEvent) => {
+      const { key, target, repeat } = event;
+      // Held with one of these, the plus key makes the page larger. The number box has already dealt with it.
+      if (event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return;
+      // A button with the focus is pressed by the space bar anyway.
+      const pressed = target instanceof Element && target.closest('button, a');
+      if (key !== '+' && key !== '=' && (key !== ' ' || pressed)) return;
+      event.preventDefault();
+      if (!repeat) latest.current();
+    };
+    window.addEventListener('keydown', press);
+    return () => window.removeEventListener('keydown', press);
+  }, [on]);
+}
+
 interface WatchProps {
   clip: Clip;
+  tops: number[];
   stage: Stage;
   run: number;
   yours: number;
@@ -203,8 +261,8 @@ interface WatchProps {
   onLanded: () => void;
 }
 
-function Watch({ clip, stage, run, yours, onBegin, onTime, onLanded }: WatchProps) {
-  const { seconds, tops } = clip;
+function Watch({ clip, tops, stage, run, yours, onBegin, onTime, onLanded }: WatchProps) {
+  const { seconds } = clip;
   const [still, setStill] = useState(false);
   useEffect(() => setStill(lessMotion()), []);
 
@@ -238,10 +296,10 @@ function Watch({ clip, stage, run, yours, onBegin, onTime, onLanded }: WatchProp
       shownTo={shown}
       flash={begun && at < 0.3}
     >
-      <Drawing clip={clip} at={waiting ? null : at} still={still} hidden={result} />
+      <Drawing clip={clip} tops={tops} at={waiting ? null : at} still={still} hidden={result} />
       {result && (
         <>
-          <Tally yours={yours} name="Marks" count={tops.filter((top) => top <= shown).length} />
+          <Tally yours={yours} name="Breaths" count={tops.filter((top) => top <= shown).length} />
           <p>in {seconds} seconds</p>
         </>
       )}

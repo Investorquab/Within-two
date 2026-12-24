@@ -1,10 +1,12 @@
 import { type Jumper, MOSS } from '@within-two/ui';
 
-/** Something to count: a drawn person who breathes at these moments. */
+/** Something to count: a drawn person, and how they breathe. */
 export interface Clip {
   seconds: number;
-  /** The second at the top of each breath. */
-  tops: number[];
+  /** The fewest and the most breaths there can be. */
+  breaths: [fewest: number, most: number];
+  /** How much the time between them varies. At 0 they'd all be the same length. */
+  uneven: number;
   /** What the visitor is told before it starts. */
   intro: string;
   /** What the button to the next one says. */
@@ -17,14 +19,16 @@ export interface Clip {
 export const CLIPS: [Clip, ...Clip[]] = [
   {
     seconds: 20,
-    tops: [2, 6.1, 10, 14.2, 18.05],
+    breaths: [4, 6],
+    uneven: 0.08,
     intro: 'Watch my chest for 20 seconds. One rise and one fall is one breath.',
     next: 'Try a harder one',
     depth: 1,
   },
   {
     seconds: 20,
-    tops: [1.8, 4.2, 9, 11.3, 15.4, 18.2],
+    breaths: [5, 7],
+    uneven: 0.4,
     intro: 'Same again, but breathing less deeply and much less evenly.',
     next: 'Try the full minute',
     depth: 0.38,
@@ -32,8 +36,28 @@ export const CLIPS: [Clip, ...Clip[]] = [
   },
   {
     seconds: 60,
-    tops: [2, 5.1, 8.4, 11.3, 14.4, 18.3, 22.6, 26.4, 29.7, 33.9, 38.2, 42.6, 46.4, 50.1, 53.6, 57.6],
+    breaths: [13, 19],
+    uneven: 0.25,
     intro: 'The real thing: a full minute, like the exam. This time you may be up to two out.',
     depth: 0.7,
   },
 ];
+
+/** The first breath starts with the clock and the last one ends with it, so none is cut in half. */
+const EDGE = 2;
+/** Seconds between two breaths, at least. */
+const SHORTEST = 2.1;
+
+/** The second at the top of each breath. New ones every time, so the last round doesn't give this one away. */
+export function breathe({ seconds, breaths, uneven }: Clip, random = Math.random): number[] {
+  const [fewest, most] = breaths;
+  const between = fewest + Math.floor(random() * (most - fewest + 1)) - 1;
+  for (let spread = uneven; ; spread *= 0.95) {
+    const parts = Array.from({ length: between }, () => 1 + spread * (2 * random() - 1));
+    const second = (seconds - 2 * EDGE) / parts.reduce((all, part) => all + part, 0);
+    if (Math.min(...parts) * second < SHORTEST) continue;
+    const tops = [EDGE];
+    for (const part of parts) tops.push((tops.at(-1) as number) + part * second);
+    return tops;
+  }
+}

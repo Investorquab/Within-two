@@ -1,5 +1,9 @@
 import { useId } from 'react';
 
+/** The number in the box, that many up or down. */
+export const stepped = (text: string, by: number): string =>
+  String(Math.min(60, Math.max(1, (Math.floor(Number(text)) || 0) + by)));
+
 interface Props {
   label: string;
   value: string;
@@ -13,13 +17,13 @@ interface Props {
 /** The number in the box, or null for anything but a plain whole one. "2.5" isn't 25, and "-3" isn't 3. */
 export const wholeNumber = (text: string): number | null => (/^\d+$/.test(text.trim()) ? Number(text) : null);
 
+/** The equals sign is where the plus is, without Shift. */
+const STEPS: Record<string, number> = { ArrowUp: 1, '+': 1, '=': 1, ArrowDown: -1, '-': -1 };
+
 /** One large number, typed or stepped. */
 export function CountBox({ label, value, onChange, onEnter, problem, autoFocus }: Props) {
   const id = useId();
-  const step = (by: number) => {
-    const from = Math.floor(Number(value)) || 0;
-    onChange(String(Math.min(60, Math.max(1, from + by))));
-  };
+  const step = (by: number) => onChange(stepped(value, by));
   return (
     <div className="count">
       <label htmlFor={id}>{label}</label>
@@ -40,8 +44,10 @@ export function CountBox({ label, value, onChange, onEnter, problem, autoFocus }
           aria-describedby={`${id}-problem`}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'ArrowUp') step(1);
-            else if (e.key === 'ArrowDown') step(-1);
+            const by = STEPS[e.key];
+            // Ctrl and + makes the page larger.
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            if (by) step(by);
             else if (e.key === 'Enter') onEnter?.();
             else return;
             e.preventDefault();
