@@ -145,10 +145,10 @@ function Step(props: SittingProps & { quiet: boolean }) {
       return <YourNumber key={session.minutes.length} session={session} act={act} view={view} />;
     case 'finish':
       return (
-        <Closing title="The video is gone">
+        <Closing title="Keep the numbers?">
           <p className="lead">
-            Keep the numbers on this computer?{alone ? '' : ' Only if you both want to.'} The day, your count
-            and the camera's. No name.
+            The video is gone. The numbers can stay on this computer{alone ? '' : ', if you both want that'}:
+            the day, your count and the camera's. No name.
           </p>
           <p className="buttons">
             <button type="button" className="button" onClick={onHome}>

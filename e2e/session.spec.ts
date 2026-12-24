@@ -78,7 +78,7 @@ test('two minutes, from the first screen to keeping the numbers', async () => {
   await expect(button(page, 'Watch it back')).toBeEnabled({ timeout: 500 });
 
   await button(page, 'Finish').click();
-  await title(page, 'The video is gone');
+  await title(page, 'Keep the numbers?');
   await inspect(page, 'finish');
   expect(files(folder).filter((file) => file.endsWith('kept-counts.json'))).toEqual([]);
   await button(page, 'Keep').click();
