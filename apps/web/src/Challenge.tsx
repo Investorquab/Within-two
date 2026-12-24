@@ -1,14 +1,24 @@
 import { isWholeCount } from '@within-two/core';
-import { type Chimes, CountBox, Dial, lessMotion, makeChimes, useSeconds, wholeNumber } from '@within-two/ui';
+import {
+  type Chimes,
+  CountBox,
+  Dial,
+  lessMotion,
+  makeChimes,
+  Tally,
+  useSeconds,
+  wholeNumber,
+} from '@within-two/ui';
 import { useEffect, useRef, useState } from 'react';
 import { CLIPS, type Clip } from './clips.ts';
 import { Drawing } from './Drawing.tsx';
+import { LINKS } from './links.ts';
 import { verdict } from './verdict.ts';
 
 type Stage = 'ready' | 'counting' | 'asking' | 'result' | 'replay';
 
 /** Seconds the marks take to go round once at the result. */
-const FILL = 1.6;
+const FILL = 2.2;
 
 /** Count the person in the watch, then see every breath marked. */
 export function Challenge() {
@@ -16,6 +26,8 @@ export function Challenge() {
   const [stage, setStage] = useState<Stage>('ready');
   const [text, setText] = useState('');
   const [asked, setAsked] = useState(false);
+  /** The last mark is in. Until then the words don't say how it went. */
+  const [landed, setLanded] = useState(false);
   /** Counts the times the clip has been started. */
   const [run, setRun] = useState(0);
   const hero = useRef<HTMLDivElement>(null);
@@ -46,7 +58,11 @@ export function Challenge() {
     if (window.matchMedia('(pointer: fine)').matches) hero.current?.querySelector('input')?.focus();
   };
   const good = isWholeCount(wholeNumber(text));
-  const check = () => (good ? go('result') : setAsked(true));
+  const check = () => {
+    if (!good) return setAsked(true);
+    setLanded(false);
+    go('result');
+  };
   const replay = () => {
     setRun(run + 1);
     go('replay');
@@ -59,12 +75,46 @@ export function Challenge() {
     go('ready');
   };
 
-  const { title, text: said } = verdict(Number(text), clip.tops.length, clip.seconds);
+  const { good: right, title, text: said } = verdict(Number(text), clip.tops.length, clip.seconds);
   const over = stage === 'result' || stage === 'replay';
+  // After a miss, seeing it comes before the next one.
+  const replayFirst = !right && stage === 'result';
+  const watchItBack = (
+    <button
+      type="button"
+      key="back"
+      className={replayFirst ? 'button' : 'button button-plain'}
+      onClick={replay}
+    >
+      Watch it back
+    </button>
+  );
+  const onward = next ? (
+    <button
+      type="button"
+      key="next"
+      className={replayFirst ? 'button button-plain' : 'button'}
+      onClick={another}
+    >
+      {clip.next}
+    </button>
+  ) : (
+    <a key="next" className={replayFirst ? 'button button-plain' : 'button'} href="#app">
+      Now count a real person
+    </a>
+  );
   return (
     <div className="hero" data-stage={stage} ref={hero}>
       <section className="hero-words" aria-live="polite">
-        <h1>{over ? title : clip.seconds < 60 ? 'Count my breathing' : 'Count the whole minute'}</h1>
+        <h1>
+          {over
+            ? landed
+              ? title
+              : 'Breath by breath'
+            : clip.seconds < 60
+              ? 'Count my breathing'
+              : 'Count the whole minute'}
+        </h1>
         {stage === 'ready' && (
           <>
             <p className="lead">{clip.intro}</p>
@@ -87,23 +137,10 @@ export function Challenge() {
           </>
         )}
         {over && (
-          <>
+          <div data-shown={landed}>
             <p className="lead">{said}</p>
-            <p className="buttons">
-              {next ? (
-                <button type="button" className="button" onClick={another}>
-                  {clip.next}
-                </button>
-              ) : (
-                <a className="button" href="#app">
-                  Now count a real person
-                </a>
-              )}
-              <button type="button" className="button button-plain" onClick={replay}>
-                Watch it back
-              </button>
-            </p>
-          </>
+            <p className="buttons">{replayFirst ? [watchItBack, onward] : [onward, watchItBack]}</p>
+          </div>
         )}
       </section>
 
@@ -112,16 +149,21 @@ export function Challenge() {
         clip={clip}
         stage={stage}
         run={run}
+        yours={Number(text)}
         onBegin={() => chimes.current?.ring(1)}
         onTime={timeUp}
+        onLanded={() => setLanded(true)}
       />
 
       <section className="hero-count">
         {over ? (
-          <p className="tally">
-            <span>You counted</span>
-            <b>{text}</b>
-          </p>
+          !next && (
+            <p className="rule" data-shown={landed}>
+              A drawing breathes the same whatever you tell it. People don't. In{' '}
+              <a href={LINKS.study}>one study</a>, those who were told that their breathing would be counted
+              breathed about two breaths a minute slower.
+            </p>
+          )
         ) : (
           <>
             <CountBox
@@ -153,19 +195,22 @@ interface WatchProps {
   clip: Clip;
   stage: Stage;
   run: number;
+  yours: number;
   /** The clip has really started. */
   onBegin: () => void;
   onTime: () => void;
+  /** Every breath has its mark. */
+  onLanded: () => void;
 }
 
-function Watch({ clip, stage, run, onBegin, onTime }: WatchProps) {
+function Watch({ clip, stage, run, yours, onBegin, onTime, onLanded }: WatchProps) {
   const { seconds, tops } = clip;
   const [still, setStill] = useState(false);
   useEffect(() => setStill(lessMotion()), []);
 
   const running = stage === 'counting' || stage === 'replay';
   const at = useSeconds(running && run, seconds, () => stage === 'counting' && onTime());
-  const filled = useSeconds(stage === 'result', FILL, () => {}, { still }) / FILL;
+  const filled = useSeconds(stage === 'result', FILL, onLanded, { still }) / FILL;
 
   const begun = stage === 'counting' && at > 0 && at < seconds;
   const begin = useRef(onBegin);
@@ -196,8 +241,8 @@ function Watch({ clip, stage, run, onBegin, onTime }: WatchProps) {
       <Drawing clip={clip} at={waiting ? null : at} still={still} hidden={result} />
       {result && (
         <>
-          <p className="dial-number">{tops.filter((top) => top <= shown).length}</p>
-          <p>breaths in {seconds} seconds</p>
+          <Tally yours={yours} name="Marks" count={tops.filter((top) => top <= shown).length} />
+          <p>in {seconds} seconds</p>
         </>
       )}
     </Dial>

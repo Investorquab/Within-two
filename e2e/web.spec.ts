@@ -90,12 +90,16 @@ for (const [size, options] of Object.entries(SIZES)) {
     await box.fill('4');
     await button(page, 'Check my count').click();
 
-    await title(page, 'You missed one');
-    await expect(
-      page.getByText('You counted 4 and there were 5. One out every 20 seconds is three out after a minute'),
-    ).toBeVisible();
-    await pass(page, 2);
+    // The words wait for the last mark, or they would give away what the marks are about to show.
+    const verdict = page.getByText('You counted 4 and there were 5. One out every 20 seconds is three out');
+    await title(page, 'Breath by breath');
+    await expect(verdict).toBeHidden();
+    await pass(page, 3);
     await expect(page.locator('.dial-mark')).toHaveCount(5);
+    await title(page, 'You missed one');
+    await expect(verdict).toBeVisible();
+    // After a miss, seeing it comes first.
+    await expect(page.locator('.hero-words .button').first()).toHaveText('Watch it back');
     await readable(page, 'result');
     await button(page, 'Watch it back').click();
     await pass(page, 7);
@@ -106,14 +110,19 @@ for (const [size, options] of Object.entries(SIZES)) {
     await pass(page, 21);
     await box.fill('6');
     await box.press('Enter');
+    await pass(page, 3);
     await title(page, 'Exactly right');
+    await expect(page.locator('.hero-words .button').first()).toHaveText('Try the full minute');
     await button(page, 'Try the full minute').click();
     await title(page, 'Count the whole minute');
     await button(page, 'Start the clock').click();
     await pass(page, 61);
     await box.fill('18');
     await box.press('Enter');
+    await pass(page, 3);
     await title(page, 'Within two');
+    await expect(page.getByText('A drawing breathes the same whatever you tell it.')).toBeVisible();
+    await readable(page, 'the minute');
     expect(await sideways(page)).toBe(0);
     expect(problems).toEqual([]);
     // The terms promise no cookies, and nothing else is kept either.

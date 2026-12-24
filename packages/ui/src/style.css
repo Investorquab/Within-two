@@ -205,6 +205,23 @@ a:hover {
   padding-top: 0.1em;
 }
 
+/* Two numbers side by side in the watch */
+.tally {
+  display: flex;
+  gap: calc(var(--dial-size) * 0.07);
+}
+.tally dt {
+  font-size: max(13px, var(--dial-size) * 0.044);
+  line-height: 1.2;
+}
+.tally dd {
+  font-size: calc(var(--dial-size) * 0.21);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  min-width: 2ch;
+}
+
 /* The number box */
 .count label {
   display: block;

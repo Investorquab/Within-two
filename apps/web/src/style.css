@@ -122,17 +122,8 @@ nav a {
 .hero-count .button {
   width: 100%;
 }
-.tally span {
-  display: block;
-  font-weight: 800;
-  font-size: 23px;
-}
-.tally b {
-  display: block;
-  font-size: 104px;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  padding-top: 0.16em;
+[data-shown="false"] {
+  visibility: hidden;
 }
 .stand-in {
   position: absolute;
@@ -387,8 +378,7 @@ code {
     order: -1;
     justify-self: center;
   }
-  .hero .dial-strap,
-  .hero .tally {
+  .hero .dial-strap {
     display: none;
   }
   .hero h1 {
