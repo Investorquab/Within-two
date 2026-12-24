@@ -153,8 +153,9 @@ test('counts a real recording, and refuses where Presage was unsure', async ({ b
   const panel = page.locator('.recorded');
   const marks = panel.locator('.dial-mark');
   const middle = panel.locator('.dial-middle');
-  await expect(marks).toHaveCount(17);
-  await expect(middle).toHaveText('17');
+  await expect(marks).toHaveCount(18);
+  await expect(middle).toHaveText('18');
+  await expect(panel).toContainText('16 of 16');
   await expect(panel).toContainText("The marks and Presage's rate agree");
   await button(page, 'Play it, six times as fast').click();
   await pass(page, 5);
@@ -163,11 +164,12 @@ test('counts a real recording, and refuses where Presage was unsure', async ({ b
   expect(halfway).toBeLessThan(12);
   await expect(middle).toHaveText(String(halfway));
   await pass(page, 6);
-  await expect(marks).toHaveCount(17);
+  await expect(marks).toHaveCount(18);
   await page.getByRole('slider').fill('20');
   await expect(marks).toHaveCount(0);
   await expect(middle).toHaveText('No answer');
   await expect(panel).toContainText("Presage wasn't sure for long enough");
+  await expect(panel).toContainText('10 of 15');
   await readable(page, 'the recording');
   expect(problems).toEqual([]);
 });
@@ -178,7 +180,7 @@ test('plays from the keyboard alone, and the page stays where it is', async ({ b
   const box = page.getByLabel('How many did you count?');
   const scrolled = () => page.evaluate(() => scrollY);
   await button(page, 'Start the clock').focus();
-  await page.evaluate(() => scrollTo(0, 40));
+  await page.evaluate(() => scrollTo({ top: 40, behavior: 'instant' }));
   await page.keyboard.press('Enter');
   await pass(page, 2);
   await page.keyboard.press('Space');

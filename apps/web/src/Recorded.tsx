@@ -1,4 +1,4 @@
-import { cameraCount, chestLine, heard, MINUTE, type Signal } from '@within-two/core';
+import { cameraCount, chestLine, heard, MINUTE, type Signal, SURE } from '@within-two/core';
 import { Dial, lessMotion, useSeconds } from '@within-two/ui';
 import { useEffect, useId, useMemo, useState } from 'react';
 
@@ -23,7 +23,7 @@ export function Recorded() {
         src="/pictures/recording.webp"
         width="680"
         height="680"
-        alt="A watch face. A red line goes round it with the movement of the chest, and each of its 17 waves has a mark on the rim."
+        alt="A watch face. A red line goes round it with the movement of the chest, and each of its 18 waves has a mark on the rim."
       />
       <div />
     </div>
@@ -49,7 +49,8 @@ export function Minute({
   const start = (signal.trace[0]?.[0] ?? 0) + from;
   const { breaths, rate, unclear } = useMemo(() => cameraCount(signal, start), [signal, start]);
   const wave = useMemo(() => chestLine(signal.trace, start, start + MINUTE), [signal, start]);
-  const sure = heard(signal, start).map(([, , confidence]) => Math.round(confidence));
+  const readings = heard(signal, start);
+  const sure = readings.filter(([, , confidence]) => confidence >= SURE);
   const marks = unclear ? [] : breaths.filter((mark) => mark <= shownTo);
 
   return (
@@ -74,15 +75,15 @@ export function Minute({
             <dd>{rate?.toFixed(1)}</dd>
           </div>
           <div>
-            <dt>How sure Presage was (75 of 100 needed)</dt>
+            <dt>Its readings with a confidence of {SURE} or more</dt>
             <dd>
-              {Math.min(...sure)} to {Math.max(...sure)}
+              {sure.length} of {readings.length}
             </dd>
           </div>
         </dl>
         <p>
           {unclear
-            ? "Presage wasn't sure for long enough, so this minute gets no answer."
+            ? "Presage wasn't sure for long enough. Four in five readings are needed, so this minute gets no answer."
             : "The marks and Presage's rate agree, so your count of this minute would get an answer."}
         </p>
         <button

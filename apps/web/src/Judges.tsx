@@ -50,7 +50,7 @@ export function Judges() {
         <h2>Try it in a minute</h2>
         <ol>
           <li>
-            <a href="/">Count the first clip</a>. It takes 20 seconds and needs no camera.
+            <a href="/">Count the first round</a>. It takes 20 seconds and needs no camera.
           </li>
           <li>Press “Watch it back” and check the marks yourself.</li>
           <li>
@@ -70,13 +70,19 @@ export function Judges() {
         <p>
           85 seconds of a real SmartSpectra session. It isn't mine: the maker of{' '}
           <a href="https://github.com/Sarcastic-Soul/glassbreath">Glassbreath</a>, an entry from November,
-          recorded and published it. The red line is the chest's movement as the SDK sent it. The marks and
-          the count are worked out in your browser, by the code the app uses.
+          recorded and published it. The red line is the chest movement that the SDK sent, with the jitter and
+          the slow drift taken out. The line, the marks and the count are worked out in your browser, by the
+          code the app uses.
         </p>
         <Recorded />
         <p>
           Begin after second 17, and Presage's confidence is under 75 for too much of the minute. Then the app
           doesn't guess.
+        </p>
+        <p>
+          With a live camera, a minute can only start once Presage has been sure three times in a row. That
+          took 34 seconds here, and the recording is too short for a whole minute after it. So these minutes
+          begin earlier than they would in the app.
         </p>
         <p className="small">
           The recording is © Anish Kumar, under the{' '}
