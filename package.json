@@ -14,7 +14,9 @@
   },
   "scripts": {
     "app": "npm start -w @within-two/desktop",
-    "app:demo": "npm run demo -w @within-two/desktop",
+    "app:demo": "npm run demo -w @within-two/desktop --",
+    "app:demo:fast": "npm run app:demo -- --speed=10",
+    "app:demo:unsure": "npm run app:demo -- --speed=10 --scene=unsure",
     "web": "npm run dev -w @within-two/web",
     "lint": "biome check .",
     "format": "biome check --write .",

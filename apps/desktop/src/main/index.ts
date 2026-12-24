@@ -19,8 +19,11 @@ import { connectSdk } from './sdk.ts';
 import { type About, PLACES } from './shared.ts';
 
 const demo = process.argv.includes('--demo');
-const speed = demo ? Number(process.env.WITHIN_TWO_SPEED) || 1 : 1;
-const scene = demo ? (process.env.WITHIN_TWO_SCENE ?? '') : '';
+/** What follows `--name=` on the command line. Only the demo listens. */
+const option = (name: string) =>
+  demo ? process.argv.find((word) => word.startsWith(`--${name}=`))?.slice(name.length + 3) : undefined;
+const speed = Math.min(60, Math.max(1, Number(option('speed')) || 1));
+const scene = option('scene') ?? '';
 
 app.setName('Within Two');
 // Two copies would fight over the camera.

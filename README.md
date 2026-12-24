@@ -138,16 +138,16 @@ npm run app:demo
 
 The demo shows a drawn person and a made-up signal, so it needs no camera and no key. For a real session, start it with `npm run app`. It asks for a [Presage key](https://physiology.presagetech.com/auth/register) and keeps it encrypted on your computer.
 
-When the camera isn't sure, there's no grade. The demo can show that too, here at ten times the speed:
+The same demo with its clock running ten times faster:
 
 ```bash
-WITHIN_TWO_SCENE=unsure WITHIN_TWO_SPEED=10 npm run app:demo
+npm run app:demo:fast
 ```
 
-In PowerShell:
+When the camera isn't sure, there's no grade. The demo can show that too:
 
-```powershell
-$env:WITHIN_TWO_SCENE='unsure'; $env:WITHIN_TWO_SPEED='10'; npm run app:demo
+```bash
+npm run app:demo:unsure
 ```
 
 **On Ubuntu 23.10 or newer** it stops at once with a message about a sandbox, which Ubuntu only allows for programs it knows. Give the file named in the message the rights it asks for, once:

@@ -48,6 +48,8 @@ export async function open(options: Options = {}): Promise<Opened> {
   const args = [
     ...(installed ? [] : [desktop]),
     ...(demo ? ['--demo'] : []),
+    `--speed=${speed}`,
+    `--scene=${scene}`,
     `--remote-debugging-port=${port}`,
     `--user-data-dir=${folder}`,
     ...(process.platform === 'linux' ? ['--no-sandbox', '--disable-gpu'] : []),
@@ -57,8 +59,6 @@ export async function open(options: Options = {}): Promise<Opened> {
     env: {
       ...process.env,
       ...{ TMPDIR: temporary, TEMP: temporary, TMP: temporary },
-      WITHIN_TWO_SPEED: String(speed),
-      WITHIN_TWO_SCENE: scene,
       ...options.env,
     },
     stdio: ['ignore', 'pipe', 'pipe'],
