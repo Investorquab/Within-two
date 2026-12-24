@@ -16,16 +16,16 @@
   },
   {
     "at": 46.3,
-    "see": "A study with 82 volunteers: about two breaths a minute slower once they'd been told. The app's first minute, a plain watch with the words “Fingers on the wrist”: pressing “Fingers in place” changes nothing but the button. Then the learner types 16. The table again, with the sentence the learner says. Then the result: the camera's number climbs mark by mark beside the learner's 16 and stops at 17, “One fewer, within two”. The second watch ends on 15, and the app says: two fewer breaths once they were told.",
+    "see": "A study with 82 volunteers: about two breaths a minute slower once they'd been told. The app's first minute, a plain watch with the words “Fingers on the wrist”: pressing “Fingers in place” changes nothing but the button. The demo shows the drawn person beside the watch, to be counted. Then the learner types 16. The table again, with the sentence the learner says. Then the result: the camera's number climbs mark by mark beside the learner's 16 and stops at 17, “You: one fewer. Within two”. The second watch ends on 15, and the app says: two fewer breaths once they were told.",
     "say": "People tend to breathe slower once they know they're being counted. So the first minute isn't announced. They've agreed to that. You count sixteen. Then you say it. “I'm going to count your breathing for one minute.” The camera finds seventeen. Within two. And fifteen, once they'd been told."
   },
   {
     "at": 72.9,
-    "see": "The app on your own: a red line draws the chest's movement round the watch, and the app says that this is the demo. Four lines of live.ts, the file that connects the SDK. Then a real SmartSpectra recording in the same watch, credited to the maker of Glassbreath: 17 waves, 17 marks, and Presage's own rate, 17.9 a minute. The same recording a little later, where Presage was less sure: “No grade”.",
-    "say": "On your own, you see the signal live. This is the demo. With a Presage key, it's your own chest. The webcam goes into Presage's SDK. Chest movement and a breathing rate come out. This is a real recording, from the maker of another entry. The app marks every wave, and Presage's own rate has to agree. And when Presage isn't sure, there's no grade."
+    "see": "The app on your own: a red line draws the chest's movement round the watch, and the app says that this is the demo. Five lines of live.ts, the file that connects the SDK. Then a minute of a real SmartSpectra session in the same watch, credited to the maker of Glassbreath: 18 waves, 18 marks, and Presage's own rate, 17.9 a minute. Then one from another person, credited to the maker of CrossRoads, where only 8 of Presage's 13 readings were sure: “No answer”.",
+    "say": "On your own, you see the signal live. This is the demo. With a Presage key, it's your own chest. The webcam goes into Presage's SDK. Chest movement and a breathing rate come out. This is a real recording, from the maker of another entry. The app marks every wave, and Presage's own rate has to agree. And when Presage isn't sure, there's no answer."
   },
   {
-    "at": 102.5,
+    "at": 102.6,
     "see": "“Watch it back”: the video runs inside the watch while the marks appear. Then the last screen, “Keep the numbers?”, and a note: sent to Presage are the breathing rate and the chest movement, and not the video, pictures, sound or names.",
     "say": "Afterwards you watch it back together, breath by breath. Then the video is gone, never saved and never sent. The breathing numbers do go to Presage, and the card says so."
   },

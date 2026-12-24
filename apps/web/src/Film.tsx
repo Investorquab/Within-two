@@ -34,9 +34,10 @@ export const Film = () => (
           camera measures anyone in this film.
         </li>
         <li>
-          The recording after the code is a real SmartSpectra signal, © Anish Kumar, the maker of{' '}
-          <a href="https://github.com/Sarcastic-Soul/glassbreath">Glassbreath</a>.{' '}
-          <a href="/judges#signal">You can play it yourself.</a>
+          The two recordings after the code are real SmartSpectra sessions, by the makers of{' '}
+          <a href="https://github.com/Sarcastic-Soul/glassbreath">Glassbreath</a> (© Anish Kumar) and{' '}
+          <a href="https://github.com/PawanBhandari03/smartspectra-challenge">CrossRoads</a> (© PawanCodes).{' '}
+          <a href="/judges#signal">You can play them yourself.</a>
         </li>
         <li>Both voices are computer-made.</li>
       </ul>
