@@ -100,6 +100,7 @@ test('two minutes, from the first screen to keeping the numbers', async () => {
   await expect(page.getByText('None kept.')).toBeVisible();
   expect(files(folder).some((file) => file.endsWith('kept-counts.json'))).toBe(false);
   await button(page, 'Terms and privacy').click();
+  await expect(page.getByText('Demo.')).toBeVisible();
   await inspect(page, 'terms');
 });
 
@@ -380,6 +381,24 @@ test('stops at every step, and says what happens to the numbers', async () => {
   await title(page, 'Stopped');
   await button(page, 'Home').click();
   await inspect(page, 'home');
+});
+
+test('shows all of the terms from the card, and comes back to it', async () => {
+  app = await open();
+  const { page } = app;
+  await button(page, 'Count someone').click();
+  await button(page, 'Call them over').click();
+  for (const back of [() => page.keyboard.press('Escape'), () => button(page, 'Back to the card').click()]) {
+    await button(page, 'All of it in detail').click();
+    await title(page, 'Terms and privacy');
+    await expect(page.getByText('up to 60 days after it closes')).toBeVisible();
+    await inspect(page, 'terms from the card');
+    await back();
+    await title(page, "You'll be on camera for about four minutes");
+  }
+  // On the card itself, Esc means no.
+  await page.keyboard.press('Escape');
+  await title(page, "That's fine");
 });
 
 test('takes no for an answer', async () => {

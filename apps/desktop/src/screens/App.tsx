@@ -1,7 +1,8 @@
 import { type Kept, type Kind, toKeep } from '@within-two/core';
-import { makeChimes, Terms } from '@within-two/ui';
-import { type ReactNode, useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { makeChimes } from '@within-two/ui';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import type { About, Bridge, Place } from '../main/shared.ts';
+import { AllTerms } from './AllTerms.tsx';
 import { DemoSource } from './demo.ts';
 import { Frame } from './Frame.tsx';
 import { Home } from './Home.tsx';
@@ -124,11 +125,8 @@ export function App({ about }: { about: About }) {
       );
     case 'terms':
       return (
-        <Frame onHome={home} onBack={back}>
-          <main className="page page-reading">
-            <h1>Terms and privacy</h1>
-            <Terms link={ExternalLink} />
-          </main>
+        <Frame onHome={home} onBack={back} demo={demo !== null}>
+          <AllTerms />
         </Frame>
       );
   }
@@ -149,20 +147,6 @@ function useStrayClicks() {
     document.addEventListener('click', check, true);
     return () => document.removeEventListener('click', check, true);
   }, []);
-}
-
-/** The app can only open pages it knows by name, so links in the terms are matched to those. */
-function ExternalLink({ to, children }: { to: string; children: ReactNode }) {
-  const place: Place = to.includes('privacy')
-    ? 'presage privacy'
-    : to.includes('terms')
-      ? 'presage terms'
-      : 'issues';
-  return (
-    <button type="button" className="link link-inline" onClick={() => void window.withinTwo.open(place)}>
-      {children}
-    </button>
-  );
 }
 
 interface SittingRoute {

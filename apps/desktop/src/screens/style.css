@@ -210,15 +210,15 @@ h3 {
 }
 /* Read from the chair, not from the desk */
 .agree p {
-  font-size: clamp(17px, min(1.75vw, 3.3vh), 25px);
+  font-size: clamp(17px, min(1.75vw, 2.95vh), 25px);
   line-height: 1.4;
-  max-width: 32em;
+  max-width: 33em;
 }
 .agree p + p {
-  margin-top: 18px;
+  margin-top: 2.4vh;
 }
 .agree .buttons {
-  margin-top: 32px;
+  margin-top: 4vh;
   max-width: none;
 }
 .steps {

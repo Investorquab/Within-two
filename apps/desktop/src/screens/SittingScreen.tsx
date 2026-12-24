@@ -2,6 +2,7 @@ import { type Action, elapsed, isOpen, isWholeCount, type Session } from '@withi
 import { CountBox, Dial, wholeNumber } from '@within-two/ui';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import type { Place } from '../main/shared.ts';
+import { AllTerms } from './AllTerms.tsx';
 import { Frame } from './Frame.tsx';
 import { WallClock } from './Home.tsx';
 import { Replay } from './Replay.tsx';
@@ -185,10 +186,12 @@ function Step(props: SittingProps & { quiet: boolean }) {
 
 /** Written to the person on camera, who didn't choose this app. */
 function Agree({ alone, act }: { alone: boolean; act: SittingProps['act'] }) {
+  const [reading, setReading] = useState(false);
   // The space bar starts minutes elsewhere. Here it does nothing, so nobody agrees by accident.
   const noSpace = (event: React.KeyboardEvent) => {
     if (event.key === ' ') event.preventDefault();
   };
+  if (reading) return <TermsFromCard onBack={() => setReading(false)} />;
   return (
     <main className="page page-agree">
       <section>
@@ -209,8 +212,12 @@ function Agree({ alone, act }: { alone: boolean; act: SittingProps['act'] }) {
           The video is never saved or sent, and it's gone when you finish or stop.
         </p>
         <p>
-          Your breathing numbers go to Presage, the company behind the camera software. Presage also has
-          Anthropic's AI summarise them. We don't show that summary, and we can't turn it off.
+          Your breathing numbers go to Presage in the US, the company behind the camera software. It keeps
+          them while the account used here is open, and up to 60 days longer. You can ask it to delete them.
+          It also has Anthropic's AI summarise them, which we can't turn off.{' '}
+          <button type="button" className="link link-inline" onClick={() => setReading(true)}>
+            All of it in detail
+          </button>
         </p>
         <p>
           Stop whenever you like: press Esc{alone ? '' : ', or just say so'}. This is practice, not medical
@@ -226,6 +233,28 @@ function Agree({ alone, act }: { alone: boolean; act: SittingProps['act'] }) {
         </p>
       </section>
     </main>
+  );
+}
+
+function TermsFromCard({ onBack }: { onBack: () => void }) {
+  useEffect(() => {
+    // On the card, Esc means no. Here it only goes back to the card.
+    const press = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.stopImmediatePropagation();
+      onBack();
+    };
+    window.addEventListener('keydown', press, true);
+    return () => window.removeEventListener('keydown', press, true);
+  }, [onBack]);
+  return (
+    <AllTerms>
+      <p className="buttons">
+        <button type="button" className="button" onClick={onBack}>
+          Back to the card
+        </button>
+      </p>
+    </AllTerms>
   );
 }
 
