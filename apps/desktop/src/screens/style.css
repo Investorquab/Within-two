@@ -204,6 +204,15 @@ h3 {
 .page-reading h1 {
   margin-bottom: 26px;
 }
+/* The way back to the card stays in reach, however far somebody reads. */
+.page-reading > .buttons {
+  position: sticky;
+  /* Up to the edge, over the room the page leaves at its top. */
+  top: -5vh;
+  margin: -12px 0 8px;
+  padding: 12px 0 18px;
+  background: var(--page);
+}
 /* Nobody should have to scroll to see what they agree to. */
 .page-agree {
   padding-bottom: 16px;
