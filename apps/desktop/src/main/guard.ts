@@ -1,4 +1,4 @@
-/** Presage's numbers for the two signals this app uses: chest movement and breathing rate. */
+/** The two signals this app measures, CHEST_BREATHING and BREATHING_RATE, by the SDK's numbers for them. */
 export const SIGNALS = [0, 2];
 
 export interface PortMessage {

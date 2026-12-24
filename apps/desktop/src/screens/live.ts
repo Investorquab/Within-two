@@ -1,5 +1,10 @@
 import { decodeMetrics } from '@smartspectra/node-sdk/messages';
-import { SmartSpectraErrorCode, SmartSpectraSDK, ValidationCode } from '@smartspectra/node-sdk/renderer';
+import {
+  MetricType,
+  SmartSpectraErrorCode,
+  SmartSpectraSDK,
+  ValidationCode,
+} from '@smartspectra/node-sdk/renderer';
 import type { BreathingMessage } from '@within-two/core';
 import type { Framing, Listener, Source, Trouble } from './source.ts';
 
@@ -58,8 +63,12 @@ export class LiveSource implements Source {
   constructor(private readonly camera: string | null) {}
 
   async start(listener: Listener): Promise<void> {
-    // The key is not here: the main process adds it on the way to the SDK (see src/main/sdk.ts).
-    const sdk = new SmartSpectraSDK({ enableTelemetry: false });
+    // The key is not here. The main process adds it on the way to the SDK, and holds every screen to these
+    // two signals (see src/main/guard.ts).
+    const sdk = new SmartSpectraSDK({
+      requestedMetrics: [MetricType.CHEST_BREATHING, MetricType.BREATHING_RATE],
+      enableTelemetry: false,
+    });
     this.#sdk = sdk;
     const show = (stream: MediaStream) => {
       this.#stream = stream;

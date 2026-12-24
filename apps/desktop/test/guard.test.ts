@@ -1,5 +1,10 @@
+import { MetricType } from '@smartspectra/node-sdk';
 import { expect, it } from 'vitest';
-import { guarded } from '../src/main/guard.ts';
+import { guarded, SIGNALS } from '../src/main/guard.ts';
+
+it('measures the chest movement and the breathing rate, and nothing else', () => {
+  expect(SIGNALS).toEqual([MetricType.CHEST_BREATHING, MetricType.BREATHING_RATE]);
+});
 
 it('puts the key in on the way to the SDK, and fixes what is measured', () => {
   const asked = {
