@@ -51,8 +51,18 @@ test('sends the picture to the real SDK, and says so when Presage turns the key 
   await button(page, 'Carry on').or(button(page, 'Call them over')).waitFor();
   if (await button(page, 'Carry on').isVisible()) await button(page, 'Carry on').click();
   await button(page, 'Call them over').click();
+  // Presage can say no so fast that the picture has gone again before anyone looks. So the page takes note.
+  const noted = await page.evaluateHandle(() => {
+    const noted = { picture: false };
+    const isPicture = (node: Node) =>
+      node instanceof Element && (node.matches('video') || Boolean(node.querySelector('video')));
+    new MutationObserver((changes) => {
+      noted.picture ||= changes.some(({ addedNodes }) => [...addedNodes].some(isPicture));
+    }).observe(document.body, { childList: true, subtree: true });
+    return noted;
+  });
   await button(page, "I'm 18 or over and I agree").click();
-  await expect(page.locator('video')).toBeVisible();
+  await expect.poll(() => noted.evaluate(({ picture }) => picture)).toBe(true);
 
   // Behind some networks Presage can't be reached at all. Both answers come from the SDK itself.
   const answer = page.getByRole('alert').getByRole('heading');
