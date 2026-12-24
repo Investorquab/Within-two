@@ -43,6 +43,8 @@ The app keeps it encrypted and never shows it again. To change or delete it, ope
 
 ## Set up the room
 
+![Two people at a table, seen from above. The laptop's camera sees the chest of one of them. The other sits beside them, out of the picture, with two fingers on their wrist.](../apps/web/public/pictures/seats.svg)
+
 Most minutes without a grade come from the light or from moving. Before anyone sits down:
 
 - **Light in front,** a window or a lamp. A window behind the person makes them too dark.

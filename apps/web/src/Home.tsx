@@ -73,19 +73,27 @@ function Allowance() {
 function TheApp() {
   return (
     <section className="app" id="app">
-      <div className="app-words">
+      <div>
         <h2>Then try it on someone you know</h2>
         <p>
           Within Two is a Windows app for two people. You hold a relative's wrist and count their breathing
           for a minute, and your webcam counts the same minute. First you don't say when. Then you tell them,
           and count again.
         </p>
+        <p>Nobody around? You can do one minute on your own breathing.</p>
+      </div>
+      <img
+        src="/pictures/seats.svg"
+        width="1280"
+        height="832"
+        alt="Two people at a table, seen from above. The laptop's camera sees the chest of one of them. The other sits beside them, out of the picture, with two fingers on their wrist."
+      />
+      <div>
         <p>
           Afterwards you both see the two counts, breath by breath. You can watch the minutes back, with the
           chest movement Presage measured drawn round the watch and a mark for every breath. When the camera
           isn't sure, it says so and gives no grade.
         </p>
-        <p>Nobody around? You can do one minute on your own breathing.</p>
       </div>
       <figure>
         <img
@@ -93,7 +101,6 @@ function TheApp() {
           width="1360"
           height="800"
           alt="The app's result: two watches side by side, a mark at every breath. One is for the minute they didn't know about, one for the minute after they were told."
-          loading="lazy"
         />
         <figcaption>The app's built-in demo, with a drawn person and a made-up signal.</figcaption>
       </figure>

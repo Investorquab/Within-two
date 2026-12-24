@@ -165,6 +165,8 @@ main > section h2 + p {
   display: block;
   width: 100%;
   height: auto;
+}
+.app figure img {
   border: 2px solid var(--ink);
   border-radius: var(--corner);
 }

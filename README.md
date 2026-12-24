@@ -8,7 +8,7 @@ You count a relative's breathing for a minute while the camera counts the same m
 
 ![Two watch faces side by side. The camera counted 17 breaths before the person was told and 14 after. The learner counted 16, within two, and 18, outside two.](apps/web/public/pictures/result.webp)
 
-_The result of a session. All pictures here come from the built-in demo, with a drawn person and a made-up signal._
+_The result of a session. The pictures of the app come from its built-in demo, with a drawn person and a made-up signal._
 
 |              |                                                                                                                     |
 | ------------ | ------------------------------------------------------------------------------------------------------------------- |
@@ -49,6 +49,8 @@ The person changes the number too. In a study with 82 volunteers, those who had 
 So a textbook for health care assistants has them count straight after the pulse, fingers still on the wrist, "so that the client is not aware" [4]. In the exam, the first step is to explain what you're about to do [1]. Within Two lets you practise both ways, one after the other, and shows what changed.
 
 ## What it does
+
+![Two people at a table, seen from above. The laptop's camera sees the chest of one of them. The other sits beside them, out of the picture, with two fingers on their wrist.](apps/web/public/pictures/seats.svg)
 
 1. **You read the briefing** on your own, because the other person will face the screen.
 2. **They read their own card** and agree, or say no. It says what is measured, where the numbers go, and that they'll be counted once without being told when. The camera is off until then.

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="352 34 1280 832" width="1280" height="832">
+  <title>How you sit, seen from above: the laptop's camera sees their chest, and you hold their wrist</title>
+  <path fill="#a8c6e8" d="M352 34h1280v832H352z"/>
+  <path fill="#10213f" d="M1426 380h104a46 46 0 0 1 46 46v204a46 46 0 0 1-46 46h-104zM848 76h204a46 46 0 0 1 46 46v84H802v-84a46 46 0 0 1 46-46z"/>
+  <rect x="412" y="298" width="880" height="520" rx="44" fill="#fff" stroke="#8fa3bc" stroke-width="4"/>
+  <circle cx="502" cy="726" r="46" fill="#dde6f0" stroke="#8fa3bc" stroke-width="4"/>
+  <circle cx="502" cy="726" r="32" fill="#6b4a36"/>
+  <path d="M547 734a20 20 0 0 1 6 38a30 30 0 0 1-26-8" fill="none" stroke="#8fa3bc" stroke-width="9" stroke-linecap="round"/>
+  <rect x="580" y="398" width="196" height="260" rx="14" fill="#dde6f0" stroke="#8fa3bc" stroke-width="4"/>
+  <path fill="#8fa3bc" d="M612 426h22v204h-22zM644 426h22v204h-22zM676 426h22v204h-22zM716 484h40v88h-40z"/>
+  <path d="M592 528L1380 358V698Z" fill="#f5c9c4" fill-opacity=".86"/>
+  <rect x="556" y="388" width="30" height="280" rx="10" fill="#10213f"/>
+  <circle cx="590" cy="528" r="11" fill="#d92d20"/>
+
+  <g>
+    <path d="M1410 662C1380 756 1280 752 1176 712M1410 394C1370 302 1270 312 1162 374" fill="none" stroke="#77859a" stroke-width="66" stroke-linejoin="round"/>
+    <rect x="1348" y="332" width="128" height="392" rx="64" fill="#8a97aa"/>
+    <path d="M1190 686C1154 674 1112 684 1100 706C1092 724 1120 738 1172 742ZM1152 350C1110 364 1050 384 1034 404C1024 420 1038 434 1062 430C1100 424 1140 414 1180 398Z" fill="#c98f6b"/>
+    <g fill="#c98f6b">
+      <circle cx="1392" cy="448" r="15"/>
+      <circle cx="1392" cy="608" r="15"/>
+      <circle cx="1386" cy="528" r="77"/>
+      <path d="M1316 512L1292 528L1316 544Z"/>
+    </g>
+    <path d="M1396 446C1450 446 1490 482 1490 528C1490 574 1450 610 1396 610C1364 610 1344 598 1338 582C1360 562 1366 546 1362 528C1366 510 1360 494 1338 474C1344 458 1364 446 1396 446Z" fill="#eef2f6"/>
+  </g>
+
+  <g>
+    <path d="M1070 212C1144 214 1166 258 1146 332M830 212C788 234 786 284 812 332" fill="none" stroke="#2b4270" stroke-width="62"/>
+    <rect x="756" y="142" width="388" height="122" rx="61" fill="#33507f"/>
+    <path d="M780 324C786 362 802 390 824 390C848 388 850 354 842 320ZM1116 326C1100 358 1088 398 1096 414C1104 424 1116 420 1122 406L1134 376L1138 410C1142 426 1156 424 1158 408C1162 380 1166 360 1176 338Z" fill="#a56b48"/>
+    <g transform="rotate(-44 950 218)">
+      <circle cx="950" cy="218" r="75" fill="#a56b48"/>
+      <path d="M935 288L950 310L965 288Z" fill="#a56b48"/>
+      <path d="M867 208C867 160 904 126 950 126C996 126 1033 160 1033 208C1033 242 1021 262 1005 268C987 246 971 242 950 246C929 242 913 246 895 268C879 262 867 242 867 208Z" fill="#33231d"/>
+      <circle cx="950" cy="118" r="35" fill="#33231d"/>
+    </g>
+  </g>
+</svg>
