@@ -1,5 +1,6 @@
 import { chestAt, type DrawPerson, loadPerson } from '@within-two/ui';
 import type { Clock, Listener, Source, Trouble } from './source.ts';
+import { HELP } from './words.ts';
 
 /** Seconds someone who walked off stays away. */
 const AWAY = 20;
@@ -30,8 +31,9 @@ export class DemoSource implements Source {
   }
 
   async start(listener: Listener): Promise<void> {
-    if (this.scene.startsWith('trouble: ')) {
-      listener.trouble(this.scene.slice(9) as Trouble);
+    const trouble = this.scene.replace('-', ' ');
+    if (Object.hasOwn(HELP, trouble)) {
+      listener.trouble(trouble as Trouble);
       return;
     }
     const canvas = document.createElement('canvas');

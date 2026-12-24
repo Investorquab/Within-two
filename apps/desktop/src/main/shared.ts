@@ -24,7 +24,10 @@ export interface About {
   platform: string;
   /** The made-up signal and drawing, for looking around without a camera or a key. */
   demo: boolean;
-  /** Only with the demo: how many times faster the clock runs, and what goes wrong. Used by the tests. */
+  /**
+   * Only with the demo: how many times faster the clock runs, and what goes wrong. That is "unsure", "dark",
+   * "leaves", or any trouble the app knows, like "key-refused".
+   */
   speed: number;
   scene: string;
   /** Why the camera software couldn't be loaded, or null. */

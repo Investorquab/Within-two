@@ -382,7 +382,7 @@ const TROUBLE = [
 ] as const;
 for (const [scene, heading, way] of TROUBLE) {
   test(`says what to do: ${scene}`, async () => {
-    app = await open({ scene: `trouble: ${scene}` });
+    app = await open({ scene: scene.replace(' ', '-') });
     const { page } = app;
     await sitDown(page);
     await title(page, heading);
