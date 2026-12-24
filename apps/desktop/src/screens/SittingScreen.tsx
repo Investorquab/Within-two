@@ -32,7 +32,8 @@ export function SittingScreen(props: SittingProps) {
   const { view, demo, act, onHome } = props;
   const { session } = view;
   const [revealed, setRevealed] = useState(false);
-  const measuring = ['check', 'minute', 'count', 'tell'].includes(session.step);
+  // The camera stays on for some seconds after the last minute, until its last breath is in.
+  const measuring = ['check', 'minute', 'count', 'tell'].includes(session.step) || !!view.picture;
 
   // With two people, the quiet screen comes before the first minute, also without a clear picture.
   const first = session.kind === 'someone' && session.step === 'check';
@@ -43,7 +44,7 @@ export function SittingScreen(props: SittingProps) {
     if (view.ready === 'no') setAnyway(false);
   }, [view.ready]);
 
-  useKeys({ ...props, onStart });
+  useKeys({ ...props, onStart }, revealed);
 
   const stop = (
     <button
@@ -71,8 +72,7 @@ export function SittingScreen(props: SittingProps) {
               {view.picture ? 'Measuring' : 'Camera off'}
             </span>
           )}
-          {measuring && stop}
-          {(session.step === 'result' || session.step === 'replay') && finish}
+          {measuring ? stop : (session.step === 'result' || session.step === 'replay') && finish}
         </>
       }
     >
@@ -494,18 +494,20 @@ const HomeButton = ({ onHome }: { onHome: () => void }) => (
   </p>
 );
 
-/** Space starts a minute, Esc stops everything. */
-function useKeys({ view, act, onStart }: SittingProps) {
-  const latest = useRef({ view, act, onStart });
-  latest.current = { view, act, onStart };
+/** Space starts a minute. Esc stops everything while the camera is on, and is the way out after that. */
+function useKeys({ view, act, onStart }: SittingProps, revealed: boolean) {
+  const latest = useRef({ view, act, onStart, revealed });
+  latest.current = { view, act, onStart, revealed };
   useEffect(() => {
     const press = (event: KeyboardEvent) => {
-      const { view, act, onStart } = latest.current;
+      const { view, act, onStart, revealed } = latest.current;
       const { step } = view.session;
       if (event.key === 'Escape') {
         if (step === 'agree') act({ do: 'decline' });
         else if (step === 'replay') act({ do: 'back' });
-        else if (step !== 'result') act({ do: 'stop', by: 'person' });
+        else if (step !== 'result' || view.picture) act({ do: 'stop', by: 'person' });
+        // Not while the marks are still landing: it would throw away what they waited for.
+        else if (revealed) act({ do: 'finish' });
       }
       const waiting = step === 'check' || step === 'tell';
       if (

@@ -107,6 +107,21 @@ describe('nothing gives the first minute away', () => {
   });
 });
 
+describe('the camera', () => {
+  const camera = (step: Step, picture: MediaStream | null) =>
+    show(view(step, 2, { picture, seen: [seen(17), seen(17)] }));
+  const on = {} as MediaStream;
+
+  it('is never on without "Measuring" and Stop', () => {
+    for (const step of ['check', 'minute', 'count', 'tell', 'result', 'replay'] as const) {
+      expect(camera(step, on)).toContain('Measuring');
+      expect(camera(step, on)).toContain('Stop');
+    }
+    expect(camera('result', null)).not.toMatch(/Measuring|Camera off|Stop/);
+    expect(camera('result', null)).toContain('Finish');
+  });
+});
+
 describe('the drawn person', () => {
   const watch = /<div class="dial.*?<\/svg><\/div>/s;
   const html = (step: Step, minutes: number, demo: boolean, kind: Session['kind'], speed = 1) =>

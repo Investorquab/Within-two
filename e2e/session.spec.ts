@@ -186,7 +186,12 @@ test('one minute on your own, with nothing kept', async () => {
   await title(page, 'No answer this time');
   await expect(page.getByText('Watch it back and count along with the marks')).toBeVisible();
   await inspect(page, 'result on your own');
-  await button(page, 'Finish').click();
+  await button(page, 'Watch it back').click();
+  await title(page, 'Watch it back');
+  await page.keyboard.press('Escape');
+  await title(page, 'No answer this time');
+  await page.keyboard.press('Escape');
+  await title(page, 'Keep the numbers?');
   await button(page, "Don't keep").click();
   await title(page, "Count someone's breathing");
   expect(files(folder).some((file) => file.endsWith('kept-counts.json'))).toBe(false);
