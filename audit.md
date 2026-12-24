@@ -7,7 +7,7 @@ On 23 December 2026 we tried to break Within Two: the Windows app, its installer
 | Commit          | the one that adds this file                                                                                                       |
 | Attacked        | the app from the code (Linux), the installed app on GitHub's Windows machines, the built web page, the git history, the workflows |
 | Versions        | Electron 43.10.1, SmartSpectra Node SDK 3.5.0, Node 22                                                                            |
-| Automated tests | 242 unit tests, 31 that drive the real app window, 10 for the web page                                                            |
+| Automated tests | 252 unit tests, 31 that drive the real app window, 10 for the web page                                                            |
 | Left alone      | Presage's library and servers (their terms forbid taking them apart), GitHub's and Vercel's own systems                           |
 
 ## In short

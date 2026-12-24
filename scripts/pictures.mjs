@@ -82,30 +82,41 @@ async function result() {
   if (!usual) await result();
 }
 
+const shoot = async (page, name) => webp(await page.screenshot(), `${screenshots}/${name}.webp`, 1360);
+
 /** The other steps of a session, for the README. Slower, so the minute can be caught while it runs. */
 async function steps() {
   const { page, press, count, close } = await demo(12);
   const title = (name) => page.getByRole('heading', { level: 1, name }).waitFor();
-  const shoot = async (name) => webp(await page.screenshot(), `${screenshots}/${name}.webp`, 1360);
   await press('Count someone');
   await press('Call them over');
   await title("You'll be on camera");
-  await shoot('agree');
+  await shoot(page, 'agree');
   await press("I'm 18 or over and I agree");
-  await title('Ready when you are');
-  await shoot('ready');
   await press('Fingers in place');
   await title('Fingers on the wrist');
   await page.waitForTimeout(1900);
-  await shoot('first-minute');
+  await shoot(page, 'first-minute');
   await count('16');
   await title('Now say it');
-  await shoot('tell');
+  await shoot(page, 'tell');
   await press('Start the second minute');
   await count('14');
   await press('Watch it back');
   await page.getByRole('button', { name: 'Play again' }).waitFor();
-  await shoot('watch-it-back');
+  await shoot(page, 'watch-it-back');
+  await close();
+}
+
+/** The signal as it comes in, which only somebody on their own gets to see. */
+async function live() {
+  const { page, press, close } = await demo(12);
+  await press('On your own');
+  await press("I'm ready");
+  await press("I'm 18 or over and I agree");
+  await page.getByRole('heading', { level: 1, name: 'Ready when you are' }).waitFor();
+  await page.waitForTimeout(1300);
+  await shoot(page, 'live');
   await close();
 }
 
@@ -165,7 +176,7 @@ async function icons() {
 }
 
 for (const folder of [pictures, screenshots]) fs.mkdirSync(folder, { recursive: true });
-const makers = { result, steps, card, icons };
+const makers = { result, steps, live, card, icons };
 const wanted = process.argv.slice(2);
 await Promise.all(
   Object.entries(makers).map(([name, make]) => (!wanted.length || wanted.includes(name) ? make() : null)),

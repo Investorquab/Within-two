@@ -81,8 +81,9 @@ function TheApp() {
           and count again.
         </p>
         <p>
-          Afterwards you both see the two counts, breath by breath, and can watch the minutes back with a mark
-          at the top of every breath. When the camera isn't sure, it says so and gives no grade.
+          Afterwards you both see the two counts, breath by breath. You can watch the minutes back, with the
+          chest movement Presage measured drawn round the watch and a mark for every breath. When the camera
+          isn't sure, it says so and gives no grade.
         </p>
         <p>Nobody around? You can do one minute on your own breathing.</p>
       </div>

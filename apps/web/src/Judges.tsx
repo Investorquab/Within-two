@@ -15,7 +15,7 @@ const WORK = [
 const RULES = [
   [
     'A live Presage signal',
-    'Two of them, breathing rate and chest movement, from a live webcam. Every result depends on both.',
+    'Two of them, breathing rate and chest movement, from a live webcam. Every result depends on both. On your own, the watch draws the chest movement live before you start to count.',
   ],
   [
     'Nobody measured in secret',
@@ -74,7 +74,7 @@ export function Judges() {
         <ol className="chain">
           <li>The webcam picture goes to the SDK, which works on this computer.</li>
           <li>The SDK gives back the chest movement and a breathing rate with a confidence.</li>
-          <li>We mark the top of every breath and count the marks.</li>
+          <li>We mark the top of every wave in that movement and count the marks.</li>
           <li>
             The marks have to agree with Presage's own rate, at a confidence of 75 or more. If they don't, or
             the signal drops out, there is no grade.

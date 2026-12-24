@@ -16,7 +16,7 @@ _The result of a session. All pictures here come from the built-in demo, with a 
 | Live signals | Breathing rate with its confidence, and chest movement, both from the SmartSpectra SDK 3.5.0                        |
 | Runs on      | Windows 10 and 11. On a Mac or Linux, from the code                                                                 |
 | Needs        | A webcam, an adult who says yes, and your own Presage key. Their trial is free and needs no credit card             |
-| Tested by    | 242 unit tests, 31 that drive the app's real window, 10 for the web page, and an [internal audit](audit.md)         |
+| Tested by    | 252 unit tests, 31 that drive the app's real window, 10 for the web page, and an [internal audit](audit.md)         |
 
 [Why](#why-this-exists) · [What it does](#what-it-does) · [How it works](#how-it-works) · [Consent and data](#consent-and-data-handling) · [Install](#install-it-on-windows) · [Run from the code](#run-it-from-the-code) · [The code](#the-code) · [Limits](#limits) · [Sources](#sources)
 
@@ -36,17 +36,17 @@ So a textbook for health care assistants has them count straight after the pulse
 4. **First minute.** You hold their wrist as if you're taking their pulse, and count their breaths instead. Nothing on the screen mentions breathing.
 5. **Second minute.** You tell them, and count again.
 6. **The result** puts both minutes side by side, with a mark on the rim for every breath the camera saw. It also shows what counting 15 seconds and multiplying by four would have given.
-7. **You watch it back** and check the marks against the video yourselves. When you finish, the video is gone.
+7. **You watch it back,** with the chest movement Presage measured drawn round the watch, and check the marks against the video yourselves. When you finish, the video is gone.
 
-With nobody around, you can practise for a minute on your own breathing.
+With nobody around, you can practise for a minute on your own breathing. Then the watch shows the signal live until you start to count. With somebody else on camera it never does, because a line that moves with their chest would tell them what's being measured.
 
 | They agree first. Yes and no are the same size                                                                                                   | The first minute. Nothing mentions breathing                                                                               |
 | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
 | ![The card for the person on camera, with two buttons of the same size: I'm 18 or over and I agree, and No thanks.](docs/screenshots/agree.webp) | ![A plain watch face with the words Fingers on the wrist, keep still until the chime.](docs/screenshots/first-minute.webp) |
 
-| Then you say it out loud                                                                                                    | Every breath marked, next to your number                                                                                                        |
-| --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| ![The words to say before the second minute: I'm going to count your breathing for one minute.](docs/screenshots/tell.webp) | ![Watching the minute back. Seventeen marks sit on the rim of the watch around the picture of the person.](docs/screenshots/watch-it-back.webp) |
+| Then you say it out loud                                                                                                    | The chest's movement, a mark for every breath, and your number                                                                                                                      |
+| --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ![The words to say before the second minute: I'm going to count your breathing for one minute.](docs/screenshots/tell.webp) | ![Watching the minute back. A red line goes round the watch with the chest's movement, and each of its seventeen waves has a mark on the rim.](docs/screenshots/watch-it-back.webp) |
 
 ### What the grade means
 
@@ -84,7 +84,7 @@ sequenceDiagram
 
 A wrong answer key would be worse than none, so the app counts twice and compares:
 
-- **Our count.** The SDK gives the movement of the chest. We mark the top of every breath in it, and the number of marks is the camera's count ([`breaths.ts`](packages/core/src/breaths.ts)).
+- **Our count.** The SDK gives the movement of the chest. We mark the top of every wave in it, and the number of marks is the camera's count ([`breaths.ts`](packages/core/src/breaths.ts)).
 - **Presage's rate.** The SDK also works out a breathing rate by itself, with a confidence from 0 to 100. We only use it at 75 or more. There, Presage gives an average error of 0.41 breaths a minute, measured on 93 people [5].
 - **They have to agree,** on the rhythm and on the number of breaths. If they don't, or the signal has a hole longer than 1.5 seconds, there is no grade ([`camera.ts`](packages/core/src/camera.ts)).
 
@@ -97,6 +97,10 @@ A wrong answer key would be worse than none, so the app counts twice and compare
 | The SDK's checks on the picture become one plain hint at a time     | [`apps/desktop/src/screens/words.ts`](apps/desktop/src/screens/words.ts) |
 | The chest movement becomes counted breaths                          | [`packages/core/src/breaths.ts`](packages/core/src/breaths.ts)           |
 | Presage's rate and confidence decide whether a minute can be graded | [`packages/core/src/camera.ts`](packages/core/src/camera.ts)             |
+
+![Before a minute on your own. The hand of the watch draws a red line that moves with the chest of the person in the middle.](docs/screenshots/live.webp)
+
+_Before a minute on your own, the watch draws the chest movement live. This picture is from the demo, so its signal is made up._
 
 ## Consent and data handling
 
