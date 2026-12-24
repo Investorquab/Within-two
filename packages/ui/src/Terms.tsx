@@ -1,4 +1,4 @@
-export const TERMS_DATE = '23 December 2026';
+export const TERMS_DATE = '24 December 2026';
 
 const PRESAGE_POLICY = 'https://presagetech.com/legal/privacy-policy';
 const PRESAGE_TERMS = 'https://presagetech.com/legal/terms-of-service';
@@ -50,7 +50,7 @@ export function Terms({
         </li>
         <li>
           A small file of Presage's own, by which its software knows this computer. On Windows it's in
-          AppData\Local\Presage. It isn't ours, so uninstalling Within Two leaves it there.
+          AppData\Local\Presage. Uninstalling Within Two leaves it there.
         </li>
       </ul>
 
@@ -62,10 +62,10 @@ export function Terms({
           and your IP address. No video, pictures, sound or names.
         </li>
         <li>
-          Presage passes the measurements to Anthropic, whose AI writes a short summary. We don't show it, and
-          neither you nor we can turn it off.
+          Presage passes the measurements to Anthropic, whose AI writes a short summary. The app doesn't show
+          it, and it can't be turned off.
         </li>
-        <li>We turn off Presage's extra technical reports.</li>
+        <li>The app turns off Presage's extra technical reports.</li>
         <li>
           Presage keeps the measurements while the Presage account behind the key is open, and for up to 60
           days after it closes. It keeps records of use for up to a year, and security records for up to
@@ -97,7 +97,7 @@ export function Terms({
         </li>
         <li>
           Don't take Presage's software apart to find out how it works, and don't use it to diagnose or treat
-          anyone. Our own code is open source under the MIT licence. Presage's isn't: it has{' '}
+          anyone. The app's own code is open source under the MIT licence. Presage's isn't: it has{' '}
           <Link to={PRESAGE_TERMS}>its own terms</Link>.
         </li>
         <li>Presage didn't make this app and doesn't endorse it.</li>
