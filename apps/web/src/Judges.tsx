@@ -51,8 +51,9 @@ export function Judges() {
           <li>Press “Watch it back” and check the marks yourself.</li>
           <li>
             Without a key or a webcam, the app still runs from start to finish: <code>npm install</code>, then{' '}
-            <code>npm run app:demo</code>. It uses a drawn person and a made-up signal, and says so. Ubuntu
-            needs <a href={LINKS.runFromCode}>one more step</a>.
+            <code>npm run app:demo</code>. It uses a drawn person and a made-up signal, and says so.{' '}
+            <a href={LINKS.runFromCode}>The README</a> has one more step for Ubuntu, and a setting that shows
+            the app refusing to grade.
           </li>
         </ol>
 
