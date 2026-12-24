@@ -1,4 +1,4 @@
-// Takes the pictures on the web page from the app and the page themselves, and draws the icons.
+// Takes the pictures on the web page and in the README from the app and the page themselves, and draws the icons.
 //   npm run build && node scripts/pictures.mjs      (on a server: xvfb-run -a node scripts/pictures.mjs)
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -9,16 +9,19 @@ import { serve } from './serve.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
 const pictures = `${root}/apps/web/public/pictures`;
+const screenshots = `${root}/docs/screenshots`;
 const linux = process.platform === 'linux' ? ['--no-sandbox', '--disable-gpu'] : [];
 const { CHROMIUM: executablePath } = process.env;
 const browser = await chromium.launch({ executablePath });
 
 /** Shrinks a screenshot by saving it as WebP, which Playwright can't do itself. */
-async function webp(png, file) {
+async function webp(png, file, width) {
   const page = await browser.newPage();
   const data = await page.evaluate(
-    async (source) => {
-      const image = await createImageBitmap(await (await fetch(source)).blob());
+    async ([source, width]) => {
+      const image = await createImageBitmap(await (await fetch(source)).blob(), {
+        ...(width && { resizeWidth: width, resizeQuality: 'high' }),
+      });
       const canvas = new OffscreenCanvas(image.width, image.height);
       canvas.getContext('2d').drawImage(image, 0, 0);
       const blob = await canvas.convertToBlob({ type: 'image/webp', quality: 0.9 });
@@ -26,14 +29,14 @@ async function webp(png, file) {
         Array.from(new Uint8Array(await blob.arrayBuffer()), (b) => String.fromCharCode(b)).join(''),
       );
     },
-    `data:image/png;base64,${png.toString('base64')}`,
+    [`data:image/png;base64,${png.toString('base64')}`, width],
   );
   fs.writeFileSync(file, Buffer.from(data, 'base64'));
   await page.close();
 }
 
-/** Goes through the app's demo to the result, and photographs it. */
-async function result() {
+/** Starts the app's demo, with its clock running faster than usual. */
+async function demo(speed) {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'within-two-'));
   const app = await _electron.launch({
     executablePath: createRequire(import.meta.url)('electron'),
@@ -44,7 +47,7 @@ async function result() {
       `--user-data-dir=${profile}`,
       ...linux,
     ],
-    env: { ...process.env, WITHIN_TWO_SPEED: '40' },
+    env: { ...process.env, WITHIN_TWO_SPEED: String(speed) },
   });
   const page = await app.firstWindow();
   await page.setViewportSize({ width: 1360, height: 800 });
@@ -53,6 +56,16 @@ async function result() {
     await page.getByLabel('Your count').fill(number);
     await page.keyboard.press('Enter');
   };
+  const close = async () => {
+    await app.close();
+    fs.rmSync(profile, { recursive: true, force: true });
+  };
+  return { page, press, count, close };
+}
+
+/** Goes through the demo to the result, and photographs it. */
+async function result() {
+  const { page, press, count, close } = await demo(40);
   await press('Count someone');
   await press('Call them over');
   await press("I'm 18 or over and I agree");
@@ -64,13 +77,36 @@ async function result() {
   await page.waitForTimeout(700);
   // Now and then the shortcut works, and then the picture wouldn't show what's wrong with it.
   const usual = await page.getByText('depending on when you started').isVisible();
-  if (!usual) {
-    await app.close();
-    return result();
-  }
-  await webp(await page.screenshot(), `${pictures}/result.webp`);
-  await app.close();
-  fs.rmSync(profile, { recursive: true, force: true });
+  if (usual) await webp(await page.screenshot(), `${pictures}/result.webp`);
+  await close();
+  if (!usual) await result();
+}
+
+/** The other steps of a session, for the README. Slower, so the minute can be caught while it runs. */
+async function steps() {
+  const { page, press, count, close } = await demo(12);
+  const title = (name) => page.getByRole('heading', { level: 1, name }).waitFor();
+  const shoot = async (name) => webp(await page.screenshot(), `${screenshots}/${name}.webp`, 1360);
+  await press('Count someone');
+  await press('Call them over');
+  await title("You'll be on camera");
+  await shoot('agree');
+  await press("I'm 18 or over and I agree");
+  await title('Ready when you are');
+  await shoot('ready');
+  await press('Fingers in place');
+  await title('Fingers on the wrist');
+  await page.waitForTimeout(1900);
+  await shoot('first-minute');
+  await count('16');
+  await title('Now say it');
+  await shoot('tell');
+  await press('Start the second minute');
+  await count('14');
+  await press('Watch it back');
+  await page.getByRole('button', { name: 'Play again' }).waitFor();
+  await shoot('watch-it-back');
+  await close();
 }
 
 /** The first screen of the page, at the size other sites use for a link's picture. */
@@ -128,8 +164,8 @@ async function icons() {
   fs.writeFileSync(`${root}/apps/desktop/build/icon.ico`, Buffer.concat([header, ...files]));
 }
 
-fs.mkdirSync(pictures, { recursive: true });
-const makers = { result, card, icons };
+for (const folder of [pictures, screenshots]) fs.mkdirSync(folder, { recursive: true });
+const makers = { result, steps, card, icons };
 const wanted = process.argv.slice(2);
 await Promise.all(
   Object.entries(makers).map(([name, make]) => (!wanted.length || wanted.includes(name) ? make() : null)),
