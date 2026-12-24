@@ -46,6 +46,11 @@ h3 {
 .foot nav a:hover {
   text-decoration: underline;
 }
+/* Big enough for a finger. */
+nav a {
+  padding-block: 10px;
+  margin-block: -10px;
+}
 .top nav {
   margin-left: auto;
   display: flex;
@@ -76,8 +81,8 @@ h3 {
 .foot nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 32px;
-  margin-block: 18px;
+  gap: 22px 32px;
+  margin-block: 24px;
   font-weight: 600;
 }
 .foot :focus-visible,
