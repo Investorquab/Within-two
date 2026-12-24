@@ -280,7 +280,7 @@ GitHub runs all of it on Linux after every change, and on Windows when the app c
 
 - **No live session is on record yet.** So far it has been tested with made-up signals, with [two real SmartSpectra sessions](packages/core/recording/index.ts) that other people published, and with the real SDK up to the point where Presage refuses a made-up key.
 - It needs light, somebody who sits still and about 45 seconds before the signal settles. Some minutes get no answer all the same, more often when somebody breathes unevenly.
-- The camera can be a breath out, now and then two. Of 4,500 made-up minutes of awkward breathing, 3,452 were clear enough for an answer: 2,760 counted exactly, 623 one out, 67 two out and 2 three out. Presage's rate was made up there as well, so this tests the counting and not the camera.
+- The camera can be a breath out, now and then two. Of 4,500 made-up minutes of awkward breathing, 3,379 were clear enough for an answer: 3,027 counted exactly, 326 one out, 24 two out and 2 three out. Presage's rate was made up there as well, so this tests the counting and not the camera.
 - One person and two minutes prove nothing about people in general. And they have read that they'll be counted, only not when, so being told may change less here than in the studies.
 - The installer is for Windows and isn't signed.
 - It's for practice. It isn't a medical device, and it must not be used to pass or fail anyone. Presage's terms rule that out, and so do the app's own.

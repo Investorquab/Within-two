@@ -80,7 +80,11 @@ function expected(sure: Rate[], start: number): number | null {
   return halves.includes(null) ? null : mean(halves as number[]);
 }
 
-/** Breaths a minute from the marks alone, over the same 30 seconds Presage used for its rate at `at`. */
+/**
+ * Breaths a minute from the marks alone, over the same 30 seconds Presage used for its rate at `at`. When
+ * somebody pauses, this drops and Presage's rate hardly does, so the two disagree. That's meant to be:
+ * a pause looks just like a breath that left no mark.
+ */
 function rateOfMarks(tops: number[], at: number): number | null {
   const seen = tops.filter((t) => t > at - RATE_WINDOW && t <= at);
   if (seen.length < 3) return null;

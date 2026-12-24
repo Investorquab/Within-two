@@ -80,13 +80,15 @@ export function awkward(kind: Awkward, { random, between, normal }: ReturnType<t
     trace.push([at, chest(at) + 1.6 * noise * flicker + sway * Math.sin(at / swaying) + moved]);
   }
 
-  // Presage's own rate looks back 30 seconds. On average it's as far off here as its model card says.
+  // Presage's own rate looks back 30 seconds. In the real recordings it comes closest to the average of
+  // every breath's own rate, which a pause hardly lowers. It's as far off here as its model card says.
   const off = 0.4 * normal();
   const rates: Rate[] = [];
   for (let at = start - 14; at <= to; at++) {
     const seen = tops.filter((top) => top > at - 30 && top <= at);
-    const rate = (60 * (seen.length - 1)) / ((seen.at(-1) ?? 1) - (seen[0] ?? 0));
-    rates.push([at, (seen.length > 1 ? rate : 0) + off + 0.3 * normal(), 88]);
+    const own = seen.slice(1).map((top, i) => 60 / (top - (seen[i] as number)));
+    const rate = own.reduce((sum, perMinute) => sum + perMinute, 0) / (own.length || 1);
+    rates.push([at, rate + off + 0.3 * normal(), 88]);
   }
   const signal: Signal = { trace, rates };
   return { signal, start, breaths: tops.filter((top) => top >= start && top < start + 60).length };
