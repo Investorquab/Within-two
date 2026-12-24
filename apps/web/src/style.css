@@ -347,6 +347,53 @@ main > section h2 + p {
 .page-film :is(th, td):first-child {
   width: 6%;
 }
+/* A minute of the real recording, on the judges' page */
+.recorded {
+  --dial-size: min(340px, 80vw);
+  display: grid;
+  grid-template-columns: var(--dial-size) minmax(0, 1fr);
+  gap: 22px 38px;
+  align-items: center;
+  margin-block: 24px 26px;
+}
+.recorded img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.recorded .dial-strap {
+  display: none;
+}
+.recorded-none {
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.recorded dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  border-top: 1px solid #7c97ba;
+  padding: 9px 0 6px;
+  font-size: 17px;
+}
+.recorded dd {
+  font-weight: 800;
+  white-space: nowrap;
+}
+.recorded dl + p {
+  margin: 8px 0 18px;
+  min-height: 2.9em;
+}
+.recorded label {
+  display: block;
+  margin-top: 18px;
+  font-size: 16px;
+}
+.recorded input {
+  width: 100%;
+  accent-color: var(--ink);
+}
 code {
   white-space: nowrap;
   font-size: 0.92em;
@@ -426,6 +473,14 @@ code {
   .get,
   .two {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .recorded {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+  .recorded > :last-child {
+    width: 100%;
+    min-height: 330px;
   }
   .page th,
   .page td {

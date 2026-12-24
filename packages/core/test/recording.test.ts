@@ -1,18 +1,6 @@
-import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { cameraCount, SignalLog } from '../src/index.ts';
-
-// 85 seconds of a real SmartSpectra session. The maker of Glassbreath recorded and published it, so that
-// their app can be tried without a camera: https://github.com/Sarcastic-Soul/glassbreath (MIT, see
-// fixtures/glassbreath-LICENSE.txt). Kept from it are the chest movement, the breathing rate and the
-// moment each message came in.
-type Message = [
-  arrived: number,
-  trace: [timestamp: number, value: number][],
-  rate: [timestamp: number, value: number, confidence: number][],
-];
-const FILE = new URL('./fixtures/glassbreath.json', import.meta.url);
-const messages: Message[] = JSON.parse(fs.readFileSync(FILE, 'utf8'));
+import { recording, STARTS } from '../recording/index.ts';
+import { cameraCount } from '../src/index.ts';
 
 /** The middle of every wave, read off a drawing of the signal by eye. Seconds from its start. */
 const BY_EYE = [
@@ -21,21 +9,11 @@ const BY_EYE = [
 ];
 
 describe('a real recording', () => {
-  const log = new SignalLog();
-  for (const [arrived, trace, rate] of messages) {
-    log.add(
-      {
-        upperTrace: trace.map(([timestamp, value]) => ({ timestamp, value })),
-        rate: rate.map(([timestamp, value, confidence]) => ({ timestamp, value, confidence })),
-      },
-      arrived / 1000,
-    );
-  }
-  const start = log.trace[0]?.[0] as number;
-  // A minute and the seconds the app waits after it fit into the recording this many times.
-  const minutes = Array.from({ length: 23 }, (_, second) => ({
+  const signal = recording();
+  const start = signal.trace[0]?.[0] as number;
+  const minutes = Array.from({ length: STARTS }, (_, second) => ({
     second,
-    ...cameraCount(log, start + second),
+    ...cameraCount(signal, start + second),
   }));
   const graded = minutes.filter(({ unclear }) => !unclear);
 

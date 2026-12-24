@@ -42,7 +42,7 @@ export function cameraCount(signal: Signal, start: number): CameraCount {
   const tops = breathTops(signal.trace);
   const breaths = tops.filter((at) => at >= start && at < end).map((at) => at - start);
 
-  const during = signal.rates.filter(([at]) => at >= start + RATE_WINDOW && at <= end + 1.5);
+  const during = heard(signal, start);
   const sure = during.filter(([, , confidence]) => confidence >= SURE);
   const rate = mean(sure.map(([, perMinute]) => perMinute));
   const gap = mean(
@@ -61,6 +61,10 @@ export function cameraCount(signal: Signal, start: number): CameraCount {
   else if (Math.abs(gap) > AGREE || Math.abs(breaths.length - due) > MOST_APART) unclear = 'disagree';
   return { breaths, rate, unclear };
 }
+
+/** Presage's own readings that look at this minute and no other. */
+export const heard = (signal: Signal, start: number): Rate[] =>
+  signal.rates.filter(([at]) => at >= start + RATE_WINDOW && at <= start + MINUTE + 1.5);
 
 /**
  * How many breaths there should be, going by Presage's own rate for each half of the minute. Comparing

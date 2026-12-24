@@ -141,6 +141,30 @@ for (const [size, options] of Object.entries(SIZES)) {
   });
 }
 
+test('counts a real recording, and refuses where Presage was unsure', async ({ browser }) => {
+  const { page, problems } = await visit(browser, '/judges');
+  const panel = page.locator('.recorded');
+  const marks = panel.locator('.dial-mark');
+  const middle = panel.locator('.dial-middle');
+  await expect(marks).toHaveCount(17);
+  await expect(middle).toHaveText('17');
+  await expect(panel).toContainText("The marks and Presage's rate agree");
+  await button(page, 'Play it, six times as fast').click();
+  await pass(page, 5);
+  const halfway = await marks.count();
+  expect(halfway).toBeGreaterThan(5);
+  expect(halfway).toBeLessThan(12);
+  await expect(middle).toHaveText(String(halfway));
+  await pass(page, 6);
+  await expect(marks).toHaveCount(17);
+  await page.getByRole('slider').fill('20');
+  await expect(marks).toHaveCount(0);
+  await expect(middle).toHaveText('No grade');
+  await expect(panel).toContainText("Presage wasn't sure for long enough");
+  await readable(page, 'the recording');
+  expect(problems).toEqual([]);
+});
+
 test('starting again puts the clock back', async ({ browser }) => {
   const { page } = await visit(browser, '/');
   await button(page, 'Start the clock').click();

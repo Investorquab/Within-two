@@ -16,7 +16,7 @@ _The result of a session. The pictures of the app come from its built-in demo, w
 | Live signals | Breathing rate with its confidence, and chest movement, both from the SmartSpectra SDK 3.5.0                        |
 | Runs on      | Windows 10 and 11. On Linux or a Mac with Apple silicon, from the code                                              |
 | Needs        | A webcam, an adult who says yes, and your own Presage key. Their trial is free and needs no credit card             |
-| Tested by    | 282 unit tests, 34 that drive the app's real window, 9 for the web page, and an [internal audit](docs/audit.md)     |
+| Tested by    | 283 unit tests, 34 that drive the app's real window, 10 for the web page, and an [internal audit](docs/audit.md)    |
 
 [Why](#why-this-exists) · [What it does](#what-it-does) · [How it works](#how-it-works) · [Why it is built this way](#why-it-is-built-this-way) · [Consent and data](#consent-and-data-handling) · [Install](#install-it-on-windows) · [Run from the code](#run-it-from-the-code) · [The code](#the-code) · [Testing](#testing) · [Limits](#limits) · [Sources](#sources) · [Guide](docs/guide.md)
 
@@ -24,7 +24,8 @@ _The result of a session. The pictures of the app come from its built-in demo, w
 
 1. **[Watch the film](https://withintwo.vercel.app/film).** It's two minutes long, and the same page has all of it in writing.
 2. **[Count a clip](https://withintwo.vercel.app)** in your browser. It takes 20 seconds and needs no camera and no key.
-3. **Start the app's demo.** It goes through a whole session with a drawn person and a made-up signal, and says so on every screen. On Windows, [install the app](#install-it-on-windows) and pick the demo on its first screen. From the code, you need [Node.js](https://nodejs.org) 22 or newer:
+3. **[Replay a real signal](https://withintwo.vercel.app/judges#signal)** in your browser: 85 seconds of SmartSpectra, counted in front of you by the app's own code.
+4. **Start the app's demo.** It goes through a whole session with a drawn person and a made-up signal, and says so on every screen. On Windows, [install the app](#install-it-on-windows) and pick the demo on its first screen. From the code, you need [Node.js](https://nodejs.org) 22 or newer:
 
    ```bash
    git clone https://github.com/Investorquab/Within-two.git
@@ -33,7 +34,7 @@ _The result of a session. The pictures of the app come from its built-in demo, w
    npm run app:demo:fast
    ```
 
-4. **Look at the integration.** The camera goes into the SDK in [`live.ts`](apps/desktop/src/screens/live.ts), and what comes out is judged in [`camera.ts`](packages/core/src/camera.ts). [All the places](#what-the-app-takes-from-the-sdk) are listed below.
+5. **Look at the integration.** The camera goes into the SDK in [`live.ts`](apps/desktop/src/screens/live.ts), and what comes out is judged in [`camera.ts`](packages/core/src/camera.ts). [All the places](#what-the-app-takes-from-the-sdk) are listed below.
 
 | The challenge asks for         | Where it is                                                                                                                                                                                                                    |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -125,6 +126,10 @@ A wrong answer key would be worse than none. So the app gets the number in two w
 | Of Presage's readings for the minute, at least eight and at least 80% have a confidence of 75 or more | Presage wasn't sure                                                               |
 | The rhythm of the marks is within 1.5 breaths a minute of Presage's rate                              | the two measurements disagree                                                     |
 | The number of marks is within two of what Presage's rate gives for the minute                         | breaths may be missing at the start or the end, where the rhythm wouldn't show it |
+
+![A watch face with a red line round it that moves with the chest, and a mark at each of its 17 waves. Beside it: 17 breaths marked by the app, Presage's own rate 17.9 a minute, and Presage was 77 to 88 out of 100 sure.](docs/screenshots/recording.webp)
+
+_A real signal: 85 seconds of SmartSpectra that the maker of [Glassbreath](https://github.com/Sarcastic-Soul/glassbreath) recorded and published, counted by the code above. On [the judges' page](https://withintwo.vercel.app/judges#signal) you can play it, and move to the part where Presage was too unsure for a grade._
 
 ### What the app takes from the SDK
 
@@ -226,13 +231,13 @@ flowchart LR
     sdk -- "measurements, no video" --> presage["Presage"]
 ```
 
-| Folder                           | What is in it                                                                                                         |
-| -------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| [`packages/core`](packages/core) | Finding breaths, grading, and the steps of a session. It knows no screen and no camera, so it can be tested alone     |
-| [`packages/ui`](packages/ui)     | The watch, the drawn person and the terms, shared by the app and the web page                                         |
-| [`apps/desktop`](apps/desktop)   | The app: `src/main` holds the key and the SDK, `src/screens` everything you see, `installer` builds the Windows setup |
-| [`apps/web`](apps/web)           | The web page. It has no server and never uses your camera                                                             |
-| [`e2e`](e2e)                     | Tests that press the buttons in the real window, in the installed app and on the web page                             |
+| Folder                           | What is in it                                                                                                                                     |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`packages/core`](packages/core) | Finding breaths, grading, and the steps of a session. It knows no screen and no camera, so it can be tested alone. `recording` is the real signal |
+| [`packages/ui`](packages/ui)     | The watch, the drawn person and the terms, shared by the app and the web page                                                                     |
+| [`apps/desktop`](apps/desktop)   | The app: `src/main` holds the key and the SDK, `src/screens` everything you see, `installer` builds the Windows setup                             |
+| [`apps/web`](apps/web)           | The web page. It has no server and never uses your camera                                                                                         |
+| [`e2e`](e2e)                     | Tests that press the buttons in the real window, in the installed app and on the web page                                                         |
 
 **To change things:** the exam's tolerance is one line in [`grade.ts`](packages/core/src/grade.ts), the hints are in [`words.ts`](apps/desktop/src/screens/words.ts), and what breathes on the web page is listed in [`clips.ts`](apps/web/src/clips.ts).
 
@@ -240,12 +245,12 @@ flowchart LR
 
 | What                  | How                                                                                                                                                                                                                                                         |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Counting and grading  | 282 unit tests, among them clocks that jump, signals with holes and minutes with breaths missing at the edges                                                                                                                                               |
+| Counting and grading  | 283 unit tests, among them clocks that jump, signals with holes and minutes with breaths missing at the edges                                                                                                                                               |
 | Awkward breathing     | `npm run fuzz -- 500` makes up 4,500 minutes of uneven, shallow, held, noisy and fidgety breathing where the right number is known                                                                                                                          |
 | A real signal         | 85 seconds of SmartSpectra that the maker of [Glassbreath](https://github.com/Sarcastic-Soul/glassbreath) recorded and published. The count is never more than one away from counting the waves by eye, and the minutes Presage wasn't sure of get no grade |
 | The app's window      | 34 tests press the buttons in the real window: whole sessions, consent, Stop at every step, a crash, a full disk. Each screen has to be readable by a screen reader and fit a small window                                                                  |
 | The installed program | GitHub builds the installer on Windows, installs it, runs those tests on the installed copy, updates it, uninstalls it and looks at what is left behind                                                                                                     |
-| The web page          | 9 tests on a laptop and a phone: the counting, the film and its captions, every link, and all of it without a script                                                                                                                                        |
+| The web page          | 10 tests on a laptop and a phone: the counting, the replayed signal, the film and its captions, every link, and all of it without a script                                                                                                                  |
 | Attacks on all of it  | An [internal audit](docs/audit.md): what was tried, what broke, and how it was fixed                                                                                                                                                                        |
 
 ```bash

@@ -1,4 +1,5 @@
 import { GUIDE, LINKS, source } from './links.ts';
+import { Recorded } from './Recorded.tsx';
 import { Shell } from './Shell.tsx';
 
 const WORK = [
@@ -62,6 +63,23 @@ export function Judges() {
           <a href={GUIDE}>The guide</a> goes through the app screen by screen.
         </p>
 
+        <h2 id="signal">A real signal, counted here</h2>
+        <p>
+          85 seconds of a real SmartSpectra session. It isn't mine: the maker of{' '}
+          <a href="https://github.com/Sarcastic-Soul/glassbreath">Glassbreath</a>, an entry from November,
+          recorded and published it. The red line is the chest's movement as the SDK sent it. The marks and
+          the count are worked out in your browser, by the code the app uses.
+        </p>
+        <Recorded />
+        <p>
+          Begin after second 17, and Presage's confidence is under 75 for too much of the minute. Then the app
+          doesn't guess.
+        </p>
+        <p className="small">
+          The recording is © Anish Kumar, under the{' '}
+          <a href={source('packages/core/recording/LICENSE.txt')}>MIT licence</a>.
+        </p>
+
         <h2>Where Presage does the work</h2>
         <table>
           <tbody>
@@ -107,9 +125,8 @@ export function Judges() {
         <ul>
           <li>
             <b>No live session is on record yet.</b> So far the app has been tested with made-up signals, with
-            a real SmartSpectra recording that the maker of{' '}
-            <a href="https://github.com/Sarcastic-Soul/glassbreath">another entry</a> published, and with the
-            real SDK up to the point where Presage refuses a made-up key.
+            the real recording above, and with the real SDK up to the point where Presage refuses a made-up
+            key.
           </li>
           <li>It needs light, a person sitting still and about 45 seconds to settle.</li>
           <li>One person and two minutes prove nothing about people in general. The result says so.</li>

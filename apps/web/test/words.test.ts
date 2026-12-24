@@ -1,6 +1,10 @@
+import { recording, STARTS } from '@within-two/core/recording';
+import { createElement } from 'react';
+import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { PAGES } from '../src/pages.tsx';
 import { prerender } from '../src/prerender.tsx';
+import { Minute } from '../src/Recorded.tsx';
 
 /** Words that would turn practice into a health claim, or into a verdict on a person. */
 const CLAIMS =
@@ -22,6 +26,14 @@ describe('no health claims', () => {
     const all = sentences(prerender(page));
     expect(all.length).toBeGreaterThan(3);
     for (const sentence of all) if (CLAIMS.test(sentence)) expect(sentence).toMatch(DENIAL);
+  });
+
+  it('says nothing like it about any minute of the recording either', () => {
+    const signal = recording();
+    for (let from = 0; from < STARTS; from++) {
+      const html = renderToString(createElement(Minute, { signal, starts: STARTS, from }));
+      for (const sentence of sentences(html)) if (CLAIMS.test(sentence)) expect(sentence).toMatch(DENIAL);
+    }
   });
 
   it('would notice one', () => {
