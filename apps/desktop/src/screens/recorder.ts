@@ -1,7 +1,7 @@
 /** One minute of video, held in memory. */
 export interface Take {
   url: string;
-  /** Seconds of video before the chime. */
+  /** Seconds of video before the minute begins. */
   lead: number;
 }
 
@@ -21,8 +21,8 @@ export class Recorder {
       const mimeType = TYPES.find((type) => MediaRecorder.isTypeSupported(type));
       const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 2_500_000 });
       const parts: Blob[] = [];
-      const chime = performance.now();
-      let began = chime;
+      const pressed = performance.now();
+      let began = pressed;
       recorder.onstart = () => {
         began = performance.now();
       };
@@ -33,7 +33,7 @@ export class Recorder {
         this.#running = null;
         this.takes[index] = {
           url: URL.createObjectURL(new Blob(parts, { type: recorder.mimeType })),
-          lead: (chime - began) / 1000,
+          lead: (pressed - began) / 1000,
         };
       };
       recorder.start(1000);

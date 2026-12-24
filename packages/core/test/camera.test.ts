@@ -118,7 +118,7 @@ describe('the line to look at', () => {
 });
 
 describe('the count for one minute', () => {
-  it('counts the breaths whose top falls inside the minute, measured from the chime', () => {
+  it('counts the breaths whose top falls inside the minute, measured from its start', () => {
     const seen = cameraCount(steady(4), 30);
     expect(seen.breaths).toHaveLength(15);
     expect(seen.breaths[0]).toBeCloseTo(3, 0);
