@@ -40,12 +40,13 @@ export class SignalLog implements Signal {
   }
 
   /**
-   * In Electron the SDK stamps frames with the wall clock, so stamps can be used as they are.
-   * If a stamp comes from some other clock, the quickest arrival so far lines the two up.
+   * In Electron the SDK reads the wall clock when the camera starts and counts on from there, so its
+   * stamps can be used as they are. One from the future, or from long ago, is from some other clock:
+   * Windows may have corrected its own just before. Then the quickest arrival so far lines the two up.
    */
   #clock(stamp: Stamp | null | undefined, now: number): number {
     const at = Number(stamp ?? 0) / 1e6;
-    if (Math.abs(now - at) < 60) return at;
+    if (at < now + 1 && at > now - 60) return at;
     this.#shift = Math.min(this.#shift, now - at);
     return at + this.#shift;
   }

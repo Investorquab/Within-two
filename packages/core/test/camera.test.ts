@@ -195,6 +195,14 @@ describe('collecting what the SDK sends', () => {
     expect(log.trace.at(-1)?.[0]).toBeCloseTo(wall + 1.1, 3);
   });
 
+  it('lines up stamps from the future, after Windows has put its clock forward', () => {
+    const log = new SignalLog();
+    for (const at of [0, 1, 2]) {
+      log.add({ upperTrace: [{ timestamp: stamp(wall + 20 + at), value: 0 }] }, wall + at + 0.1);
+    }
+    expect(log.trace.map(([at]) => Math.round(at - wall))).toEqual([0, 1, 2]);
+  });
+
   it('ignores empty messages, and reads a missing value as zero', () => {
     const log = new SignalLog();
     log.add(null, wall);
