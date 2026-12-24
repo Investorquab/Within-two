@@ -5,7 +5,9 @@ import { describe, expect, it } from 'vitest';
 import { Home } from '../src/screens/Home.tsx';
 import { Key } from '../src/screens/Key.tsx';
 import { Ready } from '../src/screens/Ready.tsx';
+import { Replay } from '../src/screens/Replay.tsx';
 import { aboutShortcut, Result } from '../src/screens/Result.tsx';
+import { Settings } from '../src/screens/Settings.tsx';
 import { SittingScreen } from '../src/screens/SittingScreen.tsx';
 import type { View } from '../src/screens/sitting.ts';
 import type { Framing, Trouble } from '../src/screens/source.ts';
@@ -181,14 +183,38 @@ describe('no health claims and no marks out of ten', () => {
     ...(['agree', 'check', 'minute', 'count', 'tell', 'finish', 'stopped', 'declined'] as const).map(
       (step): [string, string] => [step, show(view(step, step === 'tell' ? 1 : 0))],
     ),
+    ...beforeTelling.map(([name, v]): [string, string] => [name, show(v)]),
     ...results.map(([name, v]): [string, string] => [`result: ${name}`, result(v)]),
+    ...[false, true].map((demo): [string, string] => [
+      `watch it back${demo ? ', in the demo' : ''}`,
+      words(<Replay view={results[0]?.[1] as View} demo={demo} speed={1} onBack={nothing} />),
+    ]),
+    [
+      'settings',
+      words(
+        <Settings
+          version="1"
+          demo={false}
+          hasKey
+          kept={[{ day: '2026-12-24', kind: 'yourself', minutes: [{ yours: 16, camera: 17 }] }]}
+          camera={null}
+          onCamera={nothing}
+          onChangeKey={nothing}
+          onForget={async () => {}}
+          onTerms={nothing}
+          onOpen={nothing}
+          onBack={nothing}
+          onHome={nothing}
+        />,
+      ),
+    ],
     ['home', home(null, true)],
     ['home without the library, on Windows', home('It said no.', true)],
     ['home without the library, elsewhere', home('It said no.', false)],
-    [
-      'ready',
-      words(<Ready kind="someone" demo={false} onNext={nothing} onBack={nothing} onHome={nothing} />),
-    ],
+    ...(['someone', 'yourself'] as const).map((kind): [string, string] => [
+      `before the camera: ${kind}`,
+      words(<Ready kind={kind} demo={false} onNext={nothing} onBack={nothing} onHome={nothing} />),
+    ]),
     [
       'key',
       words(
@@ -207,7 +233,7 @@ describe('no health claims and no marks out of ten', () => {
   it.each(screens)('%s', (_, text) => {
     expect(text.length).toBeGreaterThan(5);
     expect(text).not.toMatch(
-      /diagnos|disease|symptom|patient|healthy|normal rate|too (fast|slow)\b|abnormal|\bpass(ed)?\b|\bfail|score|accura/i,
+      /diagnos|disease|symptom|patient|healthy|normal|\b(high|low)\b|breath\w* too (fast|slow)|\bpass(ed)?\b|\bfail|score|accura/i,
     );
   });
 });

@@ -30,7 +30,7 @@ export function Ready({ kind, demo, onNext, onBack, onHome }: Props) {
         </div>
         {alone ? (
           <Plan title="Your minute" text="The camera counts too.">
-            Count in your head and breathe as you normally would. One rise and one fall is one breath.
+            Count in your head and breathe as you usually would. One rise and one fall is one breath.
           </Plan>
         ) : (
           <>

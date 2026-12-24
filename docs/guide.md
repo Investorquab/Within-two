@@ -147,7 +147,7 @@ If the signal isn't clear after 90 seconds, you can **carry on anyway**. The app
 
 The demo shows a drawn person with a made-up signal, and says so on every screen.
 
-**In the app,** the first screen and the one that asks for a key both offer the demo, at normal speed or ten times faster. **Leave the demo**, at the top right of the first screen, brings back the real thing.
+**In the app,** the first screen and the one that asks for a key both offer the demo, in real time or ten times faster. **Leave the demo**, at the top right of the first screen, brings back the real thing.
 
 **From the code,** you need [Node.js](https://nodejs.org) 22 or newer:
 

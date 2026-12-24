@@ -74,7 +74,7 @@ export function Replay({ view, demo, speed, onBack }: Props) {
             {player.playing ? 'Pause' : player.at >= 60 ? 'Play again' : 'Play'}
           </button>
           <button type="button" className="link" aria-pressed={player.fast} onClick={player.toggleFast}>
-            {player.fast ? 'Normal speed' : 'Twice as fast'}
+            {player.fast ? 'In real time' : 'Twice as fast'}
           </button>
           <input
             type="range"

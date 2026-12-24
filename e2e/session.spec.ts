@@ -217,7 +217,7 @@ test('someone without a key can look around first, and come back', async () => {
   await button(page, 'On your own').click();
   await title(page, 'Add your Presage key');
   await button(page, 'Back').click();
-  await button(page, 'at normal speed').click();
+  await button(page, 'in real time').click();
   await expect(label).toBeVisible();
   await title(page, "Count someone's breathing");
 });

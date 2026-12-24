@@ -7,7 +7,7 @@ export function TryDemo({ onDemo }: { onDemo: (speed: number) => void }) {
   );
   return (
     <>
-      Try the demo, {at(1, 'at normal speed')} or {at(10, 'ten times faster')}.
+      Try the demo, {at(1, 'in real time')} or {at(10, 'ten times faster')}.
     </>
   );
 }
