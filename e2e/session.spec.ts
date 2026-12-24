@@ -299,8 +299,9 @@ test('works from the keyboard alone, and nobody agrees by leaning on the space b
 test('stops at every step, and says what happens to the numbers', async () => {
   app = await open({ speed: 25 });
   const { page } = app;
-  const steps: [string, () => Promise<unknown>][] = [
-    ['Getting a clear picture', async () => {}],
+  const steps: [string | RegExp, () => Promise<unknown>][] = [
+    // It may have found the signal by the time a slow computer looks.
+    [/^(Getting a clear picture|Ready when you are)$/, async () => {}],
     ['What did you get?', () => button(page, 'Fingers in place').click()],
     [
       'Now say it',

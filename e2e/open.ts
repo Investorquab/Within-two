@@ -120,7 +120,7 @@ async function freePort(): Promise<number> {
 export const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 
 /** The big line on the screen. */
-export const title = (page: Page, text: string) =>
+export const title = (page: Page, text: string | RegExp) =>
   expect(page.getByRole('heading', { level: 1, name: text, exact: true })).toBeVisible();
 
 /** From the first screen to the signal check. */
