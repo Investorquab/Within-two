@@ -122,8 +122,8 @@ function Sent() {
               address.
             </li>
             <li>
-              Presage has Anthropic's AI write a summary of them. We don't show that summary, and we can't
-              turn it off.
+              Presage has Anthropic's AI write a summary of them. The app doesn't show that summary, and it
+              can't be turned off.
             </li>
           </ul>
         </div>

@@ -74,7 +74,7 @@ export function Judges() {
         <ol className="chain">
           <li>The webcam picture goes to the SDK, which works on this computer.</li>
           <li>The SDK gives back the chest movement and a breathing rate with a confidence.</li>
-          <li>We mark the top of every wave in that movement and count the marks.</li>
+          <li>The app marks the top of every wave in that movement and counts the marks.</li>
           <li>
             The marks have to agree with Presage's own rate, at a confidence of 75 or more. If they don't, or
             the signal drops out, there is no grade.
@@ -108,7 +108,9 @@ export function Judges() {
           <li>
             The installer is for Windows and isn't signed. On a Mac or Linux the app runs from the code.
           </li>
-          <li>It's for practice. Presage's terms and ours both rule out using it to grade students.</li>
+          <li>
+            It's for practice. Presage's terms and the app's own both rule out using it to grade students.
+          </li>
         </ul>
       </main>
     </Shell>

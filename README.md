@@ -22,7 +22,7 @@ _The result of a session. All pictures here come from the built-in demo, with a 
 
 ## Why this exists
 
-People training as care assistants have to count someone's breathing for a full minute. In Northern California, for example, the nurse aide exam asks for a number "within plus or minus 2 breaths of evaluator's reading". Miss it, and the skill isn't passed [1]. At home they practise on relatives, and nobody there knows the right number. Tap-along counters and practice videos exist, but we found none that checks a count of a real person in front of you.
+People training as care assistants have to count someone's breathing for a full minute. In Northern California, for example, the nurse aide exam asks for a number "within plus or minus 2 breaths of evaluator's reading". Miss it, and the skill isn't passed [1]. At home they practise on relatives, and nobody there knows the right number. Tap-along counters and practice videos exist, but I found none that checks a count of a real person in front of you.
 
 The person changes the number too. In a study with 82 volunteers, those who had been told they'd be counted breathed about two breaths a minute slower (2.13) than those who hadn't [2]. A review of 49 studies found three that looked at this, and all three point the same way [3].
 
@@ -84,8 +84,8 @@ sequenceDiagram
 
 A wrong answer key would be worse than none, so the app counts twice and compares:
 
-- **Our count.** The SDK gives the movement of the chest. We mark the top of every wave in it, and the number of marks is the camera's count ([`breaths.ts`](packages/core/src/breaths.ts)).
-- **Presage's rate.** The SDK also works out a breathing rate by itself, with a confidence from 0 to 100. We only use it at 75 or more. There, Presage gives an average error of 0.41 breaths a minute, measured on 93 people [5].
+- **Its own count.** The SDK gives the movement of the chest. The app marks the top of every wave in it, and the number of marks is the camera's count ([`breaths.ts`](packages/core/src/breaths.ts)).
+- **Presage's rate.** The SDK also works out a breathing rate by itself, with a confidence from 0 to 100. The app only uses it at 75 or more. There, Presage gives an average error of 0.41 breaths a minute, measured on 93 people [5].
 - **They have to agree,** on the rhythm and on the number of breaths. If they don't, or the signal has a hole longer than 1.5 seconds, there is no grade ([`camera.ts`](packages/core/src/camera.ts)).
 
 ### Where the SDK is used
@@ -110,7 +110,7 @@ _Before a minute on your own, the watch draws the chest movement live. This pict
 | Is anybody measured in secret? | No. They have read that they'll be counted once without being told when. "Measuring" is on the screen whenever the camera is on, and they see everything afterwards                                                                     |
 | The video                      | Only in memory, so you can both watch it back. Never saved, never sent. Gone when you finish, stop or close the app                                                                                                                     |
 | Sent to Presage, in the US     | Breathing rate and chest movement, when each session started and ended, session and device identifiers, the IP address. No video, pictures, sound or names                                                                              |
-| AI                             | Presage passes the measurements to Anthropic, whose AI writes a short summary. The app doesn't show it. Neither you nor we can turn it off                                                                                              |
+| AI                             | Presage passes the measurements to Anthropic, whose AI writes a short summary. The app doesn't show it. It can't be turned off                                                                                                          |
 | SDK telemetry                  | Turned off                                                                                                                                                                                                                              |
 | How long Presage keeps it      | Measurements while the Presage account behind the key is open, and up to 60 days after it closes. Records of use for up to a year, security records for up to seven. Measurements that no longer point to a person can be kept for good |
 | Kept on the computer           | The day, your numbers and the camera's, and only if you press Keep. No name. You can delete them in Settings                                                                                                                            |
@@ -185,7 +185,7 @@ npx playwright install chromium
 npm run e2e
 ```
 
-GitHub runs all of it on Linux after every change. When the app changes, it also builds the installer on Windows, installs it, tests the installed copy and uninstalls it. What we attacked, what broke and how it was fixed is in the [internal audit](audit.md).
+GitHub runs all of it on Linux after every change. When the app changes, it also builds the installer on Windows, installs it, tests the installed copy and uninstalls it. What was attacked, what broke and how it was fixed is in the [internal audit](audit.md).
 
 ## Limits
 
@@ -194,7 +194,7 @@ GitHub runs all of it on Linux after every change. When the app changes, it also
 - The camera can be one breath out. In made-up tests with awkward breathing, 2 of 3,452 graded minutes were three breaths off.
 - One person and two minutes prove nothing about people in general. And they have read that they'll be counted, only not when, so being told may change less here than in the studies.
 - The installer is for Windows and isn't signed.
-- It's for practice. It isn't a medical device, and it must not be used to pass or fail anyone. Presage's terms rule that out, and so do ours.
+- It's for practice. It isn't a medical device, and it must not be used to pass or fail anyone. Presage's terms rule that out, and so do the app's own.
 
 ## Sources
 
