@@ -297,7 +297,9 @@ describe('the result', () => {
   it('says what changed, and what each count was worth', () => {
     const text = result(results[0]?.[1] as View);
     expect(text).toContain('Three fewer breaths once they were told');
-    expect(text).toContain('One person, two minutes. It shows what happened here, not a rule.');
+    expect(text).toContain('The camera can be a breath out itself, so this may be chance.');
+    expect(text).toContain('You: one fewer');
+    expect(text).toContain('You: four more');
     expect(text).toContain('Within two');
     expect(text).toContain('Outside two');
     expect(text).toContain(
@@ -311,6 +313,38 @@ describe('the result', () => {
     expect(text).toContain("The camera wasn't sure enough");
     expect(text).toContain('No answer');
     expect(text).not.toContain('fewer breaths');
+  });
+
+  it("doesn't put a big change down to chance, nor find one where there is none", () => {
+    for (const [first, second] of [
+      [20, 14],
+      [17, 17],
+    ] as const) {
+      const text = result(view('result', 2, { seen: [seen(first), seen(second)] }));
+      expect(text).toContain('One person, two minutes. It shows what happened here, not a rule.');
+      expect(text).not.toContain('chance');
+    }
+  });
+
+  it.each(['no credit', 'offline', 'key refused', 'too slow', 'no camera', 'stuck'] as const)(
+    'says what ended the last minute early: %s',
+    (what) => {
+      const cut = { seen: [seen(17), seen(6, 'dropped')], trouble: { what } };
+      const alone = { seen: [seen(6, 'dropped')], trouble: { what } };
+      for (const text of [
+        result(view('result', 2, cut)),
+        result(view('result', 1, alone, { kind: 'yourself' })),
+      ]) {
+        expect(text).toContain(`${HELP[what].title}. ${HELP[what].text}`);
+        expect(text).not.toContain('The signal dropped out');
+        expect(text).not.toContain("The camera wasn't sure");
+      }
+    },
+  );
+
+  it("doesn't mention trouble that came too late to matter", () => {
+    const late = view('result', 2, { seen: [seen(17), seen(17)], trouble: { what: 'offline' } });
+    expect(result(late)).not.toContain(HELP.offline.title);
   });
 
   it('leaves the shortcut out when the first minute was unclear', () => {

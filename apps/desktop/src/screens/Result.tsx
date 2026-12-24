@@ -1,7 +1,9 @@
 import {
   apartInWords,
   type CameraCount,
+  type Compared,
   change,
+  changed,
   compare,
   headline,
   type Minute,
@@ -13,6 +15,7 @@ import {
 import { Dial, lessMotion, Tally, useSeconds } from '@within-two/ui';
 import { useState } from 'react';
 import type { View } from './sitting.ts';
+import { HELP, type Help } from './words.ts';
 
 /** Seconds each watch takes to fill, and the pause after it. */
 const FILL = 3;
@@ -51,21 +54,24 @@ export function Result({ view, revealed, onRevealed, onReplay }: Props) {
 
   const alone = kind === 'yourself';
   const by = second ? change(first, second) : null;
-  const own = compare(minutes[0]?.yours ?? null, first);
-  const title = alone ? ownHeadline(own) : headline(by);
-  const note = !alone
-    ? by === null
-      ? "One of the minutes wasn't clear enough, so the two can't be compared."
-      : 'One person, two minutes. It shows what happened here, not a rule.'
-    : first.unclear
-      ? "The camera wasn't sure, so there's nothing to check your number against."
+  const results = seen.map((camera, i) => compare(minutes[i]?.yours ?? null, camera));
+  const title = alone ? ownHeadline(results[0] as Compared) : headline(by);
+  // Whatever hangs on a breath or two can also be the camera's doing.
+  const close = results.some(({ verdict }) => verdict === 'only just' || verdict === 'too close');
+  const itself = 'The camera can be a breath out itself';
+  // What ended the last minute early. A minute that had enough of a signal already doesn't need it.
+  const trouble = seen.at(-1)?.unclear && view.trouble ? HELP[view.trouble.what] : null;
+  const note = alone
+    ? first.unclear
+      ? `The ${trouble ? 'measuring stopped early' : "camera wasn't sure"}, so there's nothing to check your number against.`
       : minutes[0]?.yours === null
         ? 'You lost count. Watch it back and count along with the marks, then have another go.'
-        : `An exam for nurse aides allows two breaths either way.${
-            own.verdict === 'only just' || own.verdict === 'too close'
-              ? ' The camera can be a breath out itself.'
-              : ''
-          }`;
+        : `An exam for nurse aides allows two breaths either way.${close ? ` ${itself}.` : ''}`
+    : by === null
+      ? "One of the minutes wasn't clear enough, so the two can't be compared."
+      : changed(by) && Math.abs(by) < 4
+        ? `One person, two minutes. ${itself}, so this may be chance.`
+        : `One person, two minutes. It shows what happened here, not a rule.${close ? ` ${itself}.` : ''}`;
   const filled = (index: number): number => {
     const from = index ? (turns[0] ?? 0) : 0;
     if (done) return 1;
@@ -83,6 +89,7 @@ export function Result({ view, revealed, onRevealed, onReplay }: Props) {
         text={alone ? 'You counted yourself.' : 'You held their wrist and counted.'}
         minute={minutes[0] as Minute}
         seen={first}
+        trouble={alone ? trouble : null}
         filled={filled(0)}
         shortcut={done}
       />
@@ -92,6 +99,7 @@ export function Result({ view, revealed, onRevealed, onReplay }: Props) {
           text="Same person, a moment later."
           minute={minutes[1] as Minute}
           seen={second}
+          trouble={trouble}
           filled={filled(1)}
         />
       )}
@@ -115,6 +123,8 @@ interface WatchProps {
   text: string;
   minute: Minute;
   seen: CameraCount;
+  /** What went wrong while it was measured, if anything. */
+  trouble: Help | null;
   /** From 0 to 1. */
   filled: number;
   shortcut?: boolean;
@@ -124,7 +134,7 @@ interface WatchProps {
  * One minute as a watch, a mark at every breath. The learner's number is there from the start, and the
  * camera's climbs towards it.
  */
-function Watch({ title, text, minute, seen, filled, shortcut }: WatchProps) {
+function Watch({ title, text, minute, seen, trouble, filled, shortcut }: WatchProps) {
   const to = 60 * Math.min(1, Math.max(0, filled));
   const yours = minute.yours ?? null;
   const { verdict, apart } = compare(yours, seen);
@@ -141,7 +151,7 @@ function Watch({ title, text, minute, seen, filled, shortcut }: WatchProps) {
             <p>
               <b>{VERDICT[verdict]}</b>
             </p>
-            <p>{WHY_UNCLEAR[seen.unclear]}</p>
+            <p>{trouble ? `${trouble.title}. ${trouble.text}` : WHY_UNCLEAR[seen.unclear]}</p>
             <p>{yours === null ? 'You lost count.' : `You counted ${yours}.`}</p>
           </div>
         </Dial>

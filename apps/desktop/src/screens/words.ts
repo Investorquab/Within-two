@@ -22,7 +22,7 @@ export const ADVICE: Record<Exclude<Framing, 'ok'>, string> = {
   moving: 'Sit still, and no talking.',
 };
 
-interface Help {
+export interface Help {
   title: string;
   text: string;
   /** A page or a Windows setting that helps. */

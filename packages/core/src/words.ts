@@ -23,10 +23,10 @@ export function ownHeadline({ apart }: Compared): string {
   return `${capital(inWords(far))} ${far === 1 ? 'breath' : 'breaths'} ${apart < 0 ? 'fewer' : 'more'} than the camera`;
 }
 
-/** "Four more" or "One fewer", next to the camera's number. */
+/** "You: four more" or "You: one fewer", under the camera's number. */
 export function apartInWords(apart: number): string {
   if (apart === 0) return 'The same';
-  return `${capital(inWords(Math.abs(apart)))} ${apart < 0 ? 'fewer' : 'more'}`;
+  return `You: ${inWords(Math.abs(apart))} ${apart < 0 ? 'fewer' : 'more'}`;
 }
 
 export const VERDICT: Record<Verdict, string> = {
