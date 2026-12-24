@@ -2,7 +2,7 @@ import { grade, type Kept, type Kind, VERDICT } from '@within-two/core';
 import { Dial } from '@within-two/ui';
 import { useEffect, useState } from 'react';
 import { Frame } from './Frame.tsx';
-import { WebPage } from './WebPage.tsx';
+import { TryDemo } from './TryDemo.tsx';
 
 interface Props {
   kept: Kept[];
@@ -11,25 +11,36 @@ interface Props {
   problem: string | null;
   windows: boolean;
   onBegin: (kind: Kind) => void;
+  onDemo: (speed: number) => void;
+  /** Only there when there is something to go back to. */
+  onLeaveDemo?: () => void;
   onSettings: () => void;
   onOpenFeatures: () => void;
 }
 
 const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
-export function Home({ kept, demo, problem, windows, onBegin, onSettings, onOpenFeatures }: Props) {
+export function Home(props: Props) {
+  const { kept, demo, problem, windows, onBegin, onDemo, onLeaveDemo, onSettings, onOpenFeatures } = props;
   return (
     <Frame
       demo={demo}
       actions={
-        <button type="button" className="link" onClick={onSettings}>
-          Settings
-        </button>
+        <>
+          {onLeaveDemo && (
+            <button type="button" className="link" onClick={onLeaveDemo}>
+              Leave the demo
+            </button>
+          )}
+          <button type="button" className="link" onClick={onSettings}>
+            Settings
+          </button>
+        </>
       }
     >
       <main className="stage">
         {problem ? (
-          <CantStart windows={windows} onOpenFeatures={onOpenFeatures} />
+          <CantStart windows={windows} onOpenFeatures={onOpenFeatures} onDemo={onDemo} />
         ) : (
           <section>
             <h1>Count someone's breathing</h1>
@@ -46,7 +57,14 @@ export function Home({ kept, demo, problem, windows, onBegin, onSettings, onOpen
               </button>
             </p>
             <p className="small">
-              You need a webcam, five minutes, and someone who says yes. No webcam? Practise on <WebPage />.
+              {demo ? (
+                'The demo needs no webcam, no key and nobody else. A drawn person breathes for you.'
+              ) : (
+                <>
+                  You need a webcam, five minutes, and someone who says yes. Not today?{' '}
+                  <TryDemo onDemo={onDemo} />
+                </>
+              )}
             </p>
           </section>
         )}
@@ -63,7 +81,11 @@ export function Home({ kept, demo, problem, windows, onBegin, onSettings, onOpen
   );
 }
 
-function CantStart({ windows, onOpenFeatures }: Pick<Props, 'windows' | 'onOpenFeatures'>) {
+function CantStart({
+  windows,
+  onOpenFeatures,
+  onDemo,
+}: Pick<Props, 'windows' | 'onOpenFeatures' | 'onDemo'>) {
   return (
     <section role="alert">
       <h1>The camera software can't start</h1>
@@ -80,13 +102,10 @@ function CantStart({ windows, onOpenFeatures }: Pick<Props, 'windows' | 'onOpenF
           </p>
         </>
       ) : (
-        <p className="lead">
-          Presage doesn't make it for every computer. The demo runs without it. Close this window, then type{' '}
-          <code>npm run app:demo</code>.
-        </p>
+        <p className="lead">Presage doesn't make it for every computer.</p>
       )}
       <p className="small">
-        Until then you can practise on <WebPage />.
+        You don't need it to look around. <TryDemo onDemo={onDemo} />
       </p>
     </section>
   );
@@ -122,6 +141,7 @@ export function Counts({ kept }: { kept: Kept[] }) {
             <h3>
               {DAY.format(new Date(entry.day))}
               {entry.kind === 'yourself' && ', on your own'}
+              {entry.demo && ', demo'}
             </h3>
             {entry.minutes.map(({ yours, camera }, which) => (
               <p key={which}>

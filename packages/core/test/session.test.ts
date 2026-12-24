@@ -116,6 +116,13 @@ describe('what may be kept', () => {
     expect(readKept(JSON.parse(JSON.stringify(kept)))).toEqual(kept);
   });
 
+  it('says when the numbers were made up', () => {
+    const kept = toKeep(play('someone', ...whole), camera, '2026-12-24', true);
+    expect(kept.demo).toBe(true);
+    expect(readKept(JSON.parse(JSON.stringify(kept)))).toEqual(kept);
+    expect(readKept({ ...kept, demo: 'yes' })).not.toHaveProperty('demo');
+  });
+
   it('drops anything extra and refuses anything odd', () => {
     const good = {
       day: '2026-12-24',

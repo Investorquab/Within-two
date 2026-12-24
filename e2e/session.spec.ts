@@ -88,7 +88,7 @@ test('two minutes, from the first screen to keeping the numbers', async () => {
 
   const kept = JSON.parse(fs.readFileSync(path.join(folder, 'kept-counts.json'), 'utf8'));
   expect(kept).toHaveLength(1);
-  expect(Object.keys(kept[0]).sort()).toEqual(['day', 'kind', 'minutes']);
+  expect(Object.keys(kept[0]).sort()).toEqual(['day', 'demo', 'kind', 'minutes']);
   expect(kept[0].minutes.map((minute: object) => Object.keys(minute).sort())).toEqual([
     ['camera', 'yours'],
     ['camera', 'yours'],
@@ -168,6 +168,40 @@ test('one minute on your own, with nothing kept', async () => {
   await button(page, "Don't keep").click();
   await title(page, "Count someone's breathing");
   expect(files(folder).some((file) => file.endsWith('kept-counts.json'))).toBe(false);
+});
+
+test('someone without a key can look around first, and come back', async () => {
+  app = await open({ demo: false });
+  const { page } = app;
+  const label = page.getByText('A drawing and a made-up signal. No camera, and nothing is sent.');
+  await button(page, 'On your own').click();
+  await title(page, 'Add your Presage key');
+  await expect(label).toHaveCount(0);
+  await button(page, 'ten times faster').click();
+  await title(page, 'One minute on your own');
+  await button(page, "I'm ready").click();
+  await button(page, "I'm 18 or over and I agree").click();
+  await expect(label).toBeVisible();
+  await button(page, 'Start the minute').click();
+  await page.getByLabel('Your count').fill('16');
+  await page.keyboard.press('Enter');
+  await button(page, 'Finish').click();
+  await button(page, 'Keep').click();
+
+  // Nobody may take a made-up count for a real one later.
+  const count = page.getByRole('heading', { name: 'on your own, demo' });
+  await expect(count).toBeVisible();
+  await inspect(page, 'home in the demo');
+  await button(page, 'Leave the demo').click();
+  await expect(label).toHaveCount(0);
+  await expect(count).toBeVisible();
+  await inspect(page, 'home after the demo');
+  await button(page, 'On your own').click();
+  await title(page, 'Add your Presage key');
+  await button(page, 'Back').click();
+  await button(page, 'at normal speed').click();
+  await expect(label).toBeVisible();
+  await title(page, "Count someone's breathing");
 });
 
 test("says so when the numbers can't be kept", async () => {

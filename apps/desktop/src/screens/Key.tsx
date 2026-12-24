@@ -1,18 +1,19 @@
 import { type FormEvent, useState } from 'react';
 import type { KeySaved, Place } from '../main/shared.ts';
 import { Frame } from './Frame.tsx';
-import { WebPage } from './WebPage.tsx';
+import { TryDemo } from './TryDemo.tsx';
 
 interface Props {
   onOpen: (place: Place) => void;
   onTerms: () => void;
   onSave: (text: string) => Promise<KeySaved>;
   onDone: () => void;
+  onDemo: (speed: number) => void;
   onBack: () => void;
   onHome: () => void;
 }
 
-export function Key({ onOpen, onTerms, onSave, onDone, onBack, onHome }: Props) {
+export function Key({ onOpen, onTerms, onSave, onDone, onDemo, onBack, onHome }: Props) {
   const [text, setText] = useState('');
   const [result, setResult] = useState<KeySaved | null>(null);
 
@@ -33,7 +34,7 @@ export function Key({ onOpen, onTerms, onSave, onDone, onBack, onHome }: Props) 
             tells them whose account to use.
           </p>
           <p className="small">
-            No key yet? Practise on <WebPage />.
+            No key yet? <TryDemo onDemo={onDemo} />
           </p>
         </section>
         <section>

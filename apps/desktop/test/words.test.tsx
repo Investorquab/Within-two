@@ -149,6 +149,7 @@ const home = (problem: string | null, windows: boolean) =>
       problem={problem}
       windows={windows}
       onBegin={nothing}
+      onDemo={nothing}
       onSettings={nothing}
       onOpenFeatures={nothing}
     />,
@@ -185,6 +186,7 @@ describe('no health claims and no marks out of ten', () => {
           onTerms={nothing}
           onSave={async () => 'saved'}
           onDone={nothing}
+          onDemo={nothing}
           onBack={nothing}
           onHome={nothing}
         />,

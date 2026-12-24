@@ -57,6 +57,7 @@ button.name {
 }
 .actions {
   margin-left: auto;
+  white-space: nowrap;
   display: flex;
   align-items: center;
   gap: 22px;

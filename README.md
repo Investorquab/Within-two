@@ -16,14 +16,14 @@ _The result of a session. The pictures of the app come from its built-in demo, w
 | Live signals | Breathing rate with its confidence, and chest movement, both from the SmartSpectra SDK 3.5.0                        |
 | Runs on      | Windows 10 and 11. On a Mac or Linux, from the code                                                                 |
 | Needs        | A webcam, an adult who says yes, and your own Presage key. Their trial is free and needs no credit card             |
-| Tested by    | 239 unit tests, 31 that drive the app's real window, 8 for the web page, and an [internal audit](docs/audit.md)     |
+| Tested by    | 241 unit tests, 32 that drive the app's real window, 8 for the web page, and an [internal audit](docs/audit.md)     |
 
 [Why](#why-this-exists) · [What it does](#what-it-does) · [How it works](#how-it-works) · [Why it is built this way](#why-it-is-built-this-way) · [Consent and data](#consent-and-data-handling) · [Install](#install-it-on-windows) · [Run from the code](#run-it-from-the-code) · [The code](#the-code) · [Testing](#testing) · [Limits](#limits) · [Sources](#sources) · [Guide](docs/guide.md)
 
 ## See it in five minutes
 
 1. **[Count a clip](https://withintwo.vercel.app)** in your browser. It takes 20 seconds and needs no camera and no key.
-2. **Start the app's demo.** It goes through a whole session with a drawn person and a made-up signal, and says so on every screen. You need [Node.js](https://nodejs.org) 22 or newer:
+2. **Start the app's demo.** It goes through a whole session with a drawn person and a made-up signal, and says so on every screen. On Windows, [install the app](#install-it-on-windows) and pick the demo on its first screen. From the code, you need [Node.js](https://nodejs.org) 22 or newer:
 
    ```bash
    npm install
@@ -168,7 +168,7 @@ The whole text is in the app under Terms and privacy, and [on the web page](http
 
 1. Download `Within-Two-Setup.exe` from the [latest release](https://github.com/Investorquab/Within-two/releases/latest).
 2. Start it. Windows warns you, because the installer isn't signed. Choose **More info**, then **Run anyway**.
-3. [Register with Presage](https://physiology.presagetech.com/auth/register) and copy your key. The app asks for it once.
+3. [Register with Presage](https://physiology.presagetech.com/auth/register) and copy your key. The app asks for it once. Without a key, its first screen offers the demo.
 
 Sit the other person where light falls on their front, face and chest in the picture. A plain, light top helps. The [guide](docs/guide.md) goes through a session step by step, with what to do when there's no grade.
 
@@ -231,11 +231,11 @@ flowchart LR
 
 | What                  | How                                                                                                                                                                                        |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Counting and grading  | 239 unit tests, among them clocks that jump, signals with holes and minutes with breaths missing at the edges                                                                              |
+| Counting and grading  | 241 unit tests, among them clocks that jump, signals with holes and minutes with breaths missing at the edges                                                                              |
 | Awkward breathing     | `npm run fuzz -- 500` makes up 4,500 minutes of uneven, shallow, held, noisy and fidgety breathing where the right number is known                                                         |
-| The app's window      | 31 tests press the buttons in the real window: whole sessions, consent, Stop at every step, a crash, a full disk. Each screen has to be readable by a screen reader and fit a small window |
+| The app's window      | 32 tests press the buttons in the real window: whole sessions, consent, Stop at every step, a crash, a full disk. Each screen has to be readable by a screen reader and fit a small window |
 | The installed program | GitHub builds the installer on Windows, installs it, runs those tests on the installed copy, updates it, uninstalls it and looks at what is left behind                                    |
-| The web page          | 8 tests on a laptop and a phone, also without any script and with less motion                                                                                                              |
+| The web page          | 8 tests on a laptop and a phone: the counting, every link, and all of it without a script                                                                                                  |
 | Attacks on all of it  | An [internal audit](docs/audit.md): what was tried, what broke, and how it was fixed                                                                                                       |
 
 ```bash

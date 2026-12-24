@@ -33,6 +33,8 @@ export function App({ about }: { about: About }) {
   const [hasKey, setHasKey] = useState(false);
   const [kept, setKept] = useState<Kept[]>([]);
   const [camera, setCamera] = useState(() => localStorage.getItem(CAMERA));
+  /** How fast the demo runs and what goes wrong in it, or null when it's the real thing. */
+  const [demo, setDemo] = useState(() => (about.demo ? { speed: about.speed, scene: about.scene } : null));
 
   const refresh = useCallback(async () => {
     setHasKey(await bridge.hasKey());
@@ -52,13 +54,16 @@ export function App({ about }: { about: About }) {
       return (
         <Home
           kept={kept}
-          demo={about.demo}
-          problem={about.sdkProblem}
+          demo={demo !== null}
+          problem={demo ? null : about.sdkProblem}
           windows={about.platform === 'win32'}
           onBegin={(chosen) => {
             setKind(chosen);
-            go(hasKey || about.demo ? 'ready' : 'key');
+            go(hasKey || demo ? 'ready' : 'key');
           }}
+          onDemo={(speed) => setDemo({ speed, scene: '' })}
+          // Started as a demo, the app never loaded Presage's software.
+          onLeaveDemo={demo && !about.demo ? () => setDemo(null) : undefined}
           onSettings={() => go('settings')}
           onOpenFeatures={() => open('optional features')}
         />
@@ -70,17 +75,23 @@ export function App({ about }: { about: About }) {
           onTerms={() => go('terms')}
           onSave={(text) => bridge.saveKey(text)}
           onDone={() => (path.at(-2) === 'settings' ? back() : setPath([...path.slice(0, -1), 'ready']))}
+          onDemo={(speed) => {
+            setDemo({ speed, scene: '' });
+            setPath(path.at(-2) === 'settings' ? ['home'] : ['home', 'ready']);
+          }}
           onBack={back}
           onHome={home}
         />
       );
     case 'ready':
-      return <Ready kind={kind} demo={about.demo} onNext={() => go('sitting')} onBack={back} onHome={home} />;
+      return (
+        <Ready kind={kind} demo={demo !== null} onNext={() => go('sitting')} onBack={back} onHome={home} />
+      );
     case 'sitting':
       return (
         <OneSitting
           kind={kind}
-          about={about}
+          demo={demo}
           camera={camera}
           onHome={home}
           onChangeKey={() => setPath(['home', 'key'])}
@@ -155,7 +166,7 @@ function ExternalLink({ to, children }: { to: string; children: ReactNode }) {
 
 interface SittingRoute {
   kind: Kind;
-  about: About;
+  demo: { speed: number; scene: string } | null;
   camera: string | null;
   onHome: () => void;
   onChangeKey: () => void;
@@ -163,16 +174,17 @@ interface SittingRoute {
 }
 
 /** Holds one session for as long as it is on screen, and leaves nothing behind when it goes. */
-function OneSitting({ kind, about, camera, onHome, onChangeKey, onOpen }: SittingRoute) {
+function OneSitting({ kind, demo, camera, onHome, onChangeKey, onOpen }: SittingRoute) {
+  const speed = demo?.speed ?? 1;
   const [sitting] = useState(() => {
-    const clock = makeClock(about.speed);
+    const clock = makeClock(speed);
     return new Sitting(kind, {
       clock,
-      source: () => (about.demo ? new DemoSource(clock, about.scene) : new LiveSource(camera)),
+      source: () => (demo ? new DemoSource(clock, demo.scene) : new LiveSource(camera)),
       recorder: new Recorder(),
       chimes: makeChimes(),
       // A demo that runs faster shouldn't give up sooner.
-      idle: IDLE * about.speed,
+      idle: IDLE * speed,
     });
   });
   const view = useSyncExternalStore(sitting.subscribe, sitting.view);
@@ -180,7 +192,7 @@ function OneSitting({ kind, about, camera, onHome, onChangeKey, onOpen }: Sittin
 
   useEffect(() => {
     const bridge = window.withinTwo;
-    const timer = setInterval(() => sitting.tick(), about.speed > 1 ? 30 : 125);
+    const timer = setInterval(() => sitting.tick(), speed > 1 ? 30 : 125);
     const touch = () => sitting.touch();
     const signs = ['pointerdown', 'pointermove', 'keydown'] as const;
     for (const sign of signs) window.addEventListener(sign, touch);
@@ -191,22 +203,22 @@ function OneSitting({ kind, about, camera, onHome, onChangeKey, onOpen }: Sittin
       void bridge.stayAwake(false);
       sitting.close();
     };
-  }, [sitting, about.speed]);
+  }, [sitting, speed]);
 
   const keep = async () => {
     const today = new Date();
     const day = [today.getFullYear(), today.getMonth() + 1, today.getDate()]
       .map((n) => String(n).padStart(2, '0'))
       .join('-');
-    if (await window.withinTwo.keep(toKeep(view.session, view.seen, day))) onHome();
+    if (await window.withinTwo.keep(toKeep(view.session, view.seen, day, demo !== null))) onHome();
     else setNotKept(true);
   };
 
   return (
     <SittingScreen
       view={view}
-      demo={about.demo}
-      speed={about.speed}
+      demo={demo !== null}
+      speed={speed}
       act={(action) => sitting.act(action)}
       onStart={() => sitting.start()}
       onRetry={() => void sitting.retry()}

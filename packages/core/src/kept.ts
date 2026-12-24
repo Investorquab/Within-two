@@ -6,9 +6,11 @@ export interface Kept {
   day: string;
   kind: Kind;
   minutes: { yours: number | null; camera: number | null }[];
+  /** Counted in the demo, so the camera's numbers are made up. */
+  demo?: true;
 }
 
-export function toKeep(session: Session, camera: CameraCount[], day: string): Kept {
+export function toKeep(session: Session, camera: CameraCount[], day: string, demo = false): Kept {
   return {
     day,
     kind: session.kind,
@@ -16,6 +18,7 @@ export function toKeep(session: Session, camera: CameraCount[], day: string): Ke
       const seen = camera[i];
       return { yours: m.yours ?? null, camera: seen && !seen.unclear ? seen.breaths.length : null };
     }),
+    ...(demo && { demo }),
   };
 }
 
@@ -30,10 +33,15 @@ const isNumberOrNull = (n: unknown): boolean => n === null || isWholeCount(n);
 /** Checks a record from a file or another process, and drops anything that doesn't belong in it. */
 export function readKept(value: unknown): Kept | null {
   if (typeof value !== 'object' || value === null) return null;
-  const { day, kind, minutes } = value as Record<string, unknown>;
+  const { day, kind, minutes, demo } = value as Record<string, unknown>;
   if (!isDay(day)) return null;
   if (kind !== 'someone' && kind !== 'yourself') return null;
   if (!Array.isArray(minutes) || minutes.length < 1 || minutes.length > 2) return null;
   if (!minutes.every((m) => m && isNumberOrNull(m.yours) && isNumberOrNull(m.camera))) return null;
-  return { day, kind, minutes: minutes.map((m) => ({ yours: m.yours, camera: m.camera })) };
+  return {
+    day,
+    kind,
+    minutes: minutes.map((m) => ({ yours: m.yours, camera: m.camera })),
+    ...(demo === true && { demo }),
+  };
 }
