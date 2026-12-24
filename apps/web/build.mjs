@@ -4,7 +4,7 @@ import { build } from 'vite';
 
 const here = import.meta.dirname;
 const configFile = `${here}/vite.config.ts`;
-const out = process.env.OUT ?? `${here}/dist`;
+const out = `${here}/dist`;
 await build({ configFile, logLevel: 'warn' });
 await build({
   configFile,

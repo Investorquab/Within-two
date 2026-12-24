@@ -16,7 +16,7 @@ _The result of a session. All pictures here come from the built-in demo, with a 
 | Live signals | Breathing rate with its confidence, and chest movement, both from the SmartSpectra SDK 3.5.0                        |
 | Runs on      | Windows 10 and 11. On a Mac or Linux, from the code                                                                 |
 | Needs        | A webcam, an adult who says yes, and your own Presage key. Their trial is free and needs no credit card             |
-| Tested by    | 252 unit tests, 31 that drive the app's real window, 10 for the web page, and an [internal audit](audit.md)         |
+| Tested by    | 239 unit tests, 31 that drive the app's real window, 8 for the web page, and an [internal audit](audit.md)         |
 
 [Why](#why-this-exists) · [What it does](#what-it-does) · [How it works](#how-it-works) · [Consent and data](#consent-and-data-handling) · [Install](#install-it-on-windows) · [Run from the code](#run-it-from-the-code) · [The code](#the-code) · [Limits](#limits) · [Sources](#sources)
 
@@ -179,9 +179,8 @@ flowchart LR
 | [`apps/desktop`](apps/desktop)   | The app: `src/main` holds the key and the SDK, `src/screens` everything you see, `installer` builds the Windows setup |
 | [`apps/web`](apps/web)           | The web page. It has no server and never uses your camera                                                             |
 | [`e2e`](e2e)                     | Tests that press the buttons in the real window, in the installed app and on the web page                             |
-| [`scripts`](scripts)             | Cutting filmed clips below the chin, trying the counter on awkward breathing, taking the pictures above               |
 
-**To change things:** the exam's tolerance is one line in [`grade.ts`](packages/core/src/grade.ts), the hints are in [`words.ts`](apps/desktop/src/screens/words.ts), and the clips on the web page are listed in [`clips.ts`](apps/web/src/clips.ts).
+**To change things:** the exam's tolerance is one line in [`grade.ts`](packages/core/src/grade.ts), the hints are in [`words.ts`](apps/desktop/src/screens/words.ts), and what breathes on the web page is listed in [`clips.ts`](apps/web/src/clips.ts).
 
 Run everything that is checked before each change:
 

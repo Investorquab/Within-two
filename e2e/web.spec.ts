@@ -1,10 +1,7 @@
-import { execFileSync } from 'node:child_process';
-import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { type Browser, type BrowserContextOptions, devices, expect, type Page, test } from '@playwright/test';
-import { serve } from './serve.ts';
 import { accessible, remembered } from './inspect.ts';
+import { serve } from './serve.ts';
 
 const web = path.resolve(import.meta.dirname, '../apps/web');
 const { defaultBrowserType: _, ...phone } = devices['iPhone 14'];
@@ -179,100 +176,3 @@ test('says so when there is no such page', async ({ browser }) => {
   expect((await page.goto(`${site.address}nothing`))?.status()).toBe(404);
   await title(page, "There's no page here");
 });
-
-test.describe('with a film', () => {
-  let folder: string;
-  let filmed: typeof site;
-  test.beforeAll(async ({ browser }) => {
-    folder = fs.mkdtempSync(path.join(os.tmpdir(), 'within-two-web-'));
-    const clips = path.join(folder, 'clips.ts');
-    const out = path.join(folder, 'dist');
-    fs.writeFileSync(
-      clips,
-      `export const CLIPS = [{ seconds: 3, tops: [0.8, 2.1], intro: 'A test film.', film: { video: '/film.webm', still: '/icon-180.png' } }];`,
-    );
-    execFileSync('node', [`${web}/build.mjs`], {
-      env: { ...process.env, CLIPS: clips, OUT: out },
-      stdio: 'pipe',
-    });
-    fs.writeFileSync(path.join(out, 'film.webm'), await film(browser));
-    filmed = await serve(out);
-  });
-  test.afterAll(async () => {
-    await filmed.close();
-    fs.rmSync(folder, { recursive: true, force: true });
-  });
-
-  test('counts by the film, not by the clock on the wall', async ({ browser }) => {
-    const context = await browser.newContext({ viewport: { width: 1366, height: 650 } });
-    const page = await context.newPage();
-    const problems: string[] = [];
-    page.on('console', (message) => problems.push(message.text()));
-    // Half a second into the film the connection stalls for a while.
-    await page.goto(filmed.address);
-    const video = page.locator('video');
-    await expect.poll(() => video.evaluate((film: HTMLVideoElement) => film.readyState)).toBe(4);
-    await button(page, 'Start the clock').click();
-    await expect
-      .poll(() => video.evaluate((film: HTMLVideoElement) => film.currentTime))
-      .toBeGreaterThan(0.3);
-    await video.evaluate((film: HTMLVideoElement) => film.pause());
-    await page.waitForTimeout(3500);
-    await expect(button(page, 'Check my count')).toHaveCount(0);
-    await video.evaluate((film: HTMLVideoElement) => film.play());
-    await expect(button(page, 'Check my count')).toBeVisible();
-    await page.keyboard.type('2');
-    await page.keyboard.press('Enter');
-    await title(page, 'Exactly right');
-    await expect(video).toBeHidden();
-    await button(page, 'Watch it back').click();
-    await expect(video).toBeVisible();
-    await expect(page.locator('.dial-mark')).toHaveCount(1);
-    await expect(page.locator('.dial-mark')).toHaveCount(2);
-    await expect(page.getByText('drawing')).toHaveCount(0);
-    expect(problems).toEqual([]);
-    await context.close();
-  });
-
-  test('draws the same breaths when the film will not load', async ({ browser }) => {
-    const page = await browser.newPage();
-    await page.route('**/film.webm', (route) => route.abort());
-    await page.goto(filmed.address);
-    await expect(
-      page.getByText("The film didn't load, so this is a drawing with the same breaths."),
-    ).toBeVisible();
-    await button(page, 'Start the clock').click();
-    await expect(button(page, 'Check my count')).toBeVisible();
-    await page.close();
-  });
-});
-
-/** Records three seconds of a moving square. */
-async function film(browser: Browser): Promise<Buffer> {
-  const page = await browser.newPage();
-  const data = await page.evaluate(async () => {
-    const canvas = Object.assign(document.createElement('canvas'), { width: 320, height: 180 });
-    const pen = canvas.getContext('2d') as CanvasRenderingContext2D;
-    const recorder = new MediaRecorder(canvas.captureStream(30), { mimeType: 'video/webm' });
-    const pieces: Blob[] = [];
-    recorder.ondataavailable = ({ data }) => pieces.push(data);
-    const stopped = new Promise((resolve) => {
-      recorder.onstop = resolve;
-    });
-    recorder.start();
-    const began = performance.now();
-    while (performance.now() - began < 3200) {
-      pen.fillStyle = '#c6d3e1';
-      pen.fillRect(0, 0, 320, 180);
-      pen.fillStyle = '#10213f';
-      pen.fillRect((performance.now() - began) / 12, 60, 60, 60);
-      await new Promise(requestAnimationFrame);
-    }
-    recorder.stop();
-    await stopped;
-    const bytes = new Uint8Array(await new Blob(pieces).arrayBuffer());
-    return btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''));
-  });
-  await page.close();
-  return Buffer.from(data, 'base64');
-}

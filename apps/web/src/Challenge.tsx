@@ -1,8 +1,8 @@
 import { isWholeCount } from '@within-two/core';
 import { type Chimes, CountBox, Dial, lessMotion, makeChimes, useSeconds, wholeNumber } from '@within-two/ui';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CLIPS, type Clip } from './clips.ts';
-import { Drawing, Film } from './Moving.tsx';
+import { Drawing } from './Drawing.tsx';
 import { verdict } from './verdict.ts';
 
 type Stage = 'ready' | 'counting' | 'asking' | 'result' | 'replay';
@@ -18,16 +18,12 @@ export function Challenge() {
   const [asked, setAsked] = useState(false);
   /** Counts the times the clip has been started. */
   const [run, setRun] = useState(0);
-  /** The film didn't load, so the drawing breathes at the same times instead. */
-  const [broken, setBroken] = useState(false);
   const hero = useRef<HTMLDivElement>(null);
   const chimes = useRef<Chimes | null>(null);
   const clip = CLIPS[index] ?? CLIPS[0];
   const next = CLIPS[index + 1];
-  const film = broken ? undefined : clip.film;
 
   useEffect(() => () => chimes.current?.close(), []);
-  const onBroken = useCallback(() => setBroken(true), []);
 
   const go = (to: Stage) => {
     setStage(to);
@@ -58,7 +54,6 @@ export function Challenge() {
   const another = () => {
     setIndex(index + 1);
     setRun(0);
-    setBroken(false);
     setText('');
     setAsked(false);
     go('ready');
@@ -115,12 +110,10 @@ export function Challenge() {
       <Watch
         key={index}
         clip={clip}
-        film={film}
         stage={stage}
         run={run}
         onBegin={() => chimes.current?.ring(1)}
         onTime={timeUp}
-        onBroken={onBroken}
       />
 
       <section className="hero-count">
@@ -150,38 +143,27 @@ export function Challenge() {
           </>
         )}
       </section>
-      {!film && (
-        <p className="stand-in">
-          {broken
-            ? "The film didn't load, so this is a drawing with the same breaths."
-            : 'This one is a drawing, not a filmed person.'}
-        </p>
-      )}
+      <p className="stand-in">This one is a drawing, not a filmed person.</p>
     </div>
   );
 }
 
 interface WatchProps {
   clip: Clip;
-  film: Clip['film'];
   stage: Stage;
   run: number;
   /** The clip has really started. */
   onBegin: () => void;
   onTime: () => void;
-  onBroken: () => void;
 }
 
-function Watch({ clip, film, stage, run, onBegin, onTime, onBroken }: WatchProps) {
+function Watch({ clip, stage, run, onBegin, onTime }: WatchProps) {
   const { seconds, tops } = clip;
-  const video = useRef<HTMLVideoElement>(null);
   const [still, setStill] = useState(false);
   useEffect(() => setStill(lessMotion()), []);
 
   const running = stage === 'counting' || stage === 'replay';
-  const at = useSeconds(running && run, seconds, () => stage === 'counting' && onTime(), {
-    read: film && (() => (video.current?.ended ? seconds : (video.current?.currentTime ?? 0))),
-  });
+  const at = useSeconds(running && run, seconds, () => stage === 'counting' && onTime());
   const filled = useSeconds(stage === 'result', FILL, () => {}, { still }) / FILL;
 
   const begun = stage === 'counting' && at > 0 && at < seconds;
@@ -210,11 +192,7 @@ function Watch({ clip, film, stage, run, onBegin, onTime, onBroken }: WatchProps
       shownTo={shown}
       flash={begun && at < 0.3}
     >
-      {film ? (
-        <Film film={film} video={video} run={run} still={still} hidden={result} onBroken={onBroken} />
-      ) : (
-        <Drawing clip={clip} at={waiting ? null : at} still={still} hidden={result} />
-      )}
+      <Drawing clip={clip} at={waiting ? null : at} still={still} hidden={result} />
       {result && (
         <>
           <p className="dial-number">{tops.filter((top) => top <= shown).length}</p>

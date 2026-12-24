@@ -1,6 +1,6 @@
 /**
- * A drawn person who breathes. It stands in for a camera in the demo, and for a clip that hasn't
- * been filmed yet. Wherever it appears, the screen says it is a drawing.
+ * A drawn person who breathes, for the web page and for the app's demo. Wherever it appears, the
+ * screen says it is a drawing.
  */
 const WALL = '#c6d3e1';
 const SKIN = '#a56c4b';
