@@ -177,11 +177,13 @@ describe('the person on camera is told', () => {
   const text = show(view('agree', 0, { picture: null }));
   it.each([
     'count your breathing twice: once without saying when, and once after telling you',
+    'The camera measures your breathing the whole time',
     'never saved or sent',
-    'Your breathing numbers go to Presage in the US',
-    'while the account used here is open, and up to 60 days longer',
+    'The measurements go to Presage in the US',
+    'while the account used here is open and up to 60 days longer',
+    'Once they no longer point to you, it may keep them for good',
     'You can ask it to delete them',
-    "It also has Anthropic's AI summarise them, which we can't turn off",
+    "Anthropic's AI summarises them for Presage, which can't be turned off",
     'All of it in detail',
     'Stop whenever you like',
     'not medical advice',

@@ -207,14 +207,15 @@ function Agree({ alone, act }: { alone: boolean; act: SittingProps['act'] }) {
         )}
         <p>
           {alone
-            ? 'The camera records you so you can watch the minute back.'
-            : 'The camera records you so you can both watch it back.'}{' '}
+            ? 'The camera measures your breathing and films you, so you can watch the minute back.'
+            : 'The camera measures your breathing the whole time and films you, so you can both watch it back.'}{' '}
           The video is never saved or sent, and it's gone when you finish or stop.
         </p>
         <p>
-          Your breathing numbers go to Presage in the US, the company behind the camera software. It keeps
-          them while the account used here is open, and up to 60 days longer. You can ask it to delete them.
-          It also has Anthropic's AI summarise them, which we can't turn off.{' '}
+          The measurements go to Presage in the US, the company behind the camera software. It keeps them
+          while the account used here is open and up to 60 days longer. Once they no longer point to you, it
+          may keep them for good. You can ask it to delete them. Anthropic's AI summarises them for Presage,
+          which can't be turned off.{' '}
           <button type="button" className="link link-inline" onClick={() => setReading(true)}>
             All of it in detail
           </button>
