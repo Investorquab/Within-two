@@ -52,11 +52,11 @@ function view(step: Step, minutes: number, more: Partial<View> = {}, session: Pa
   };
 }
 
-const screen = (v: View) => (
+const screen = (v: View, demo = false, speed = 1) => (
   <SittingScreen
     view={v}
-    demo={false}
-    speed={1}
+    demo={demo}
+    speed={speed}
     act={nothing}
     onStart={nothing}
     onRetry={nothing}
@@ -107,8 +107,41 @@ describe('nothing gives the first minute away', () => {
   });
 });
 
+describe('the drawn person', () => {
+  const watch = /<div class="dial.*?<\/svg><\/div>/s;
+  const html = (step: Step, minutes: number, demo: boolean, kind: Session['kind'], speed = 1) =>
+    renderToStaticMarkup(screen(view(step, minutes, {}, { kind }), demo, speed));
+  const minutes = [
+    ['check', 0, 'someone'],
+    ['minute', 1, 'someone'],
+    ['minute', 2, 'someone'],
+    ['minute', 1, 'yourself'],
+  ] as const;
+
+  it.each(minutes)(
+    'sits beside the watch in the demo, where a real one would: %s %i, %s',
+    (step, n, kind) => {
+      const demo = html(step, n, true, kind);
+      expect(demo).toContain('In this demo, this is who you count.');
+      expect(demo.match(/<video/g)).toHaveLength(1);
+      expect(watch.exec(demo)?.[0]).not.toContain('<video');
+      expect(watch.exec(demo)?.[0]).toBe(watch.exec(html(step, n, false, kind))?.[0]);
+    },
+  );
+
+  it.each(minutes)('is nowhere with a camera, and neither is its picture: %s %i, %s', (step, n, kind) => {
+    expect(html(step, n, false, kind)).not.toMatch(/<video|demo/);
+  });
+
+  it('breathes too fast to count in the fast demo, and the screens say so', () => {
+    expect(html('minute', 1, true, 'someone', 10)).toContain('Too fast to count, so any number will do.');
+    expect(html('count', 1, true, 'someone', 10)).toContain('any number will do');
+    expect(html('count', 1, true, 'someone', 1)).not.toContain('any number will do');
+  });
+});
+
 describe('the live line', () => {
-  const line = (kind: 'someone' | 'yourself') =>
+  const line = (kind: 'someone' | 'yourself', demo = false) =>
     renderToStaticMarkup(
       screen(
         view(
@@ -123,11 +156,16 @@ describe('the live line', () => {
           },
           { kind },
         ),
+        demo,
       ),
     );
   it('is drawn for somebody on their own, with a word about it', () => {
     expect(line('yourself')).toContain('dial-wave');
     expect(line('yourself')).toContain('The red line is your breathing, live.');
+  });
+  it("is nobody's breathing in the demo, and the screen says so", () => {
+    expect(line('yourself', true)).toContain('The red line is made up, like the person.');
+    expect(line('yourself', true)).not.toContain('your breathing, live');
   });
   it('is not drawn with somebody else on camera, whatever the session says', () => {
     expect(line('someone')).not.toContain('dial-wave');

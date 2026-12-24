@@ -114,7 +114,9 @@ test('gives nothing away when the first minute starts', async () => {
   await inspect(page, 'check');
 
   await title(page, 'Fingers on the wrist');
-  await expect(page.locator('video')).toHaveCount(0);
+  // The watch shows nobody. The demo's person sits beside it, before the minute and during it.
+  await expect(page.locator('.dial video')).toHaveCount(0);
+  await expect(page.locator('.beside video')).toBeVisible();
   const before = await page.innerText('body');
   // How far the hand is from where it would be if it had just carried on, in seconds.
   const jump = await page.evaluate(async () => {
@@ -131,11 +133,13 @@ test('gives nothing away when the first minute starts', async () => {
   expect(await page.innerText('body')).toBe(before);
   expect(before).not.toMatch(GIVES_AWAY);
   await expect(page.getByRole('navigation').getByText('Measuring')).toBeVisible();
+  await expect(page.locator('.beside video')).toBeVisible();
   await inspect(page, 'first minute');
   await page.getByLabel('Your count').fill('16');
   await button(page, 'Next').click();
   await button(page, 'Start the second minute').click();
   await title(page, 'Count again');
+  await expect(page.locator('.beside video')).toBeVisible();
   await inspect(page, 'second minute');
 });
 
@@ -169,7 +173,7 @@ test('one minute on your own, with nothing kept', async () => {
   app = await open({ speed: 12 });
   const { page, folder } = app;
   await sitDown(page, 'yourself');
-  await expect(page.getByText('The red line is your breathing, live.')).toBeVisible();
+  await expect(page.getByText('The red line is made up, like the person.')).toBeVisible();
   await expect(button(page, 'Start the minute')).toBeEnabled();
   const line = () => page.locator('.dial-wave').getAttribute('d');
   const before = await line();

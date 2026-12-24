@@ -1,4 +1,4 @@
-import { type Action, elapsed, isOpen, isWholeCount, type Session } from '@within-two/core';
+import { type Action, elapsed, isOpen, isWholeCount } from '@within-two/core';
 import { CountBox, Dial, wholeNumber } from '@within-two/ui';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import type { Place } from '../main/shared.ts';
@@ -138,11 +138,11 @@ function Step(props: SittingProps & { quiet: boolean }) {
             <p className="lead">Keep still until the chime.</p>
           </section>
           <Clock view={view} />
-          <section />
+          <Beside {...props} />
         </main>
       );
     case 'count':
-      return <YourNumber key={session.minutes.length} session={session} act={act} view={view} />;
+      return <YourNumber key={session.minutes.length} {...props} />;
     case 'finish':
       return (
         <Closing title="Keep the numbers?">
@@ -263,7 +263,8 @@ function TermsFromCard({ onBack }: { onBack: () => void }) {
  * screen, so it has to look the same before and after the minute begins: no picture that goes away, no
  * new words, and a hand that just carries on. Only the button shows that it was pressed.
  */
-function Quietly({ view, onStart }: SittingProps) {
+function Quietly(props: SittingProps) {
+  const { view, onStart } = props;
   const began = view.session.step === 'minute';
   return (
     <main className="stage">
@@ -287,8 +288,24 @@ function Quietly({ view, onStart }: SittingProps) {
       ) : (
         <Dial label="The picture is clear" at={handAt(view)} />
       )}
-      <section />
+      <Beside {...props} />
     </main>
+  );
+}
+
+/**
+ * Whoever is counted sits next to the learner, not on the screen. The demo has nobody there, so the drawn
+ * person takes that place, beside the watch. The watch itself stays as it is with somebody real.
+ */
+function Beside({ view, demo, speed }: SittingProps) {
+  if (!demo || !view.picture) return <section />;
+  return (
+    <section className="beside">
+      <Picture stream={view.picture} />
+      <p>
+        {speed > 1 ? 'Too fast to count, so any number will do.' : 'In this demo, this is who you count.'}
+      </p>
+    </section>
   );
 }
 
@@ -304,6 +321,7 @@ function Waiting({
   onRetry,
   onChangeKey,
   onOpen,
+  demo,
 }: SittingProps & { button: string; children: ReactNode }) {
   const { session, picture, framing, trouble, ready, waitingSince, now, live } = view;
   const waited = now - waitingSince;
@@ -360,7 +378,7 @@ function Waiting({
         shownTo={waited}
       >
         {picture ? (
-          <Picture stream={picture} />
+          <Picture stream={picture} inWatch />
         ) : (
           <p className="dial-words">{help ? '' : 'Turning the camera on'}</p>
         )}
@@ -389,19 +407,23 @@ function Waiting({
             </>
           ))}
         {alone && !help && live.length > 0 && (
-          <p>The red line is your breathing, live. It goes away when the minute starts.</p>
+          <p>
+            {demo ? 'The red line is made up, like the person.' : 'The red line is your breathing, live.'} It
+            goes away when the minute starts.
+          </p>
         )}
       </section>
     </main>
   );
 }
 
-function Picture({ stream }: { stream: MediaStream }) {
+function Picture({ stream, inWatch }: { stream: MediaStream; inWatch?: boolean }) {
   const video = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     if (video.current) video.current.srcObject = stream;
   }, [stream]);
-  return <video ref={video} className="dial-picture mirrored" autoPlay muted playsInline />;
+  const look = inWatch ? 'dial-picture mirrored' : 'mirrored';
+  return <video ref={video} className={look} autoPlay muted playsInline />;
 }
 
 /** The minute itself. No picture and no signal, because watching your own breathing changes it. */
@@ -411,7 +433,8 @@ function Clock({ view, at }: { view: View; at?: number }) {
   return <Dial label={`Measuring. ${Math.ceil((60 - gone) / 10) * 10} seconds left`} at={at ?? gone} />;
 }
 
-function YourNumber({ session, act, view }: { session: Session; act: SittingProps['act']; view: View }) {
+function YourNumber({ view, act, speed }: SittingProps) {
+  const { session } = view;
   const [text, setText] = useState('');
   const [asked, setAsked] = useState(false);
   const last = session.minutes.length === (session.kind === 'someone' ? 2 : 1);
@@ -443,6 +466,7 @@ function YourNumber({ session, act, view }: { session: Session; act: SittingProp
             I lost count
           </button>
         </p>
+        {speed > 1 && <p className="small">That was too fast to count. In this demo, any number will do.</p>}
       </section>
     </main>
   );
