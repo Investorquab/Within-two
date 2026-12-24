@@ -1,6 +1,6 @@
 {
   "name": "within-two",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Practise counting someone's breathing the way nurses do, and see whether being counted changed it.",
   "license": "MIT",

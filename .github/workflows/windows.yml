@@ -93,13 +93,25 @@ jobs:
             throw 'These files are left behind, and our terms say nothing about them'
           }
 
+      # There is one draft, named after the version, and only people with write access can see it. A
+      # version that is out already stays as it is.
       - name: Keep it as a draft release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view test-build *> $null
-          if ($LASTEXITCODE -ne 0) {
-            gh release create test-build --draft --title 'Test build' --notes 'The latest build from main. Only people with write access can see a draft.'
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $releases = gh release list --json tagName,isDraft | ConvertFrom-Json
+          if ($releases | Where-Object { $_.tagName -eq "v$version" -and -not $_.isDraft }) {
+            Write-Output "Version $version is out already. Raise the version to make a new draft."
+            exit 0
           }
-          gh release upload test-build apps/desktop/release/Within-Two-Setup.exe --clobber
+          $installer = 'apps/desktop/release/Within-Two-Setup.exe'
+          Copy-Item .github/release.md notes.md
+          Add-Content notes.md (Get-FileHash $installer -Algorithm SHA256).Hash.ToLower()
+          $about = '--title', "Within Two $version", '--notes-file', 'notes.md', '--target', $env:GITHUB_SHA
+          $draft = ($releases | Where-Object isDraft | Select-Object -First 1).tagName
+          if ($draft) { gh release edit $draft --tag "v$version" @about }
+          else { gh release create "v$version" --draft @about }
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          gh release upload "v$version" $installer --clobber

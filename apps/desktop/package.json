@@ -1,7 +1,7 @@
 {
   "name": "@within-two/desktop",
   "productName": "Within Two",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Practise counting someone's breathing, with a webcam counting at the same time.",
   "author": "Investorquab",
