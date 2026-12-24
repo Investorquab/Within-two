@@ -331,10 +331,11 @@ main > section h2 + p {
 .page-film > :is(p, ul) {
   max-width: 68ch;
 }
+/* All of the picture in the window at once, with its controls. */
 .page-film video {
   display: block;
   margin-top: 18px;
-  width: 100%;
+  width: min(100%, (100svh - 48px) * 16 / 9);
   height: auto;
   border-radius: var(--corner);
   background: var(--ink);

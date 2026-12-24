@@ -10,6 +10,9 @@ interface Props {
   hidden: boolean;
 }
 
+/** Below this many pixels across, a shallow breath would be too small to see, so it's drawn deeper. */
+const SMALL = 300;
+
 /** A drawing that breathes at the times it's given. */
 export function Drawing({ clip, at, still, hidden }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -21,9 +24,11 @@ export function Drawing({ clip, at, still, hidden }: Props) {
     void loadPerson(clip.jumper).then((draw) => {
       if (gone) return;
       const began = performance.now();
+      const small = (canvas.current?.clientWidth || SMALL) < SMALL;
+      const depth = Math.min(1, clip.depth * (small ? 1.7 : 1));
       const step = () => {
         const idle = still ? 0 : ((performance.now() - began) / 1000) % clip.seconds;
-        if (canvas.current) draw(canvas.current, clip.depth * chestAt(clip.tops, now.current ?? idle));
+        if (canvas.current) draw(canvas.current, depth * chestAt(clip.tops, now.current ?? idle));
         frame = requestAnimationFrame(step);
       };
       step();
