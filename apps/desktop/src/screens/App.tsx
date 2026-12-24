@@ -102,6 +102,7 @@ export function App({ about }: { about: About }) {
       return (
         <Settings
           version={about.version}
+          demo={demo !== null}
           hasKey={hasKey}
           kept={kept}
           camera={camera}

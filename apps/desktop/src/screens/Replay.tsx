@@ -4,8 +4,15 @@ import { type RefObject, useCallback, useEffect, useRef, useState } from 'react'
 import type { Take } from './recorder.ts';
 import type { View } from './sitting.ts';
 
+interface Props {
+  view: View;
+  demo: boolean;
+  speed: number;
+  onBack: () => void;
+}
+
 /** The minute's video inside the watch, with a mark at every breath as it goes by. */
-export function Replay({ view, speed, onBack }: { view: View; speed: number; onBack: () => void }) {
+export function Replay({ view, demo, speed, onBack }: Props) {
   const [which, setWhich] = useState(0);
   const { session, seen, waves, takes } = view;
   const minute = session.minutes[which];
@@ -24,7 +31,7 @@ export function Replay({ view, speed, onBack }: { view: View; speed: number; onB
         <p className="lead">
           {camera.unclear
             ? "This minute wasn't clear enough, so nothing is marked."
-            : 'The red line is the chest moving, as Presage measured it. Every breath gets one mark. See if you agree.'}
+            : `The red line is the chest moving, ${demo ? 'made up for this demo' : 'as Presage measured it'}. Every breath gets one mark. See if you agree.`}
         </p>
         {names.length > 0 && (
           <fieldset className="choice" aria-label="Which minute">
@@ -100,8 +107,8 @@ export function Replay({ view, speed, onBack }: { view: View; speed: number; onB
         </p>
         {camera.rate !== null && !camera.unclear && (
           <p className="small">
-            Presage's own rate was {camera.rate.toFixed(1)} a minute. If it didn't match the marks, there'd be
-            no grade.
+            {demo ? "The demo's made-up rate" : "Presage's own rate"} was {camera.rate.toFixed(1)} a minute.
+            If it didn't match the marks, there'd be no grade.
           </p>
         )}
       </section>

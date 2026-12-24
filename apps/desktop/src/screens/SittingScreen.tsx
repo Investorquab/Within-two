@@ -74,7 +74,7 @@ export function SittingScreen(props: SittingProps) {
           onReplay={() => act({ do: 'replay' })}
         />
       ) : session.step === 'replay' ? (
-        <Replay view={view} speed={props.speed} onBack={() => act({ do: 'back' })} />
+        <Replay view={view} demo={demo} speed={props.speed} onBack={() => act({ do: 'back' })} />
       ) : (
         <Step {...props} />
       )}

@@ -6,6 +6,7 @@ import { Counts } from './Home.tsx';
 
 interface Props {
   version: string;
+  demo: boolean;
   hasKey: boolean;
   kept: Kept[];
   camera: string | null;
@@ -20,7 +21,7 @@ interface Props {
 }
 
 export function Settings(props: Props) {
-  const { version, hasKey, kept, camera, onCamera, onOpen, onHome } = props;
+  const { version, demo, hasKey, kept, camera, onCamera, onOpen, onHome } = props;
   const [cameras, setCameras] = useState<MediaDeviceInfo[]>([]);
   useEffect(() => {
     void navigator.mediaDevices
@@ -36,7 +37,7 @@ export function Settings(props: Props) {
     );
 
   return (
-    <Frame onHome={onHome} onBack={props.onBack}>
+    <Frame onHome={onHome} onBack={props.onBack} demo={demo}>
       <main className="page settings">
         <section>
           <h1>Settings</h1>

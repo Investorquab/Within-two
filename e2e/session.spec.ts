@@ -95,6 +95,7 @@ test('two minutes, from the first screen to keeping the numbers', async () => {
   ]);
 
   await button(page, 'Settings').click();
+  await expect(page.getByText('Demo.')).toBeVisible();
   await inspect(page, 'settings');
   await button(page, 'Delete all counts').click();
   await expect(page.getByText('None kept.')).toBeVisible();
