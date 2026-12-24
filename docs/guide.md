@@ -21,7 +21,7 @@ How to use Within Two, from the first start to reading the result. In a hurry? T
 - The internet, because Presage's software checks your key and reports its numbers to Presage.
 - Your own Presage key. The trial is free and needs no credit card.
 - An adult who says yes, or just yourself.
-- About five minutes. Two people are on camera for about four.
+- About five minutes. Whoever is on camera sits there for about four of them, or two on their own.
 
 ## Install it on Windows
 
@@ -81,7 +81,7 @@ One of you is the learner, who counts. The other one sits on camera.
 8. **Watch it back** together, and see if you agree with the marks.
 9. **Finish.** The video is gone. The app asks whether to keep the numbers. Only do that if you both want to.
 
-**Esc** or **Stop** ends a session at any moment. The video and the numbers are gone then.
+**Esc** or **Stop** ends the session at once, for as long as the camera is on. The video is gone then, and so are the numbers on this computer. What Presage already has stays there, unless you [ask them to delete it](#your-data).
 
 ## A minute on your own
 
@@ -146,9 +146,9 @@ If the signal isn't clear after 90 seconds, you can **carry on anyway**. The app
 
 ## Try it without a camera or a key
 
-The demo shows a drawn person with a made-up signal, and says so on every screen.
+The demo shows a drawn person with a made-up signal, and says so on every screen. In a real session you count somebody beside you. Here the drawn person sits beside the watch, so you can count them.
 
-**In the app,** the first screen and the one that asks for a key both offer the demo, in real time or ten times faster. **Leave the demo**, at the top right of the first screen, brings back the real thing.
+**In the app,** the first screen and the one that asks for a key both offer the demo, in real time or ten times faster. Ten times faster is too fast to count, so type any number then. **Leave the demo**, at the top right of the first screen, brings back the real thing.
 
 **From the code,** you need [Node.js](https://nodejs.org) 22.18 or newer:
 
