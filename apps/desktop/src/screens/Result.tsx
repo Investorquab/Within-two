@@ -59,7 +59,7 @@ export function Result({ view, revealed, onRevealed, onReplay }: Props) {
       ? "The camera wasn't sure, so there's nothing to check your number against."
       : minutes[0]?.yours === null
         ? 'You lost count. Watch it back and count along with the marks, then have another go.'
-        : 'The nurse aide exam allows two breaths either way.';
+        : 'An exam for nurse aides allows two breaths either way.';
   const filled = (index: number): number => {
     const from = index ? (turns[0] ?? 0) : 0;
     if (done) return 1;

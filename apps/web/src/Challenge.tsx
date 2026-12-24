@@ -137,7 +137,8 @@ export function Challenge() {
               </button>
             ) : (
               <p className="rule">
-                US nurse aides can be examined on this. Two breaths out is the most they're allowed.
+                Nurse aides in Northern California can be tested on this. Two breaths out is the most they're
+                allowed.
               </p>
             )}
           </>

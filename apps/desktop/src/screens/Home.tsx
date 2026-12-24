@@ -34,8 +34,8 @@ export function Home({ kept, demo, problem, windows, onBegin, onSettings, onOpen
           <section>
             <h1>Count someone's breathing</h1>
             <p className="lead">
-              Count for a full minute while a camera counts too. The nurse aide exam allows two breaths either
-              way.
+              Count for a full minute while a camera counts too. An exam for nurse aides allows two breaths
+              either way.
             </p>
             <p className="buttons">
               <button type="button" className="button" onClick={() => onBegin('someone')}>
