@@ -95,12 +95,6 @@ describe('the count for one minute', () => {
     expect(seen.unclear).toBeNull();
   });
 
-  it('works for a 20 second clip too', () => {
-    const seen = cameraCount(steady(4), 40, 20);
-    expect(seen.breaths).toHaveLength(5);
-    expect(seen.unclear).toBeNull();
-  });
-
   it("isn't trusted when Presage isn't confident", () => {
     expect(cameraCount(steady(4, 74), 30).unclear).toBe('unsure');
     expect(cameraCount({ ...steady(4), rates: [] }, 30)).toMatchObject({ rate: null, unclear: 'unsure' });
@@ -109,6 +103,17 @@ describe('the count for one minute', () => {
   it("isn't trusted when Presage was only confident some of the time", () => {
     const patchy = rates(15).map(([at, r], i): [number, number, number] => [at, r, i % 2 ? 90 : 20]);
     expect(cameraCount({ ...steady(4), rates: patchy }, 30).unclear).toBe('unsure');
+  });
+
+  it("isn't trusted when Presage was sure, but hardly said anything", () => {
+    const now = (seconds: number) => ({
+      ...steady(4),
+      rates: rates(15).filter(([at]) => at % seconds === 0),
+    });
+    // A real recording has a rate every two seconds or so.
+    expect(cameraCount(now(2), 30).unclear).toBeNull();
+    expect(cameraCount(now(6), 30).unclear).toBe('unsure');
+    expect(cameraCount(now(45), 30).unclear).toBe('unsure');
   });
 
   it("isn't trusted when the marks and Presage's own rate disagree", () => {

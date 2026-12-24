@@ -2,8 +2,6 @@ import { breathTops } from './breaths.ts';
 import type { Rate, Signal } from './signal.ts';
 
 export const MINUTE = 60;
-/** Seconds of signal needed after the double chime, so the last breath can finish its fall. */
-export const TAIL = 4;
 /**
  * Presage's confidence, from 0 to 100. At 75 or more, its model card gives an average error of
  * 0.41 breaths a minute across 93 people.
@@ -11,6 +9,8 @@ export const TAIL = 4;
 export const SURE = 75;
 /** Presage looks at the last 30 seconds to work out a rate. */
 const RATE_WINDOW = 30;
+/** It sends a rate about every two seconds, so in half a minute there have to be at least this many. */
+const FEWEST = 8;
 /** The marks and Presage's own rate have to agree this closely on average, in breaths a minute. */
 export const AGREE = 1.5;
 /** And the number of marks can be this far from the breaths Presage's own rate gives for the minute. */
@@ -37,14 +37,12 @@ export interface CameraCount {
  * It is only trusted when the wave has no holes, Presage was confident, and Presage's own
  * breathing rate, worked out separately, says the same about the rhythm and about the number.
  */
-export function cameraCount(signal: Signal, start: number, seconds = MINUTE): CameraCount {
-  const end = start + seconds;
+export function cameraCount(signal: Signal, start: number): CameraCount {
+  const end = start + MINUTE;
   const tops = breathTops(signal.trace);
   const breaths = tops.filter((at) => at >= start && at < end).map((at) => at - start);
 
-  const during = signal.rates.filter(
-    ([at]) => at >= start + Math.min(RATE_WINDOW, seconds / 2) && at <= end + 1.5,
-  );
+  const during = signal.rates.filter(([at]) => at >= start + RATE_WINDOW && at <= end + 1.5);
   const sure = during.filter(([, , confidence]) => confidence >= SURE);
   const rate = mean(sure.map(([, perMinute]) => perMinute));
   const gap = mean(
@@ -54,11 +52,12 @@ export function cameraCount(signal: Signal, start: number, seconds = MINUTE): Ca
     }),
   );
 
-  const due = expected(sure, start, seconds);
+  const due = expected(sure, start);
 
   let unclear: Unclear | null = null;
   if (longestHole(signal, start, end) > LONGEST_HOLE) unclear = 'dropped';
-  else if (gap === null || due === null || sure.length < 0.8 * during.length) unclear = 'unsure';
+  else if (gap === null || due === null || sure.length < Math.max(FEWEST, 0.8 * during.length))
+    unclear = 'unsure';
   else if (Math.abs(gap) > AGREE || Math.abs(breaths.length - due) > MOST_APART) unclear = 'disagree';
   return { breaths, rate, unclear };
 }
@@ -68,14 +67,12 @@ export function cameraCount(signal: Signal, start: number, seconds = MINUTE): Ca
  * rates alone would miss breaths that left no mark at the very start or end: there, leaving one out
  * hardly changes the average gap between the others.
  */
-function expected(sure: Rate[], start: number, seconds: number): number | null {
-  const ends = seconds > RATE_WINDOW ? [start + RATE_WINDOW, start + seconds] : [start + seconds];
-  const rates = ends.map((end) => {
+function expected(sure: Rate[], start: number): number | null {
+  const halves = [start + RATE_WINDOW, start + MINUTE].map((end) => {
     const nearest = [...sure].sort(([a], [b]) => Math.abs(a - end) - Math.abs(b - end)).slice(0, 3);
     return mean(nearest.map(([, perMinute]) => perMinute));
   });
-  const perMinute = rates.includes(null) ? null : mean(rates as number[]);
-  return perMinute === null ? null : (perMinute * seconds) / MINUTE;
+  return halves.includes(null) ? null : mean(halves as number[]);
 }
 
 /** Breaths a minute from the marks alone, over the same 30 seconds Presage used for its rate at `at`. */
