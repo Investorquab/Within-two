@@ -24,8 +24,8 @@ _The result of a session. The pictures of the app come from its built-in demo, w
 
 1. **[Watch the film](https://withintwo.vercel.app/film).** It's two minutes long, and the same page has all of it in writing.
 2. **[Count a clip](https://withintwo.vercel.app)** in your browser. It takes 20 seconds and needs no camera and no key.
-3. **[Replay a real signal](https://withintwo.vercel.app/judges#signal)** in your browser: 85 seconds of SmartSpectra, counted in front of you by the app's own code.
-4. **Start the app's demo.** It goes through a whole session with a drawn person and a made-up signal, and says so on every screen. On Windows, [install the app](#install-it-on-windows) and pick the demo on its first screen. From the code, you need [Node.js](https://nodejs.org) 22 or newer:
+3. **[Replay a real signal](https://withintwo.vercel.app/judges#signal)** in your browser: two SmartSpectra sessions that other people recorded, counted in front of you by the app's own code.
+4. **Start the app's demo.** It goes through a whole session with a drawn person and a made-up signal, and says so on every screen. On Windows, [install the app](#install-it-on-windows) and pick the demo on its first screen. From the code, you need [Node.js](https://nodejs.org) 22.18 or newer:
 
    ```bash
    git clone https://github.com/Investorquab/Within-two.git
@@ -195,7 +195,7 @@ Sit the other person where light falls on their front, face and chest in the pic
 
 ## Run it from the code
 
-You need [Node.js](https://nodejs.org) 22 or newer on Windows, Linux or a Mac with Apple silicon, the systems Presage's SDK is made for. This starts the demo, which needs no camera and no key:
+You need [Node.js](https://nodejs.org) 22.18 or newer on Windows, Linux or a Mac with Apple silicon, the systems Presage's SDK is made for. This starts the demo, which needs no camera and no key:
 
 ```bash
 git clone https://github.com/Investorquab/Within-two.git

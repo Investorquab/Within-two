@@ -150,7 +150,7 @@ The demo shows a drawn person with a made-up signal, and says so on every screen
 
 **In the app,** the first screen and the one that asks for a key both offer the demo, in real time or ten times faster. **Leave the demo**, at the top right of the first screen, brings back the real thing.
 
-**From the code,** you need [Node.js](https://nodejs.org) 22 or newer:
+**From the code,** you need [Node.js](https://nodejs.org) 22.18 or newer:
 
 ```bash
 git clone https://github.com/Investorquab/Within-two.git
@@ -191,7 +191,7 @@ npm run app:demo -- --speed=10 --scene=leaves
 
 ## Run it from the code
 
-You need [Node.js](https://nodejs.org) 22 or newer on Windows, Linux or a Mac with Apple silicon, the systems Presage's SDK is made for.
+You need [Node.js](https://nodejs.org) 22.18 or newer on Windows, Linux or a Mac with Apple silicon, the systems Presage's SDK is made for.
 
 ```bash
 git clone https://github.com/Investorquab/Within-two.git
