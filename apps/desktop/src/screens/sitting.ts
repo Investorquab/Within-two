@@ -24,6 +24,8 @@ export const PATIENCE = 90;
 const GONE = 3;
 /** Seconds without anyone touching anything before the session ends by itself. */
 export const IDLE = 300;
+/** Seconds a clear picture may be wrong before the screen says so, so that it doesn't flicker. */
+const GLANCE = 1.5;
 /** Confident readings in a row that count as a clear signal. */
 const STEADY = 3;
 /** Signal needed after a minute so its last breath can finish, and how long to wait for it at most. */
@@ -81,6 +83,7 @@ export class Sitting {
   #waitingSince: number;
   #wasClear = false;
   #goneSince: number | null = null;
+  #wrongSince: number | null = null;
   #touched: number;
   /** The turn before this one. */
   #ticked: number;
@@ -218,9 +221,10 @@ export class Sitting {
       }),
       breathing: current((message) => this.#log.add(message, this.parts.clock.now())),
       framing: current((framing) => {
+        const now = this.parts.clock.now();
         this.#framing = framing;
-        if (framing !== 'no face') this.#goneSince = null;
-        else this.#goneSince ??= this.parts.clock.now();
+        this.#goneSince = framing === 'no face' ? (this.#goneSince ?? now) : null;
+        this.#wrongSince = framing === 'ok' ? null : (this.#wrongSince ?? now);
       }),
       trouble,
     });
@@ -240,7 +244,7 @@ export class Sitting {
     const recent = this.#log.rates.slice(-STEADY);
     const steady = recent.length === STEADY && recent.every(([at, , sure]) => sure >= SURE && now - at < 10);
     if (steady && this.#framing === 'ok') this.#wasClear = true;
-    if (this.#wasClear && this.#framing === 'ok') return 'clear';
+    if (this.#wasClear && now - (this.#wrongSince ?? now) < GLANCE) return 'clear';
     return now - this.#waitingSince > PATIENCE ? 'anyway' : 'no';
   }
 

@@ -85,6 +85,15 @@ const beforeTelling: [string, View][] = [
 ];
 
 describe('nothing gives the first minute away', () => {
+  it('the screen is the same just before it and while it runs, hand and all', () => {
+    // What the button looks like may change. That's how the learner knows that it was pressed.
+    const drawn = (v: View) =>
+      renderToStaticMarkup(screen(v)).replace(/ (aria-label|aria-pressed|class)="[^"]*"/g, '');
+    const waiting = view('check', 0, { waitingSince: 87 });
+    expect(drawn(waiting)).toMatch(/rotate\(258\)/);
+    expect(drawn(view('minute', 1, { waitingSince: 87 }))).toBe(drawn(waiting));
+  });
+
   it.each(beforeTelling)('%s', (_, v) => {
     expect(show(v)).not.toMatch(/breath|respirat|inhale|exhale|lungs?|count (their|your|his|her)|told|tell/i);
     // Nor that a count begins, or that this is the first of two.

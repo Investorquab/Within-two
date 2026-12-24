@@ -395,6 +395,9 @@ it('is not ready while the picture is wrong, even with a clear signal before', (
   pass(2);
   expect(sitting.view().ready).toBe('clear');
   person.framing = 'too dark';
+  // A moment of it doesn't bring the picture back, because the screen would flicker.
+  pass(1);
+  expect(sitting.view().ready).toBe('clear');
   pass(1);
   expect(sitting.view().ready).toBe('no');
 });

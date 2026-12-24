@@ -25,10 +25,9 @@ test('two minutes, from the first screen to keeping the numbers', async () => {
   await inspect(page, 'agree');
   await button(page, "I'm 18 or over and I agree").click();
 
-  await title(page, 'Ready when you are');
-  await expect(page.locator('video')).toBeVisible();
+  await title(page, 'Fingers on the wrist');
   await expect(page.getByText('Measuring', { exact: true })).toBeVisible();
-  await inspect(page, 'check');
+  await inspect(page, 'the picture is clear');
   expect(await page.innerText('body')).not.toMatch(GIVES_AWAY);
   // A line that moves with their chest would give it away as well.
   await expect(page.locator('.dial-wave')).toHaveCount(0);
@@ -104,16 +103,33 @@ test('two minutes, from the first screen to keeping the numbers', async () => {
   await inspect(page, 'terms');
 });
 
-// The other tests run the clock 40 times too fast, and a slow computer would miss these two screens.
-test('says nothing about breathing while the first minute runs', async () => {
+// The other tests run the clock 40 times too fast, and a slow computer would miss these screens.
+test('gives nothing away when the first minute starts', async () => {
   app = await open({ speed: 9 });
   const { page } = app;
   await sitDown(page);
-  await button(page, 'Fingers in place').click();
+  await title(page, 'Getting a clear picture');
+  await expect(page.locator('video')).toBeVisible();
+  await inspect(page, 'check');
+
   await title(page, 'Fingers on the wrist');
   await expect(page.locator('video')).toHaveCount(0);
+  const before = await page.innerText('body');
+  // How far the hand is from where it would be if it had just carried on, in seconds.
+  const jump = await page.evaluate(async () => {
+    const turned = () => document.querySelector('.dial-top g')?.getAttribute('transform') ?? '';
+    const hand = () => Number(/rotate\(([\d.]+)/.exec(turned())?.[1]) / 6;
+    const [from, at] = [hand(), performance.now()];
+    document.querySelector<HTMLElement>('main button')?.click();
+    await new Promise((done) => setTimeout(done, 700));
+    const passed = ((performance.now() - at) / 1000) * 9;
+    return Math.abs(((hand() - from - passed + 90) % 60) - 30);
+  });
+  await expect(button(page, 'Fingers in place')).toHaveAttribute('aria-pressed', 'true');
+  expect(jump).toBeLessThan(4);
+  expect(await page.innerText('body')).toBe(before);
+  expect(before).not.toMatch(GIVES_AWAY);
   await expect(page.getByRole('navigation').getByText('Measuring')).toBeVisible();
-  expect(await page.innerText('body')).not.toMatch(GIVES_AWAY);
   await inspect(page, 'first minute');
   await page.getByLabel('Your count').fill('16');
   await button(page, 'Next').click();
@@ -318,7 +334,7 @@ test('works from the keyboard alone, and nobody agrees by leaning on the space b
   await title(page, "You'll be on camera for about four minutes");
   await page.keyboard.press('Enter');
 
-  await title(page, 'Ready when you are');
+  await title(page, 'Fingers on the wrist');
   await page.keyboard.press('Space');
   await title(page, 'What did you get?');
   await page.keyboard.type('17');
@@ -336,7 +352,7 @@ test('stops at every step, and says what happens to the numbers', async () => {
   const { page } = app;
   const steps: [string | RegExp, () => Promise<unknown>][] = [
     // It may have found the signal by the time a slow computer looks.
-    [/^(Getting a clear picture|Ready when you are)$/, async () => {}],
+    [/^(Getting a clear picture|Fingers on the wrist)$/, async () => {}],
     ['What did you get?', () => button(page, 'Fingers in place').click()],
     [
       'Now say it',
@@ -385,6 +401,9 @@ test('gives no grade when the camera is unsure', async () => {
   await expect(button(page, 'Carry on anyway')).toBeEnabled();
   await expect(page.getByText('you may not get an answer')).toBeVisible();
   await button(page, 'Carry on anyway').click();
+  // The quiet screen first, so that the picture doesn't go away just when the minute starts.
+  await title(page, 'Fingers on the wrist');
+  await button(page, 'Fingers in place').click();
   await page.getByLabel('Your count').fill('16');
   await button(page, 'Next').click();
   await button(page, 'Carry on anyway').click();

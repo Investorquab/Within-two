@@ -33,7 +33,16 @@ export function SittingScreen(props: SittingProps) {
   const [revealed, setRevealed] = useState(false);
   const measuring = ['check', 'minute', 'count', 'tell'].includes(session.step);
 
-  useKeys(props);
+  // With two people, the quiet screen comes before the first minute, also without a clear picture.
+  const first = session.kind === 'someone' && session.step === 'check';
+  const [anyway, setAnyway] = useState(false);
+  const quiet = first && (view.ready === 'clear' || (anyway && view.ready === 'anyway'));
+  const onStart = () => (first && !quiet ? setAnyway(true) : props.onStart());
+  useEffect(() => {
+    if (view.ready === 'no') setAnyway(false);
+  }, [view.ready]);
+
+  useKeys({ ...props, onStart });
 
   const stop = (
     <button
@@ -76,14 +85,14 @@ export function SittingScreen(props: SittingProps) {
       ) : session.step === 'replay' ? (
         <Replay view={view} demo={demo} speed={props.speed} onBack={() => act({ do: 'back' })} />
       ) : (
-        <Step {...props} />
+        <Step {...props} onStart={onStart} quiet={quiet} />
       )}
     </Frame>
   );
 }
 
-function Step(props: SittingProps) {
-  const { view, act, onHome, onKeep, notKept } = props;
+function Step(props: SittingProps & { quiet: boolean }) {
+  const { view, act, onHome, onKeep, notKept, quiet } = props;
   const { session } = view;
   const second = session.minutes.length === 2;
   const alone = session.kind === 'yourself';
@@ -102,6 +111,7 @@ function Step(props: SittingProps) {
         </Closing>
       );
     case 'check':
+      if (quiet) return <Quietly {...props} />;
       return (
         // The other person reads this button too, so it doesn't say what it starts.
         <Waiting {...props} button={alone ? 'Start the minute' : 'Fingers in place'}>
@@ -119,10 +129,11 @@ function Step(props: SittingProps) {
         </Waiting>
       );
     case 'minute':
+      if (!alone && !second) return <Quietly {...props} />;
       return (
         <main className="stage">
           <section>
-            <h1>{alone ? 'Count in your head' : second ? 'Count again' : 'Fingers on the wrist'}</h1>
+            <h1>{alone ? 'Count in your head' : 'Count again'}</h1>
             <p className="lead">Keep still until the chime.</p>
           </section>
           <Clock view={view} />
@@ -218,6 +229,43 @@ function Agree({ alone, act }: { alone: boolean; act: SittingProps['act'] }) {
   );
 }
 
+/**
+ * Two people, from the moment the picture is clear until the first chime. The one on camera faces the
+ * screen, so it has to look the same before and after the minute begins: no picture that goes away, no
+ * new words, and a hand that just carries on. Only the button shows that it was pressed.
+ */
+function Quietly({ view, onStart }: SittingProps) {
+  const began = view.session.step === 'minute';
+  return (
+    <main className="stage">
+      <section>
+        <h1>Fingers on the wrist</h1>
+        <p className="lead">Sit still, no talking, until the chime.</p>
+        <p className="buttons">
+          <button
+            type="button"
+            className={began ? 'button button-plain' : 'button'}
+            aria-pressed={began}
+            onClick={began ? undefined : onStart}
+          >
+            Fingers in place
+          </button>
+        </p>
+        <p className="small">The space bar works too.</p>
+      </section>
+      {began ? (
+        <Clock view={view} at={handAt(view)} />
+      ) : (
+        <Dial label="The picture is clear" at={handAt(view)} />
+      )}
+      <section />
+    </main>
+  );
+}
+
+/** The second hand while they settle. It goes round and round. */
+const handAt = ({ now, waitingSince }: View): number => (now - waitingSince) % 60;
+
 /** Before a minute: the live picture, one piece of advice at a time, and the button when it's ready. */
 function Waiting({
   view,
@@ -278,7 +326,7 @@ function Waiting({
         label={
           help ? 'The camera is off' : ready === 'clear' ? 'The picture is clear' : 'The camera is settling'
         }
-        at={help || (ready === 'clear' && !alone) ? 0 : waited % 60}
+        at={help || (ready === 'clear' && !alone) ? 0 : handAt(view)}
         wave={alone && !help ? live : undefined}
         shownTo={waited}
       >
@@ -327,14 +375,11 @@ function Picture({ stream }: { stream: MediaStream }) {
   return <video ref={video} className="dial-picture mirrored" autoPlay muted playsInline />;
 }
 
-/**
- * The minute itself. No picture and no signal, because watching your own breathing changes it. And
- * nothing that says a count has begun: in the first minute that would tell them when.
- */
-function Clock({ view }: { view: View }) {
+/** The minute itself. No picture and no signal, because watching your own breathing changes it. */
+function Clock({ view, at }: { view: View; at?: number }) {
   const minute = view.session.minutes.at(-1);
   const gone = minute ? elapsed(minute, view.now) : 0;
-  return <Dial label={`Measuring. ${Math.ceil((60 - gone) / 10) * 10} seconds left`} at={gone} />;
+  return <Dial label={`Measuring. ${Math.ceil((60 - gone) / 10) * 10} seconds left`} at={at ?? gone} />;
 }
 
 function YourNumber({ session, act, view }: { session: Session; act: SittingProps['act']; view: View }) {
@@ -411,6 +456,7 @@ function useKeys({ view, act, onStart }: SittingProps) {
       const waiting = step === 'check' || step === 'tell';
       if (
         event.key === ' ' &&
+        !event.repeat &&
         waiting &&
         view.ready !== 'no' &&
         !(event.target instanceof HTMLButtonElement)

@@ -25,7 +25,7 @@ export function Ready({ kind, demo, onNext, onBack, onHome }: Props) {
           <p className="lead">
             {alone
               ? 'It begins when you press start, and a chime ends it.'
-              : "Read this on your own: they'll face the screen. Nothing marks the start of a minute. A chime ends it."}
+              : "Read this on your own: they'll face the screen, and nothing on it says when you start. A chime ends each minute."}
           </p>
         </div>
         {alone ? (
