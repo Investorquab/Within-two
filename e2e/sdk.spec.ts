@@ -86,6 +86,43 @@ test('sends the picture to the real SDK, and says so when Presage turns the key 
   expect(files(temporary).filter((file) => /smartspectra/i.test(file))).toEqual([]);
 });
 
+test("hands the camera's pictures to the SDK", async () => {
+  // Presage can't be reached here, so the SDK keeps trying and nothing cuts this short.
+  const nowhere = 'http://127.0.0.1:1';
+  app = await open({
+    demo: false,
+    switches: ['--use-fake-device-for-media-stream'],
+    env: { https_proxy: nowhere, HTTPS_PROXY: nowhere },
+  });
+  const { page } = app;
+  await page.evaluate((key) => window.withinTwo.saveKey(key), MADE_UP);
+  await page.reload();
+  await button(page, 'Count someone').waitFor();
+
+  // The pictures go to the main process through a port that only the preload script can reach.
+  const tools = await page.context().newCDPSession(page);
+  const worlds: { id: number; name: string }[] = [];
+  tools.on('Runtime.executionContextCreated', ({ context }) => worlds.push(context));
+  await tools.send('Runtime.enable');
+  const contextId = worlds.find(({ name }) => name === 'Electron Isolated Context')?.id;
+  const inPreload = async (expression: string) =>
+    (await tools.send('Runtime.evaluate', { contextId, expression, returnByValue: true })).result.value;
+  await inPreload(`
+    globalThis.pictures = [];
+    const send = MessagePort.prototype.postMessage;
+    MessagePort.prototype.postMessage = function (message, ...rest) {
+      if (message?.kind === 'frame') {
+        const colours = new Set(new Uint32Array(message.buffer, 0, 1280 * 100)).size;
+        pictures.push(message.width + ' by ' + message.height + (colours > 1 ? '' : ', blank'));
+      }
+      return send.call(this, message, ...rest);
+    };
+  `);
+  await sitDown(page);
+  await expect.poll(() => inPreload('pictures.length'), { timeout: 20_000 }).toBeGreaterThan(40);
+  expect(await inPreload('[...new Set(pictures)]')).toEqual(['1280 by 720']);
+});
+
 test('keeps the page away from the key, the system and the web', async () => {
   app = await withFakeCamera();
   const { page } = app;
@@ -104,6 +141,16 @@ test('keeps the page away from the key, the system and the web', async () => {
       node: ['require', 'process', 'module'].filter((name) => name in window),
       sound: await attempt(() => navigator.mediaDevices.getUserMedia({ audio: true })),
       web: await attempt(() => fetch('https://example.com/')),
+      // The SDK may start a worker of its own. That one has no way out either.
+      worker: await attempt(
+        () =>
+          new Promise((answer) => {
+            const code = `fetch('https://example.com/').catch((e) => postMessage('refused: ' + e.name))`;
+            const worker = new Worker(URL.createObjectURL(new Blob([code])));
+            worker.onmessage = ({ data }) => answer(data);
+            worker.onerror = () => answer('never started');
+          }),
+      ),
       window: window.open('https://example.com/'),
       place: await attempt(() => window.withinTwo.open('file:///etc/passwd' as never)),
     };
@@ -124,6 +171,7 @@ test('keeps the page away from the key, the system and the web', async () => {
     node: [],
     sound: 'refused: NotAllowedError',
     web: 'refused: TypeError',
+    worker: 'refused: TypeError',
     window: null,
     place: undefined,
   });

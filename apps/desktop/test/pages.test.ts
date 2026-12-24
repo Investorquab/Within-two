@@ -25,6 +25,8 @@ it('serves the built screens, with nothing allowed in from outside', async () =>
   const policy = page.headers.get('content-security-policy');
   expect(policy).toContain("default-src 'none'");
   expect(policy).not.toMatch(/unsafe|https?:|connect-src/);
+  // Presage's README asks for this one.
+  expect(policy).toContain('worker-src blob:');
   expect(
     (await servePage('app://within-two/assets/app.js?v=1', screens)).headers.get('content-type'),
   ).toMatch('text/javascript');

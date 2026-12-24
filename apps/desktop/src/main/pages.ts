@@ -20,6 +20,8 @@ const POLICY = [
   "font-src 'self'",
   "img-src 'self' data:",
   'media-src blob:',
+  // The SDK may start a worker it makes itself, and asks for this in its README.
+  'worker-src blob:',
   "base-uri 'none'",
   "form-action 'none'",
   "frame-ancestors 'none'",
