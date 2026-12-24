@@ -18,7 +18,7 @@ await build({
 });
 const { LINKS, prerender } = await import(`${out}/.prerender/prerender.js`);
 // Other sites want the full address of a link's picture.
-for (const page of ['index', 'judges', 'terms', '404']) {
+for (const page of ['index', 'film', 'judges', 'terms', '404']) {
   const file = `${out}/${page}.html`;
   const html = fs.readFileSync(file, 'utf8');
   fs.writeFileSync(file, html.replace('<!--page-->', () => prerender(page)).replaceAll('%SITE%', LINKS.site));

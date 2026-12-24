@@ -14,10 +14,12 @@ const { headers: rules }: { headers: Rule[] } = JSON.parse(
 const TYPES: Record<string, string> = {
   '.css': 'text/css',
   '.html': 'text/html; charset=utf-8',
+  '.jpg': 'image/jpeg',
   '.js': 'text/javascript',
   '.mp4': 'video/mp4',
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
+  '.vtt': 'text/vtt',
   '.webm': 'video/webm',
   '.webp': 'image/webp',
   '.woff2': 'font/woff2',
@@ -26,7 +28,7 @@ const TYPES: Record<string, string> = {
 /** Serves the built page in a folder, on any free port unless told which. */
 export async function serve(folder: string, port = 0) {
   const server = http.createServer((request, response) => {
-    const { pathname } = new URL(request.url ?? '/', 'http://localhost');
+    const { pathname } = new URL(`http://localhost${request.url}`);
     for (const { source, headers } of rules) {
       if (!new RegExp(`^${source}$`).test(pathname)) continue;
       for (const { key, value } of headers) response.setHeader(key, value);

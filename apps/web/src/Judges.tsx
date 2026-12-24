@@ -1,4 +1,4 @@
-import { LINKS, source } from './links.ts';
+import { GUIDE, LINKS, source } from './links.ts';
 import { Shell } from './Shell.tsx';
 
 const WORK = [
@@ -50,12 +50,17 @@ export function Judges() {
           </li>
           <li>Press “Watch it back” and check the marks yourself.</li>
           <li>
-            Without a key or a webcam, the app still runs from start to finish: <code>npm install</code>, then{' '}
-            <code>npm run app:demo</code>. It uses a drawn person and a made-up signal, and says so.{' '}
+            Run a whole session without a key or a webcam, in the app's demo. On Windows, pick it on the app's
+            first screen. From the code, it's <code>npm install</code>, then{' '}
+            <code>npm run app:demo:fast</code>. It uses a drawn person and a made-up signal, and says so.{' '}
             <code>npm run app:demo:unsure</code> shows it refusing to grade.{' '}
             <a href={LINKS.runFromCode}>The README</a> has one more step for Ubuntu.
           </li>
         </ol>
+        <p>
+          <a href="/film">The film</a> takes two minutes and is all in writing too.{' '}
+          <a href={GUIDE}>The guide</a> goes through the app screen by screen.
+        </p>
 
         <h2>Where Presage does the work</h2>
         <table>
@@ -100,6 +105,10 @@ export function Judges() {
 
         <h2>Limits</h2>
         <ul>
+          <li>
+            <b>No live session is on record yet.</b> So far the app has been tested with made-up signals, with
+            one recorded signal, and with the real SDK up to the point where Presage refuses a made-up key.
+          </li>
           <li>It needs light, a person sitting still and about 45 seconds to settle.</li>
           <li>One person and two minutes prove nothing about people in general. The result says so.</li>
           <li>

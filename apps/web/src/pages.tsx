@@ -1,5 +1,6 @@
 import { Terms } from '@within-two/ui';
 import type { ReactNode } from 'react';
+import { Film } from './Film.tsx';
 import { Home } from './Home.tsx';
 import { Judges } from './Judges.tsx';
 import { Shell } from './Shell.tsx';
@@ -27,6 +28,7 @@ const Missing = () => (
 /** Each page by the name of its file. */
 export const PAGES: Record<string, () => ReactNode> = {
   index: Home,
+  film: Film,
   judges: Judges,
   terms: TermsPage,
   404: Missing,

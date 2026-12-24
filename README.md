@@ -4,7 +4,7 @@
 
 You count a relative's breathing for a minute while the camera counts the same minute. Then you tell them you're counting, and do it again. At the end you see whether you were within two breaths, and whether they breathed differently once they knew.
 
-[Count a clip in your browser](https://withintwo.vercel.app) · [Download for Windows](https://github.com/Investorquab/Within-two/releases/latest) · [For judges](https://withintwo.vercel.app/judges)
+[Watch the film](https://withintwo.vercel.app/film) · [Count a clip in your browser](https://withintwo.vercel.app) · [Download for Windows](https://github.com/Investorquab/Within-two/releases/latest) · [For judges](https://withintwo.vercel.app/judges)
 
 ![Two watch faces side by side. The camera counted 17 breaths before the person was told and 14 after. The learner counted 16, within two, and 18, outside two.](apps/web/public/pictures/result.webp)
 
@@ -16,25 +16,27 @@ _The result of a session. The pictures of the app come from its built-in demo, w
 | Live signals | Breathing rate with its confidence, and chest movement, both from the SmartSpectra SDK 3.5.0                        |
 | Runs on      | Windows 10 and 11. On a Mac or Linux, from the code                                                                 |
 | Needs        | A webcam, an adult who says yes, and your own Presage key. Their trial is free and needs no credit card             |
-| Tested by    | 241 unit tests, 32 that drive the app's real window, 8 for the web page, and an [internal audit](docs/audit.md)     |
+| Tested by    | 241 unit tests, 32 that drive the app's real window, 9 for the web page, and an [internal audit](docs/audit.md)     |
 
 [Why](#why-this-exists) · [What it does](#what-it-does) · [How it works](#how-it-works) · [Why it is built this way](#why-it-is-built-this-way) · [Consent and data](#consent-and-data-handling) · [Install](#install-it-on-windows) · [Run from the code](#run-it-from-the-code) · [The code](#the-code) · [Testing](#testing) · [Limits](#limits) · [Sources](#sources) · [Guide](docs/guide.md)
 
 ## See it in five minutes
 
-1. **[Count a clip](https://withintwo.vercel.app)** in your browser. It takes 20 seconds and needs no camera and no key.
-2. **Start the app's demo.** It goes through a whole session with a drawn person and a made-up signal, and says so on every screen. On Windows, [install the app](#install-it-on-windows) and pick the demo on its first screen. From the code, you need [Node.js](https://nodejs.org) 22 or newer:
+1. **[Watch the film](https://withintwo.vercel.app/film).** It's two minutes long, and the same page has all of it in writing.
+2. **[Count a clip](https://withintwo.vercel.app)** in your browser. It takes 20 seconds and needs no camera and no key.
+3. **Start the app's demo.** It goes through a whole session with a drawn person and a made-up signal, and says so on every screen. On Windows, [install the app](#install-it-on-windows) and pick the demo on its first screen. From the code, you need [Node.js](https://nodejs.org) 22 or newer:
 
    ```bash
    npm install
    npm run app:demo:fast
    ```
 
-3. **Look at the integration.** The camera goes into the SDK in [`live.ts`](apps/desktop/src/screens/live.ts), and what comes out is judged in [`camera.ts`](packages/core/src/camera.ts). [All the places](#what-the-app-takes-from-the-sdk) are listed below.
+4. **Look at the integration.** The camera goes into the SDK in [`live.ts`](apps/desktop/src/screens/live.ts), and what comes out is judged in [`camera.ts`](packages/core/src/camera.ts). [All the places](#what-the-app-takes-from-the-sdk) are listed below.
 
 | The challenge asks for         | Where it is                                                                                                                                                                         |
 | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | A live Presage signal          | Two: breathing rate with its confidence, and chest movement. Without them there is no answer key, so there is no app                                                                |
+| A demo video                   | [The film](https://withintwo.vercel.app/film), also as a [file](apps/web/public/film/within-two.mp4), with everything in writing under it                                           |
 | Setup instructions             | [Install](#install-it-on-windows), [run from the code](#run-it-from-the-code) and a [guide](docs/guide.md) for every screen                                                         |
 | Consent and data handling      | [Below](#consent-and-data-handling), on a card in the app before the camera comes on, and in full under Terms and privacy                                                           |
 | No diagnosis or medical claims | It compares two counts of the same minute. It never says whether a rate is high, low or normal, and a [test](apps/desktop/test/words.test.tsx) searches every screen for such words |
@@ -235,7 +237,7 @@ flowchart LR
 | Awkward breathing     | `npm run fuzz -- 500` makes up 4,500 minutes of uneven, shallow, held, noisy and fidgety breathing where the right number is known                                                         |
 | The app's window      | 32 tests press the buttons in the real window: whole sessions, consent, Stop at every step, a crash, a full disk. Each screen has to be readable by a screen reader and fit a small window |
 | The installed program | GitHub builds the installer on Windows, installs it, runs those tests on the installed copy, updates it, uninstalls it and looks at what is left behind                                    |
-| The web page          | 8 tests on a laptop and a phone: the counting, every link, and all of it without a script                                                                                                  |
+| The web page          | 9 tests on a laptop and a phone: the counting, the film and its captions, every link, and all of it without a script                                                                       |
 | Attacks on all of it  | An [internal audit](docs/audit.md): what was tried, what broke, and how it was fixed                                                                                                       |
 
 ```bash

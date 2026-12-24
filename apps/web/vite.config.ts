@@ -10,6 +10,8 @@ export default defineConfig({
     outDir: 'dist',
     emptyOutDir: true,
     assetsInlineLimit: 0,
-    rolldownOptions: { input: ['index', 'judges', 'terms', '404'].map((page) => `${here}/${page}.html`) },
+    rolldownOptions: {
+      input: ['index', 'film', 'judges', 'terms', '404'].map((page) => `${here}/${page}.html`),
+    },
   },
 });

@@ -81,6 +81,9 @@ function TheApp() {
           and count again.
         </p>
         <p>Nobody around? You can do one minute on your own breathing.</p>
+        <p>
+          <a href="/film">Watch the film</a>. It takes two minutes.
+        </p>
       </div>
       <img
         src="/pictures/seats.svg"
@@ -158,6 +161,7 @@ function GetIt() {
           </li>
           <li>an adult who says yes, or just yourself</li>
         </ul>
+        <p>Without them, its first screen has a demo to look around in.</p>
         {RELEASED ? (
           <p className="buttons">
             <a className="button" href={LINKS.installer}>

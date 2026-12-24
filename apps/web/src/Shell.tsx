@@ -19,6 +19,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <a className="wide-only" href="/#get">
             Get the app
           </a>
+          <a href="/film">Film</a>
           <a href="/judges">For judges</a>
         </nav>
       </header>
@@ -26,6 +27,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <footer className="foot">
         <p>Practice, not medical advice. For adults who have said yes.</p>
         <nav aria-label="More">
+          <a href="/film">Film</a>
           <a href="/judges">For judges</a>
           <a href="/terms">Terms and privacy</a>
           <a href={LINKS.code}>Code</a>

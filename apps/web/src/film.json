@@ -1,0 +1,42 @@
+[
+  {
+    "at": 0,
+    "see": "A man sits facing the camera and breathes. Beside him, a watch runs for ten seconds. Then it shows three marks, the wave of his breathing and the number 3.",
+    "say": "Count his breaths for ten seconds. Three. We know, because he's computer-made. But when you practise on a real person, who tells you?"
+  },
+  {
+    "at": 22.9,
+    "see": "The exam's own words, “within plus or minus 2 breaths of evaluator's reading”, beside a watch that gets a mark for every breath of a minute. It ends on 17.",
+    "say": "People who train as nurse aides can be tested on this, for a full minute. In Northern California, they may be two breaths out, no more."
+  },
+  {
+    "at": 33.4,
+    "see": "Two people at a table, seen from above. One has two fingers on the other's wrist, and the laptop's camera sees the other's chest. Then the card the person on camera reads, with the buttons “I'm 18 or over and I agree” and “No thanks”.",
+    "say": "Within Two tells you how close you were. You count, and a webcam counts the same minute. The person on camera reads their own card first, and can say no."
+  },
+  {
+    "at": 46.7,
+    "see": "A study with 82 volunteers: about two breaths a minute slower once they'd been told. The app's first minute, which only says “Fingers on the wrist”. The table again, with the sentence the learner says. Then the result: two watches fill with marks, and end on 17 and 14.",
+    "say": "People tend to breathe slower once they know they're being counted. So the first minute isn't announced. They've agreed to that. Then you say it. “I'm going to count your breathing for one minute.” Seventeen breaths before. Fourteen after."
+  },
+  {
+    "at": 68.5,
+    "see": "The app on your own: a red line draws the chest's movement round the watch. Four lines of live.ts, the file that connects the SDK. Then a finished minute with a mark for every wave, and Presage's own rate beside it: 16.9 a minute, against 17 marks.",
+    "say": "On your own, you see the signal live. This is the demo, so here it's made up. With a Presage key, that line is your own chest. The webcam goes into Presage's SmartSpectra SDK. The movement of the chest and a breathing rate come out. The app marks every wave. Presage's rate is the second opinion. Only when the two agree do you get a grade."
+  },
+  {
+    "at": 96.7,
+    "see": "The app says “No grade this time” and gives the reason: the camera wasn't sure enough, and a light in front and a plain, light top usually help.",
+    "say": "And when the camera can't see well enough, it doesn't guess. You get a reason instead."
+  },
+  {
+    "at": 103.8,
+    "see": "“Watch it back”: the video runs inside the watch while the marks appear. Then “The video is gone”, and a note: sent to Presage are the breathing rate and the chest movement, and not the video, pictures, sound or names.",
+    "say": "Afterwards you check the camera's work yourselves, breath by breath. When you finish, the video is gone. It's never saved, and never sent. The breathing numbers do go to Presage, and the card says so."
+  },
+  {
+    "at": 119.1,
+    "see": "The web page, where a drawn person breathes inside a watch. Then the addresses of the page and the code.",
+    "say": "You can try the counting right now, in your browser, without a camera. Can you count someone's breathing?"
+  }
+]

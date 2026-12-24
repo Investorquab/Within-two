@@ -122,7 +122,7 @@ for (const [size, options] of Object.entries(SIZES)) {
   });
 
   test(`every page reads well on ${size}`, async ({ browser }) => {
-    for (const at of ['/', '/judges', '/terms']) {
+    for (const at of ['/', '/film', '/judges', '/terms']) {
       const { page, problems } = await visit(browser, at, options);
       await page.locator('footer').scrollIntoViewIfNeeded();
       await readable(page, at);
@@ -154,7 +154,7 @@ test('stands still for people who asked for less motion', async ({ browser }) =>
 test('reads without any script, and every link inside it goes somewhere', async ({ browser }) => {
   const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
   const inside = new Set<string>();
-  for (const at of ['/', '/judges', '/terms']) {
+  for (const at of ['/', '/film', '/judges', '/terms']) {
     await page.goto(new URL(at, site.address).href);
     await expect(page.locator('h1')).toBeVisible();
     for (const link of await page.locator('a').all()) {
@@ -169,6 +169,25 @@ test('reads without any script, and every link inside it goes somewhere', async 
     const { hash } = new URL(to);
     if (hash) await expect(page.locator(hash), to).toHaveCount(1);
   }
+});
+
+test('the film plays, and its captions say what the page says', async ({ browser }) => {
+  const page = await browser.newPage();
+  await page.goto(`${site.address}film`);
+  const film = page.locator('video');
+  const captions = await film.evaluate(async (element: HTMLVideoElement) => {
+    const { track } = element.querySelector('track') as HTMLTrackElement;
+    track.mode = 'hidden';
+    element.muted = true;
+    await element.play();
+    while (!track.cues?.length) await new Promise((soon) => setTimeout(soon, 50));
+    return [...track.cues].map((cue) => (cue as VTTCue).text).join(' ');
+  });
+  await expect
+    .poll(() => film.evaluate((element: HTMLVideoElement) => element.currentTime))
+    .toBeGreaterThan(0.5);
+  const heard = await page.locator('td[data-is="You hear"]').allTextContents();
+  expect(captions.replaceAll('’', "'")).toBe(heard.join(' '));
 });
 
 test('says so when there is no such page', async ({ browser }) => {
