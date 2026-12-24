@@ -18,6 +18,38 @@ describe('finding breaths in the chest wave', () => {
     expect(found.filter((at) => at > 4 && at < 50)).toHaveLength(12);
   });
 
+  /** Breaths with a pause after each, so that a chest can also lie still. The top and the depth of each. */
+  const humps = (breaths: [top: number, deep: number][], drift = 0): [number, number][] =>
+    Array.from({ length: 60 * 30 }, (_, i) => {
+      const at = i / 30;
+      const heights = breaths.map(([top, deep]) => {
+        const away = Math.min(1, Math.abs(at - top) / 1.7);
+        return (deep * (1 + Math.cos(Math.PI * away))) / 2;
+      });
+      return [at, Math.max(...heights) + drift * at + 0.01 * Math.sin(7 * at)];
+    });
+
+  it('finds the shallow breaths between deep ones', () => {
+    const depths = [1, 0.9, 1.1, 1, 0.22, 1, 1.2, 1, 0.9, 0.25, 0.2, 1.1, 1, 1];
+    const breaths = depths.map((deep, i): [number, number] => [3 + 4 * i, deep]);
+    const found = breathTops(humps(breaths));
+    expect(found.map(Math.round)).toEqual(breaths.map(([top]) => top));
+  });
+
+  it.each([0, -0.03])(
+    "gives nobody a breath they didn't take while they hold it, with a drift of %s",
+    (drift) => {
+      const tops = [3, 8, 13, 18, 30, 35, 40, 45, 57];
+      const found = breathTops(
+        humps(
+          tops.map((top) => [top, 1]),
+          drift,
+        ),
+      );
+      expect(found.map(Math.round)).toEqual(tops);
+    },
+  );
+
   it('works on any scale, because the wave has no unit', () => {
     const tops = every(4);
     expect(breathTops(wave(tops, { size: 0.002 }))).toHaveLength(breathTops(wave(tops)).length);

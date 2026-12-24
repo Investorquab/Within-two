@@ -22,10 +22,10 @@ describe('a real recording', () => {
     expect(minutes.filter(({ unclear }) => unclear === 'unsure')).toHaveLength(5);
   });
 
-  it('gets a count that is at most one away from counting the waves by eye', () => {
+  it('gets the same count as the waves seen by eye, the shallow one after 13 seconds too', () => {
     for (const { second, breaths } of graded) {
       const seen = BY_EYE.filter((at) => at >= second && at < second + 60).length;
-      expect(Math.abs(breaths.length - seen), `from second ${second}`).toBeLessThanOrEqual(1);
+      expect(breaths, `from second ${second}`).toHaveLength(seen);
     }
   });
 });

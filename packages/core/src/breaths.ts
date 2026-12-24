@@ -6,12 +6,11 @@ const FPS = 30;
 const SWING = 0.3;
 /** Two breaths can't be closer than this many seconds. */
 const MIN_GAP = 1.4;
+/** A gap this many times the usual one has probably lost a breath, and gets a second look. */
+const LONG = 1.66;
 
 /**
  * The top of every wave in the chest's movement, in seconds. There is one for each breath.
- *
- * One breath is one rise and one fall, so a top only counts once the chest has both risen and
- * fallen far enough, measured against how far it moved in the ten seconds either side.
  *
  * With some cameras the SDK's wave comes out upside down, and a top is then the end of a breath out.
  * That doesn't change how many there are, but nothing on screen may say where in a breath a mark sits.
@@ -21,17 +20,28 @@ export function breathTops(trace: Point[]): number[] {
   const last = trace.at(-1);
   if (!first || !last || last[0] - first[0] < 5) return [];
 
-  const wave = level(smooth(evenly(trace), 0.5 * FPS));
+  const calm = smooth(evenly(trace), 0.5 * FPS);
+  const wave = level(calm);
   const swing = recentSwing(wave);
+  const clear = tops(wave, swing, SWING);
+  // Taking out the drift leaves a hump where somebody held their breath, so this looks at the wave before that.
+  const faint = tops(calm, swing, SWING / 2);
+  return [...clear, ...missed(clear, faint)].sort((a, b) => a - b).map((i) => first[0] + i / FPS);
+}
 
-  const tops: number[] = [];
+/**
+ * Where the tops are. One breath is one rise and one fall, so a top only counts once the chest has both
+ * risen and fallen far enough, measured against how far it moved in the ten seconds either side.
+ */
+function tops(wave: number[], swing: number[], share: number): number[] {
+  const found: number[] = [];
   let rising = false;
   let low = wave[0] as number;
   let high = low;
   let highAt = 0;
   for (let i = 0; i < wave.length; i++) {
     const v = wave[i] as number;
-    const enough = SWING * (swing[i] as number);
+    const enough = share * (swing[i] as number);
     if (!rising) {
       if (v < low) low = v;
       if (v > low + enough) {
@@ -46,14 +56,31 @@ export function breathTops(trace: Point[]): number[] {
         highAt = i;
       }
       if (v < high - enough) {
-        const at = first[0] + highAt / FPS;
-        if (at - (tops.at(-1) ?? Number.NEGATIVE_INFINITY) >= MIN_GAP) tops.push(at);
+        if (highAt - (found.at(-1) ?? Number.NEGATIVE_INFINITY) >= MIN_GAP * FPS) found.push(highAt);
         rising = false;
         low = v;
       }
     }
   }
-  return tops;
+  return found;
+}
+
+/**
+ * Breaths too shallow to stand out next to a deep one. Heart beat detectors have the same problem, and
+ * this is their answer (Pan and Tompkins, 1985): where a gap is much longer than usual, look again with
+ * half the threshold. What turns up only counts if it fills the gap at the usual pace, so that nobody
+ * who holds their breath is given breaths they didn't take.
+ */
+function missed(clear: number[], faint: number[]): number[] {
+  const gaps = clear.slice(1).map((at, i) => at - (clear[i] as number));
+  return gaps.flatMap((gap, i) => {
+    const near = gaps.slice(Math.max(0, i - 4), i + 5).sort((a, b) => a - b);
+    const usual = near[(near.length - 1) >> 1] as number;
+    if (gap < LONG * usual) return [];
+    const from = (clear[i] as number) + usual / 2;
+    const inside = faint.filter((at) => at > from && at < from + gap - usual);
+    return inside.length === Math.round(gap / usual) - 1 ? inside : [];
+  });
 }
 
 /** Points a second in a line that is only looked at. */
