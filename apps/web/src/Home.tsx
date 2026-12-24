@@ -183,7 +183,7 @@ function GetIt() {
           The app isn't signed, because a certificate costs money. Windows shows “Windows protected your PC”.
           Choose <b>More info</b>, then <b>Run anyway</b>.
         </p>
-        <h3>On a Mac or Linux</h3>
+        <h3>On Linux or a Mac with Apple silicon</h3>
         <p>
           There's no installer, but it <a href={LINKS.runFromCode}>runs from the code</a>.
         </p>

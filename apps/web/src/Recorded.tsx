@@ -74,7 +74,7 @@ export function Minute({
             <dd>{rate?.toFixed(1)}</dd>
           </div>
           <div>
-            <dt>How sure Presage was, out of 100</dt>
+            <dt>How sure Presage was (75 of 100 needed)</dt>
             <dd>
               {Math.min(...sure)} to {Math.max(...sure)}
             </dd>

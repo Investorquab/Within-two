@@ -135,7 +135,8 @@ export function Judges() {
             who knew with people who didn't, so being told may change less here.
           </li>
           <li>
-            The installer is for Windows and isn't signed. On a Mac or Linux the app runs from the code.
+            The installer is for Windows and isn't signed. On Linux or a Mac with Apple silicon the app runs
+            from the code.
           </li>
           <li>
             It's for practice. Presage's terms and the app's own both rule out using it to grade students.
