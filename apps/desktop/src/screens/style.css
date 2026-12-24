@@ -337,24 +337,15 @@ select {
 .result aside p {
   font-size: clamp(15px, 1.3vw, 20px);
 }
-.watch-top,
-.watch-bottom {
+.watch-top {
   position: absolute;
   z-index: 1;
   left: 0;
-}
-.watch-top {
   top: 0;
   width: calc(var(--tuck) + var(--dial-size) * 0.13);
 }
 .watch-top h2 {
   white-space: nowrap;
-}
-.watch-bottom {
-  bottom: 0;
-}
-.watch .dial-number {
-  font-size: calc(var(--dial-size) * 0.29);
 }
 .watch p.dial-text,
 .watch .dial-text p {
@@ -371,17 +362,27 @@ select {
   max-width: 12.5em;
   text-wrap: balance;
 }
-.watch .yours {
-  font-size: calc(var(--dial-size) * 0.14);
-  font-weight: 800;
-  line-height: 0.95;
-  padding-top: 0.14em;
-}
-.verdict {
-  font-weight: 800;
+.watch .verdict {
+  font-size: max(13px, var(--dial-size) * 0.052);
+  line-height: 1.25;
+  margin-top: calc(var(--dial-size) * 0.02);
 }
 .verdict-outside {
   color: var(--outside);
+}
+/* The colour the first watch has over its first 15 seconds */
+.result aside .shortcut {
+  font-size: clamp(17px, 1.45vw, 25px);
+  white-space: nowrap;
+}
+.shortcut::before {
+  content: "";
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-right: 0.35em;
+  border-radius: 2px;
+  background: var(--band);
 }
 .result aside {
   margin-top: 3.4vh;

@@ -242,6 +242,9 @@ describe('the result', () => {
     const alone = (camera: CameraCount, yours: number | null) =>
       result(view('result', 1, { seen: [camera] }, { kind: 'yourself', minutes: [{ start: 100, yours }] }));
     expect(alone(seen(17), 16)).toContain('An exam for nurse aides allows two breaths either way.');
+    expect(alone(seen(17), 16)).not.toContain('The camera can be a breath out itself.');
+    expect(alone(seen(17), 14)).toContain('Too close to call');
+    expect(alone(seen(17), 14)).toContain('The camera can be a breath out itself.');
     expect(alone(seen(17), null)).toContain('Watch it back and count along with the marks');
     expect(alone(seen(4, 'dropped'), 16)).toContain("there's nothing to check your number against");
   });

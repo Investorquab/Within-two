@@ -1,4 +1,5 @@
 import {
+  apartInWords,
   type CameraCount,
   change,
   grade,
@@ -9,7 +10,7 @@ import {
   VERDICT,
   WHY_UNCLEAR,
 } from '@within-two/core';
-import { Dial, lessMotion, useSeconds } from '@within-two/ui';
+import { Dial, lessMotion, Tally, useSeconds } from '@within-two/ui';
 import { useState } from 'react';
 import type { View } from './sitting.ts';
 
@@ -50,7 +51,8 @@ export function Result({ view, revealed, onRevealed, onReplay }: Props) {
 
   const alone = kind === 'yourself';
   const by = second ? change(first, second) : null;
-  const title = alone ? ownHeadline(grade(minutes[0]?.yours ?? null, first)) : headline(by);
+  const own = grade(minutes[0]?.yours ?? null, first);
+  const title = alone ? ownHeadline(own) : headline(by);
   const note = !alone
     ? by === null
       ? "One of the minutes wasn't clear enough, so the two can't be compared."
@@ -59,7 +61,11 @@ export function Result({ view, revealed, onRevealed, onReplay }: Props) {
       ? "The camera wasn't sure, so there's nothing to check your number against."
       : minutes[0]?.yours === null
         ? 'You lost count. Watch it back and count along with the marks, then have another go.'
-        : 'An exam for nurse aides allows two breaths either way.';
+        : `An exam for nurse aides allows two breaths either way.${
+            own.verdict === 'only just' || own.verdict === 'too close'
+              ? ' The camera can be a breath out itself.'
+              : ''
+          }`;
   const filled = (index: number): number => {
     const from = index ? (turns[0] ?? 0) : 0;
     if (done) return 1;
@@ -92,7 +98,7 @@ export function Result({ view, revealed, onRevealed, onReplay }: Props) {
       <aside data-shown={done}>
         {!first.unclear && (
           <>
-            <h2>The shortcut</h2>
+            <h2 className="shortcut">The shortcut</h2>
             <p>{aboutShortcut(first.breaths)}</p>
           </>
         )}
@@ -114,11 +120,14 @@ interface WatchProps {
   shortcut?: boolean;
 }
 
-/** One minute as a watch, a mark at every breath, beside what the learner counted. */
+/**
+ * One minute as a watch, a mark at every breath. The learner's number is there from the start, and the
+ * camera's climbs towards it.
+ */
 function Watch({ title, text, minute, seen, filled, shortcut }: WatchProps) {
   const to = 60 * Math.min(1, Math.max(0, filled));
   const yours = minute.yours ?? null;
-  const { verdict } = grade(yours, seen);
+  const { verdict, apart } = grade(yours, seen);
   const complete = filled >= 1;
   return (
     <section className="watch">
@@ -130,9 +139,10 @@ function Watch({ title, text, minute, seen, filled, shortcut }: WatchProps) {
         <Dial label="No count from the camera for this minute" marks={[]}>
           <div className="dial-text" data-shown={complete}>
             <p>
-              <b>Not clear enough</b>
+              <b>{VERDICT[verdict]}</b>
             </p>
             <p>{WHY_UNCLEAR[seen.unclear]}</p>
+            <p>{yours === null ? 'You lost count.' : `You counted ${yours}.`}</p>
           </div>
         </Dial>
       ) : (
@@ -142,19 +152,18 @@ function Watch({ title, text, minute, seen, filled, shortcut }: WatchProps) {
           shownTo={to}
           shortcut={shortcut}
         >
-          {filled > 0 && (
-            <>
-              <p className="dial-number">{seen.breaths.filter((mark) => mark <= to).length}</p>
-              <p>by the camera</p>
-            </>
-          )}
+          <Tally
+            yours={yours}
+            name="Camera"
+            count={filled > 0 ? seen.breaths.filter((mark) => mark <= to).length : null}
+          />
+          <p className={verdict === 'outside' ? 'verdict verdict-outside' : 'verdict'} data-shown={complete}>
+            <b>{apart === null ? 'You lost count' : apartInWords(apart)}</b>
+            <br />
+            {VERDICT[verdict]}
+          </p>
         </Dial>
       )}
-      <div className="watch-bottom" data-shown={complete}>
-        <p>{yours === null ? 'You lost count' : 'You counted'}</p>
-        {yours !== null && <p className="yours">{yours}</p>}
-        <p className={verdict === 'outside' ? 'verdict verdict-outside' : 'verdict'}>{VERDICT[verdict]}</p>
-      </div>
     </section>
   );
 }

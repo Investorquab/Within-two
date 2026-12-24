@@ -57,7 +57,7 @@ test('two minutes, from the first screen to keeping the numbers', async () => {
   await expect(page.getByText('Camera off')).toHaveCount(0);
   await expect(button(page, 'Watch it back')).toBeEnabled();
   await inspect(page, 'result');
-  const [first] = await page.locator('.dial-number').allInnerTexts();
+  const [first] = await page.locator('[data-count]').allInnerTexts();
 
   await button(page, 'Watch it back').click();
   await title(page, 'Watch it back');
@@ -390,7 +390,7 @@ test('gives no grade when the camera is unsure', async () => {
   await page.getByLabel('Your count').fill('16');
   await button(page, 'See how you did').click();
   await title(page, 'No comparison this time');
-  await expect(page.getByText('Not clear enough')).toHaveCount(2);
+  await expect(page.getByText('No grade', { exact: true })).toHaveCount(2);
   await inspect(page, 'result without a grade');
   await button(page, 'Watch it back').click();
   await expect(page.getByText("This minute wasn't clear enough, so nothing is marked.")).toBeVisible();
