@@ -4,7 +4,7 @@ import { prerender } from '../src/prerender.tsx';
 
 /** Words that would turn practice into a health claim, or into a verdict on a person. */
 const CLAIMS =
-  /diagnos|disease|symptom|patient|healthy|normal|too (fast|slow)\b|\bpass(ed)?\b|\bfail|score|accura|clinical|proven/i;
+  /diagnos|disease|symptom|patient|healthy|normal|\b(high|low)\b|too (fast|slow)\b|\bpass(ed)?\b|\bfail|score|accura|clinical|proven/i;
 const DENIAL = /\b(no|not|never|doesn't|don't)\b/i;
 
 const sentences = (html: string): string[] =>

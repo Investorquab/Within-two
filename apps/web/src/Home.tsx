@@ -23,18 +23,19 @@ function Why() {
         <h2>Why two breaths matter</h2>
         <p>
           The <a href={LINKS.handbook}>exam handbook</a> for nurse aides in Northern California asks for a
-          full minute, and a number “within plus or minus 2 breaths of evaluator's reading”. There are two
-          easy ways to lose that many.
+          full minute, and a number “within plus or minus 2 breaths of evaluator's reading”. In a{' '}
+          <a href={LINKS.study}>2018 study of 82 volunteers</a>, two things moved the number by about that
+          much.
         </p>
         <p>
-          In a <a href={LINKS.study}>2018 study of 82 volunteers</a>, people who were told their breathing
-          would be counted breathed about two breaths a minute slower than people who weren't. And counting
-          for 15 seconds, then multiplying by four, came out about two too low.
+          One is a shortcut. Counting for 15 seconds and multiplying by four came out about two short. The
+          other is the person. Those who were told that their breathing would be counted breathed about two
+          breaths a minute slower, so even a perfect count missed how they'd been breathing.
         </p>
         <p>
-          So a <a href={LINKS.textbook}>textbook for care assistants</a> says to count right after the pulse,
-          with your fingers still on the wrist, so the person isn't aware of it. The exam has you explain
-          first, “for testing purposes”.
+          That's why a <a href={LINKS.textbook}>textbook for care assistants</a> says to count right after the
+          pulse, with your fingers still on the wrist, so the person isn't aware of it. The exam has you
+          explain first, “for testing purposes”.
         </p>
       </div>
       <Allowance />
@@ -42,26 +43,28 @@ function Why() {
   );
 }
 
-/** How far the number moves, against what the exam allows. The positions are in the style sheet. */
+/** How far the number moves, and what the exam allows for a count. The positions are in the style sheet. */
 function Allowance() {
   return (
     <figure className="allowance">
       <figcaption>
-        <b>Each one costs about two breaths</b>
+        <b>Each one moves the number by about two</b>
         Average difference, in breaths a minute
       </figcaption>
       <div className="allowance-plot">
-        <p className="allowance-band">The exam allows two either way</p>
         <p className="allowance-row allowance-told">
-          Being told <b>−2.1</b>
+          Told first, people breathe slower <b>−2.1</b>
         </p>
-        <p className="allowance-row allowance-short">
-          15 seconds, times four <b>−2.2</b>
-        </p>
+        <div className="allowance-count">
+          <p className="allowance-band">The exam allows a count to be two out</p>
+          <p className="allowance-row allowance-short">
+            15 seconds, times four <b>−2.2</b>
+          </p>
+        </div>
         <ol aria-hidden="true">
           <li>−2</li>
           <li>−1</li>
-          <li>right</li>
+          <li>0</li>
           <li>+1</li>
           <li>+2</li>
         </ol>
