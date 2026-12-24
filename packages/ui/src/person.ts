@@ -16,9 +16,11 @@ const svg = (inside: string, view = '-389 -60 1778 1000') =>
 const BLUR =
   '<filter id="b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="14"/></filter>';
 
-const HEAD = svg(`<defs>${BLUR}</defs>
-  <path d="M404,60C404,170 396,214 372,244C430,330 570,330 628,244C604,214 596,170 596,60Z" fill="${SKIN}"/>
-  <path d="M404,110C440,190 560,190 596,110L598,170C560,236 440,236 402,170Z" fill="${SHADE}" opacity=".75" filter="url(#b)"/>
+const NECK = 'M404,60C404,150 402,200 396,236C430,330 570,330 604,236C598,200 596,150 596,60Z';
+
+const HEAD = svg(`<defs>${BLUR}<clipPath id="n"><path d="${NECK}"/></clipPath></defs>
+  <path d="${NECK}" fill="${SKIN}"/>
+  <g clip-path="url(#n)"><path d="M404,110C440,190 560,190 596,110L598,170C560,236 440,236 402,170Z" fill="${SHADE}" opacity=".75" filter="url(#b)"/></g>
   <path d="M330,-300C326,10 392,150 500,150C608,150 674,10 670,-300Z" fill="${SKIN}"/>
   <path d="M452,36C480,52 520,52 548,36" fill="none" stroke="${SHADE}" stroke-width="9" stroke-linecap="round"/>`);
 
