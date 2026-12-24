@@ -177,7 +177,7 @@ it('runs two minutes from start to finish', () => {
   expect(sitting.view().seen).toHaveLength(1);
   pass(4);
 
-  const { seen, takes } = sitting.view();
+  const { seen, takes, waves } = sitting.view();
   expect(seen.map(({ breaths, unclear }) => [breaths.length, unclear])).toEqual([
     [15, null],
     [12, null],
@@ -185,8 +185,76 @@ it('runs two minutes from start to finish', () => {
   expect(takes).toHaveLength(2);
   expect(rings).toEqual([2, 2]);
 
+  // Ten points a second.
+  expect(waves).toHaveLength(2);
+  for (const wave of waves) expect(Math.abs(wave.length - 600)).toBeLessThanOrEqual(1);
+
   sitting.act({ do: 'finish' });
   expect(sitting.view().takes).toEqual([]);
+  expect(sitting.view().waves).toEqual([]);
+});
+
+describe('the live line', () => {
+  const live = () => sitting.view().live;
+
+  it('is there before a minute on your own, and gone while you count', () => {
+    sit('yourself');
+    expect(live()).toEqual([]);
+    agree();
+    pass(12);
+    // One point every tenth of a second, up to now. Highest and lowest once in every 4 second breath.
+    expect(live().length).toBeGreaterThan(110);
+    expect(live().at(-1)?.[0]).toBeGreaterThan(11.7);
+    expect(Math.max(...live().map(([, height]) => height))).toBeCloseTo(1, 1);
+    pass(60);
+    // Not so long that its end is drawn over by its beginning.
+    const [first, last] = [live()[0]?.[0] ?? 0, live().at(-1)?.[0] ?? 0];
+    expect(last - first).toBeGreaterThan(48);
+    expect(last - first).toBeLessThan(51);
+    sitting.start();
+    expect(step()).toBe('minute');
+    pass(30);
+    expect(live()).toEqual([]);
+    pass(40);
+    expect(step()).toBe('count');
+    expect(live()).toEqual([]);
+  });
+
+  it('never shows a person on camera what is being measured', () => {
+    sit('someone');
+    agree();
+    const during: string[] = [];
+    const watch = (seconds: number) => {
+      for (let i = 0; i < seconds; i++) {
+        pass(1);
+        during.push(step());
+        expect(live()).toEqual([]);
+      }
+    };
+    watch(20);
+    sitting.start();
+    watch(62);
+    type(15);
+    watch(20);
+    sitting.start();
+    watch(62);
+    type(12);
+    watch(5);
+    expect([...new Set(during)]).toEqual(['check', 'minute', 'count', 'tell', 'result']);
+  });
+
+  it('goes away with the signal, and begins again instead of guessing what was in between', () => {
+    sit('yourself');
+    agree();
+    pass(20);
+    person.framing = 'no face';
+    pass(3);
+    expect(live()).toEqual([]);
+    person.framing = 'ok';
+    pass(5);
+    expect(live()[0]?.[0]).toBeGreaterThan(22.9);
+    expect(live().length).toBeGreaterThan(40);
+  });
 });
 
 it('turns the camera off once the last minute is counted, before the result is read', () => {

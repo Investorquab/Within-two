@@ -42,28 +42,30 @@ function view(step: Step, minutes: number, more: Partial<View> = {}, session: Pa
     trouble: null,
     ready: 'clear',
     waitingSince: 100,
+    live: [],
     seen: [],
+    waves: [],
     takes: [],
     ...more,
   };
 }
 
-const show = (v: View) =>
-  words(
-    <SittingScreen
-      view={v}
-      demo={false}
-      speed={1}
-      act={nothing}
-      onStart={nothing}
-      onRetry={nothing}
-      onHome={nothing}
-      onChangeKey={nothing}
-      onOpen={nothing}
-      onKeep={nothing}
-      notKept={false}
-    />,
-  );
+const screen = (v: View) => (
+  <SittingScreen
+    view={v}
+    demo={false}
+    speed={1}
+    act={nothing}
+    onStart={nothing}
+    onRetry={nothing}
+    onHome={nothing}
+    onChangeKey={nothing}
+    onOpen={nothing}
+    onKeep={nothing}
+    notKept={false}
+  />
+);
+const show = (v: View) => words(screen(v));
 
 /** Every screen the person in the chair can see before the first count is typed in. */
 const beforeTelling: [string, View][] = [
@@ -91,6 +93,34 @@ describe('nothing gives the first minute away', () => {
 
   it('and the telling comes before the second', () => {
     expect(show(view('tell', 1))).toContain("I'm going to count your breathing for one minute.");
+  });
+});
+
+describe('the live line', () => {
+  const line = (kind: 'someone' | 'yourself') =>
+    renderToStaticMarkup(
+      screen(
+        view(
+          'check',
+          0,
+          {
+            live: [
+              [1, 0],
+              [2, 1],
+              [3, 0],
+            ],
+          },
+          { kind },
+        ),
+      ),
+    );
+  it('is drawn for somebody on their own, with a word about it', () => {
+    expect(line('yourself')).toContain('dial-wave');
+    expect(line('yourself')).toContain('The red line is your breathing, live.');
+  });
+  it('is not drawn with somebody else on camera, whatever the session says', () => {
+    expect(line('someone')).not.toContain('dial-wave');
+    expect(line('someone')).not.toContain('red line');
   });
 });
 

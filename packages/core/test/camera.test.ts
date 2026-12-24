@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { breathTops, cameraCount, SignalLog } from '../src/index.ts';
+import { breathTops, cameraCount, chestLine, SignalLog } from '../src/index.ts';
 import { every, rates, steady, wave } from './wave.ts';
 
 describe('finding breaths in the chest wave', () => {
@@ -26,6 +26,62 @@ describe('finding breaths in the chest wave', () => {
   it('finds nothing in a few seconds of signal', () => {
     expect(breathTops(wave(every(4), { to: 4 }))).toEqual([]);
     expect(breathTops([])).toEqual([]);
+  });
+});
+
+describe('the line to look at', () => {
+  const minute = (tops: number[], more = {}) => chestLine(wave(tops, more), 30, 90);
+  const highest = (line: [number, number][], near: number) =>
+    line.filter(([at]) => Math.abs(at - near) < 1.5).reduce((a, b) => (b[1] > a[1] ? b : a));
+
+  it('covers the minute and nothing else, from 0 at the lowest to 1 at the highest', () => {
+    const line = minute(every(4));
+    // Ten a second, with both ends.
+    expect(line).toHaveLength(601);
+    expect(line[0]?.[0]).toBeCloseTo(0, 1);
+    expect(line.at(-1)?.[0]).toBeCloseTo(60, 0);
+    const heights = line.map(([, height]) => height);
+    expect(Math.min(...heights)).toBeCloseTo(0, 1);
+    expect(Math.max(...heights)).toBeCloseTo(1, 1);
+  });
+
+  it('is highest where the marks are', () => {
+    const signal = { trace: wave(every(4), { noise: 0.2, drift: 0.05 }), rates: rates(15) };
+    const line = chestLine(signal.trace, 30, 90);
+    const { breaths } = cameraCount(signal, 30);
+    expect(breaths).toHaveLength(15);
+    for (const at of breaths) expect(Math.abs(highest(line, at)[0] - at)).toBeLessThan(0.11);
+  });
+
+  it('is not flattened by one big sigh, which stays inside the watch', () => {
+    const trace = wave(every(4)).map(([at, height]): [number, number] => [
+      at,
+      at > 59 && at < 63 ? 6 * height : height,
+    ]);
+    const line = chestLine(trace, 30, 90);
+    expect(highest(line, 15)[1] - Math.min(...line.map(([, height]) => height))).toBeGreaterThan(0.6);
+    expect(line.every(([, height]) => height >= -0.2 && height <= 1.2)).toBe(true);
+  });
+
+  it('is as tall at its newest end as anywhere else while it is live', () => {
+    const trace = wave(every(4), { to: 61 });
+    const newest = chestLine(trace, 20, 61, true).at(-1);
+    // The chest is at its highest at second 61.
+    expect(newest?.[0]).toBeCloseTo(41, 0);
+    expect(newest?.[1]).toBeGreaterThan(0.9);
+  });
+
+  it('is empty without a signal', () => {
+    expect(chestLine([], 30, 90)).toEqual([]);
+    expect(chestLine(wave(every(4), { to: 20 }), 30, 90)).toEqual([]);
+    expect(chestLine([[31, 5]], 30, 90)).toEqual([]);
+    // A chest that doesn't move is a flat line, not a division by zero.
+    const still = chestLine(
+      wave(every(4)).map(([at]) => [at, 3]),
+      30,
+      90,
+    );
+    expect(still.every(([, height]) => height === 0)).toBe(true);
   });
 });
 

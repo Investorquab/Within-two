@@ -22,7 +22,7 @@ const LONGEST_HOLE = 1.5;
 export type Unclear = 'dropped' | 'unsure' | 'disagree';
 
 export interface CameraCount {
-  /** Seconds from the start of the minute to the top of each breath. */
+  /** Seconds from the start of the minute to each mark. There is one for every breath. */
   breaths: number[];
   /** Presage's own rate over the minute, or null if it was never sure. */
   rate: number | null;

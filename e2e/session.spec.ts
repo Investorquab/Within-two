@@ -30,6 +30,8 @@ test('two minutes, from the first screen to keeping the numbers', async () => {
   await expect(page.getByText('Measuring', { exact: true })).toBeVisible();
   await inspect(page, 'check');
   expect(await page.innerText('body')).not.toMatch(GIVES_AWAY);
+  // A line that moves with their chest would give it away as well.
+  await expect(page.locator('.dial-wave')).toHaveCount(0);
   await button(page, 'Fingers in place').click();
   await title(page, 'What did you get?');
   await expect(page.getByLabel('Your count')).toBeFocused();
@@ -65,6 +67,7 @@ test('two minutes, from the first screen to keeping the numbers', async () => {
   // Both videos exist now, and no piece of them is on the disk. A recording starts with these four bytes.
   expect(holding(folder, Buffer.from([0x1a, 0x45, 0xdf, 0xa3]))).toEqual([]);
   await expect(page.locator('.dial-mark')).toHaveCount(Number(first));
+  await expect(page.locator('.dial-wave')).toBeVisible();
   await page.getByRole('slider', { name: 'Second' }).fill('30');
   const half = await page.locator('.dial-mark').count();
   expect(half).toBeGreaterThan(5);
@@ -148,7 +151,15 @@ test('one minute on your own, with nothing kept', async () => {
   app = await open({ speed: 12 });
   const { page, folder } = app;
   await sitDown(page, 'yourself');
+  await expect(page.getByText('The red line is your breathing, live.')).toBeVisible();
+  await expect(button(page, 'Start the minute')).toBeEnabled();
+  const line = () => page.locator('.dial-wave').getAttribute('d');
+  const before = await line();
+  await expect.poll(line).not.toBe(before);
+  await inspect(page, 'check on your own');
   await button(page, 'Start the minute').click();
+  await title(page, 'Count in your head');
+  await expect(page.locator('.dial-wave')).toHaveCount(0);
   await button(page, 'I lost count').click();
   await title(page, 'No grade this time');
   await expect(page.getByText('Watch it back and count along with the marks')).toBeVisible();

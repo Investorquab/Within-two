@@ -7,7 +7,7 @@ import type { View } from './sitting.ts';
 /** The minute's video inside the watch, with a mark at every breath as it goes by. */
 export function Replay({ view, speed, onBack }: { view: View; speed: number; onBack: () => void }) {
   const [which, setWhich] = useState(0);
-  const { session, seen, takes } = view;
+  const { session, seen, waves, takes } = view;
   const minute = session.minutes[which];
   const camera = seen[which];
   const player = usePlayer(takes[which] ?? null, speed);
@@ -24,7 +24,7 @@ export function Replay({ view, speed, onBack }: { view: View; speed: number; onB
         <p className="lead">
           {camera.unclear
             ? "This minute wasn't clear enough, so nothing is marked."
-            : 'A mark goes on the rim at the top of every breath. See if you agree.'}
+            : 'The red line is the chest moving, as Presage measured it. Every breath gets one mark. See if you agree.'}
         </p>
         {names.length > 0 && (
           <fieldset className="choice" aria-label="Which minute">
@@ -45,6 +45,7 @@ export function Replay({ view, speed, onBack }: { view: View; speed: number; onB
         label={`Second ${Math.floor(player.at)} of 60, ${so} breaths so far`}
         at={player.at}
         marks={camera.unclear ? undefined : camera.breaths}
+        wave={camera.unclear ? undefined : waves[which]}
         shownTo={player.at}
       >
         {takes[which] ? (

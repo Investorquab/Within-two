@@ -228,7 +228,7 @@ function Waiting({
   onChangeKey,
   onOpen,
 }: SittingProps & { button: string; children: ReactNode }) {
-  const { session, picture, framing, trouble, ready, waitingSince, now } = view;
+  const { session, picture, framing, trouble, ready, waitingSince, now, live } = view;
   const waited = now - waitingSince;
   const help = trouble && HELP[trouble.what];
   const alone = session.kind === 'yourself';
@@ -278,7 +278,9 @@ function Waiting({
         label={
           help ? 'The camera is off' : ready === 'clear' ? 'The picture is clear' : 'The camera is settling'
         }
-        at={help || ready === 'clear' ? 0 : waited % 60}
+        at={help || (ready === 'clear' && !alone) ? 0 : waited % 60}
+        wave={alone && !help ? live : undefined}
+        shownTo={waited}
       >
         {picture ? (
           <Picture stream={picture} />
@@ -309,6 +311,9 @@ function Waiting({
               {ready === 'anyway' && <p>You can carry on, but you may not get an answer.</p>}
             </>
           ))}
+        {alone && !help && live.length > 0 && (
+          <p>The red line is your breathing, live. It goes away when the minute starts.</p>
+        )}
       </section>
     </main>
   );

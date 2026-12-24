@@ -14,9 +14,11 @@ export interface DialProps {
   label: string;
   /** Where the red hand points, in seconds. No hand when left out. */
   at?: number;
-  /** Seconds at the top of each breath. */
+  /** Seconds at which there is a mark on the rim, one for each breath. */
   marks?: number[];
-  /** Only marks up to this second are drawn. */
+  /** The chest's movement, as seconds and heights from 0 to 1. It is drawn where the numbers were. */
+  wave?: [at: number, height: number][];
+  /** Only marks and waves up to this second are drawn. */
   shownTo?: number;
   /** Shades the first 15 seconds. */
   shortcut?: boolean;
@@ -34,10 +36,12 @@ export interface DialProps {
  * The nurse's fob watch. The same drawing is the clock, the picture frame, the result and the
  * player. It hangs with the strap at the bottom, the way it looks to the person wearing it.
  */
-export function Dial({ label, at, marks, shownTo = 60, shortcut, until, time, flash, children }: DialProps) {
+export function Dial(props: DialProps) {
+  const { label, at, marks, wave, shownTo = 60, shortcut, until, time, flash, children } = props;
+  const line = wave?.filter(([second]) => second <= shownTo) ?? [];
   return (
     <div className={flash ? 'dial dial-flash' : 'dial'}>
-      <Face quiet={!!marks} shortcut={!!shortcut} until={until} />
+      <Face quiet={!!marks} numbers={!wave} shortcut={!!shortcut} until={until} />
       {children !== undefined && <div className="dial-middle">{children}</div>}
       <svg className="dial-top" viewBox="-320 -320 640 640" role="img" aria-label={label}>
         {time && (
@@ -46,6 +50,12 @@ export function Dial({ label, at, marks, shownTo = 60, shortcut, until, time, fl
             <path d="M0,30V-184" strokeWidth="10" transform={`rotate(${time.minute * 360})`} />
             <circle r="13" fill="var(--ink)" stroke="none" />
           </g>
+        )}
+        {line.length > 1 && (
+          <path
+            className="dial-wave"
+            d={`M${line.map(([second, height]) => point(222 + 26 * height, second)).join('L')}`}
+          />
         )}
         {marks
           ?.filter((mark) => mark <= shownTo)
@@ -63,8 +73,15 @@ export function Dial({ label, at, marks, shownTo = 60, shortcut, until, time, fl
   );
 }
 
+interface FaceProps {
+  quiet: boolean;
+  numbers: boolean;
+  shortcut: boolean;
+  until?: number;
+}
+
 /** The parts that never move. */
-const Face = memo(({ quiet, shortcut, until }: { quiet: boolean; shortcut: boolean; until?: number }) => (
+const Face = memo(({ quiet, numbers, shortcut, until }: FaceProps) => (
   <svg className="dial-face" viewBox="-320 -320 640 640" aria-hidden="true">
     <g className="dial-strap">
       <rect x="-66" y="250" width="132" height="2000" fill="var(--ink)" />
@@ -94,7 +111,7 @@ const Face = memo(({ quiet, shortcut, until }: { quiet: boolean; shortcut: boole
       ))}
     </g>
     <g className="dial-numbers" opacity={quiet ? 0.55 : 1}>
-      {NUMBERS.map((n) => {
+      {(numbers ? NUMBERS : []).map((n) => {
         const [x, y] = point(240, n).split(',') as [string, string];
         return (
           <text key={n} x={x} y={Number(y) + 9} textAnchor="middle">

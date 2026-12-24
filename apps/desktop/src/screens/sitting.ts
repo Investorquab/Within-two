@@ -3,11 +3,13 @@ import {
   begin,
   type CameraCount,
   cameraCount,
+  chestLine,
   isOpen,
   type Kind,
   MINUTE,
   minutesIn,
   next,
+  type Point,
   type Session,
   SignalLog,
   SURE,
@@ -27,6 +29,9 @@ const STEADY = 3;
 /** Signal needed after a minute so its last breath can finish, and how long to wait for it at most. */
 const TAIL = 3;
 const LONGEST_TAIL = 8;
+/** How much of the live line is shown, in seconds, and the longest hole in it before it begins again. */
+const LIVE = 50;
+const HOLE = 1;
 
 /** What the screens draw. */
 export interface View {
@@ -39,8 +44,12 @@ export interface View {
   ready: 'no' | 'clear' | 'anyway';
   /** When the wait for a clear signal began. */
   waitingSince: number;
+  /** The chest's movement right now, for somebody on their own. Seconds count from `waitingSince`. */
+  live: Point[];
   /** The camera's count for each finished minute, once its signal is in. */
   seen: CameraCount[];
+  /** The chest's movement in each of those minutes. */
+  waves: Point[][];
   takes: (Take | null)[];
 }
 
@@ -68,6 +77,7 @@ export class Sitting {
   #framing: Framing = 'settling';
   #trouble: View['trouble'] = null;
   #seen: CameraCount[] = [];
+  #waves: Point[][] = [];
   #waitingSince: number;
   #wasClear = false;
   #goneSince: number | null = null;
@@ -143,6 +153,7 @@ export class Sitting {
     this.parts.recorder.dropAll();
     this.parts.chimes.close();
     this.#log = new SignalLog();
+    this.#waves = [];
   }
 
   #entered(before: Session, after: Session): void {
@@ -179,6 +190,7 @@ export class Sitting {
     const more = !this.#trouble && heardTo < end + TAIL && this.#ticked < end + LONGEST_TAIL;
     if (now < end || more) return;
     this.#seen.push(cameraCount(this.#log, minute.start));
+    this.#waves.push(chestLine(this.#log.trace, minute.start, end));
     if (this.#trouble || this.#seen.length === minutesIn(kind)) void this.#turnOff();
   }
 
@@ -232,6 +244,20 @@ export class Sitting {
     return now - this.#waitingSince > PATIENCE ? 'anyway' : 'no';
   }
 
+  /**
+   * What the camera sees before a minute. Only for somebody on their own: with two people, the one on
+   * camera faces the screen, and a line that moves with their chest would tell them what is measured.
+   */
+  #live(now: number): Point[] {
+    const { kind, step } = this.#session;
+    const { trace } = this.#log;
+    const time = (i: number) => trace[i]?.[0] ?? Number.NEGATIVE_INFINITY;
+    let from = trace.length - 1;
+    if (kind !== 'yourself' || step !== 'check' || now - time(from) > 2 * HOLE) return [];
+    while (time(from) - time(from - 1) < HOLE && now - time(from - 1) < LIVE) from--;
+    return chestLine(trace.slice(from), this.#waitingSince, now, true);
+  }
+
   #look(): View {
     const now = this.parts.clock.now();
     return {
@@ -242,7 +268,9 @@ export class Sitting {
       trouble: this.#trouble,
       ready: this.#ready(now),
       waitingSince: this.#waitingSince,
+      live: this.#live(now),
       seen: [...this.#seen],
+      waves: [...this.#waves],
       takes: [...this.parts.recorder.takes],
     };
   }

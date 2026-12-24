@@ -169,6 +169,13 @@ a:hover {
   stroke: var(--ink);
   stroke-width: 11;
 }
+.dial-wave {
+  fill: none;
+  stroke: var(--hand);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .dial-middle {
   position: absolute;
   inset: 16.9%;
