@@ -79,13 +79,13 @@ export function Judges() {
         <p>
           In Glassbreath, every minute gets an answer, and each is the same as a count of the waves by eye.
           CrossRoads is harder. Before second 67, fewer than four in five of Presage's readings are sure, so
-          there's no answer. Then, for about a minute, its rate runs two or three breaths above the waves you
+          there's no answer. Then, for about a minute, its rate is about two breaths higher than the waves you
           can see, and the app doesn't guess. Of the 49 minutes that do get an answer, 42 are the same as by
           eye and 7 are one breath out.
         </p>
         <p>
-          With a live camera, a minute can only start once Presage has been sure three times in a row. In both
-          sessions that took 34 seconds. Here you can begin sooner.
+          With a live camera, the app waits until Presage has been sure three times in a row. In both sessions
+          that took 34 seconds, so here you can begin sooner than you could there.
         </p>
         <p className="small">
           © Anish Kumar and © PawanCodes, under the{' '}
@@ -137,10 +137,13 @@ export function Judges() {
         <ul>
           <li>
             <b>No live session is on record yet.</b> So far the app has been tested with made-up signals, with
-            the real recording above, and with the real SDK up to the point where Presage refuses a made-up
+            the two real sessions above, and with the real SDK up to the point where Presage refuses a made-up
             key.
           </li>
-          <li>It needs light, a person sitting still and about 45 seconds to settle.</li>
+          <li>
+            It needs light, a person sitting still and about 45 seconds to settle. Uneven breathing often gets
+            no answer, and slower than about eight breaths a minute never does.
+          </li>
           <li>One person and two minutes prove nothing about people in general. The result says so.</li>
           <li>
             The person on camera has read that they'll be counted, only not when. The studies compared people
