@@ -1,6 +1,6 @@
 # Guide
 
-How to use Within Two, from the first start to reading the result. In a hurry? [Try it without a camera](#try-it-without-a-camera-or-a-key) takes two commands.
+How to use Within Two, from the first start to reading the result. In a hurry? The app's first screen has a [demo](#try-it-without-a-camera-or-a-key) that needs no camera and no key.
 
 - [What you need](#what-you-need)
 - [Install it on Windows](#install-it-on-windows)
@@ -17,7 +17,7 @@ How to use Within Two, from the first start to reading the result. In a hurry? [
 
 ## What you need
 
-- A Windows 10 or 11 PC with a webcam. On a Mac or Linux it [runs from the code](#run-it-from-the-code).
+- A Windows 10 or 11 PC with a webcam. On Linux or a Mac with Apple silicon it [runs from the code](#run-it-from-the-code).
 - The internet, because Presage's software checks your key and reports its numbers to Presage.
 - Your own Presage key. The trial is free and needs no credit card.
 - An adult who says yes, or just yourself.
@@ -72,14 +72,14 @@ While the camera settles, the app gives one hint at a time:
 One of you is the learner, who counts. The other one sits on camera.
 
 1. **Count someone.** The learner reads the plan alone, because the other person will face the screen later. Then press **Call them over**.
-2. **The card.** The other person reads it and presses one of two buttons: **I'm 18 or over and I agree**, or **No thanks**. They have to do that themselves. The camera is off until then.
-3. **Getting a clear picture.** Hold their wrist as if you were taking their pulse. When the title says **Ready when you are**, the signal is clear.
-4. **First minute.** Press **Fingers in place**, or the space bar. Now count their breaths in your head: one rise and one fall is one breath. Don't say that the minute has begun. Nothing on the screen mentions breathing either.
+2. **The card.** The other person reads it and presses one of two buttons: **I'm 18 or over and I agree**, or **No thanks**. They have to do that themselves. **All of it in detail** opens the full terms and comes back to the card. The camera is off until they agree.
+3. **Getting a clear picture.** Hold their wrist as if you were taking their pulse, and follow the hints beside the watch. When everything is clear, the picture makes way for a plain watch with a running hand.
+4. **First minute.** Press **Fingers in place**, or the space bar. The button turns pale, and that's all that changes, so the other person can't tell from the screen. Count their breaths in your head: one rise and one fall is one breath. Don't say that you've begun.
 5. **Two chimes** end the minute. Type your number and press Enter. If you lost count, say so, and the camera's count still stands.
 6. **Now say it.** Read the sentence on the screen out loud, then press **Start the second minute** and count again.
 7. **The result** shows both minutes. [How to read it](#read-the-result).
 8. **Watch it back** together, and see if you agree with the marks.
-9. **Finish.** The video is gone. If you both want to, keep the numbers.
+9. **Finish.** The video is gone. The app asks whether to keep the numbers. Only do that if you both want to.
 
 **Esc** or **Stop** ends a session at any moment. The video and the numbers are gone then.
 
@@ -89,10 +89,10 @@ Choose **On your own**. You agree to the camera, and while it settles the watch 
 
 ## Read the result
 
-![Two watch faces side by side, with a mark at every breath and the learner's number under each.](../apps/web/public/pictures/result.webp)
+![Two watch faces side by side, with a mark at every breath. In the middle of each: what you counted, what the camera counted, and by how much they differ.](../apps/web/public/pictures/result.webp)
 
-- **Each watch is one minute.** Every mark on the rim is one breath, at the second it happened. The big number is how many there were.
-- **Your number is below it,** with the grade:
+- **Each watch is one minute.** Every mark on the rim is one breath, at the second it happened.
+- **In the middle** are two numbers, yours and the camera's, how far they are apart, and the grade:
 
   | Your number against the camera's | It says              |
   | -------------------------------- | -------------------- |
@@ -101,7 +101,7 @@ Choose **On your own**. You agree to the camera, and while it settles the watch 
   | Three apart                      | Too close to call    |
   | Four or more apart               | Outside two          |
 
-  Three is too close to call because the camera itself can be one out.
+  Three is too close to call because the camera can be a breath out itself.
 
 - **The title** says whether they breathed differently once they were told. One breath more or less can come from where the minute happened to start, so the app only calls it a change from two.
 - **The pink part of the first watch** is the shortcut: counting 15 seconds and multiplying by four. The text beside it says which numbers that would have given.
@@ -114,14 +114,14 @@ The app never says whether a breathing rate is high, low or normal. That's not s
 
 A wrong answer key would teach you the wrong thing, so the app would rather give none. It says why:
 
-| It says                                                           | What happened                                                                                                    |
-| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| The signal dropped out during this minute                         | For more than a second and a half there was nothing to count. Usually the person moved or turned away            |
-| The camera wasn't sure enough                                     | Presage's confidence was below 75 of 100 for too much of the minute. Light in front and a plain top usually help |
-| The marks and Presage's own rate didn't agree, so neither is used | The app counts breaths one by one, Presage works out a rate on its own, and the two said different things        |
-| They left the picture                                             | No face for three seconds. The minute is thrown away, and you can start it again                                 |
+| It says                                                           | What happened                                                                                                                                 |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| The signal dropped out during this minute                         | For more than a second and a half there was nothing to count. Usually the person moved or turned away                                         |
+| The camera wasn't sure enough                                     | Presage's confidence was below 75 of 100 for too much of the minute, or it hardly sent a reading. Light in front and a plain top usually help |
+| The marks and Presage's own rate didn't agree, so neither is used | The app counts breaths one by one, Presage works out a rate on its own, and the two said different things                                     |
+| They left the picture                                             | No face for three seconds. The minute is thrown away, and you can start it again                                                              |
 
-If the signal isn't clear after 90 seconds, you can **carry on anyway**. The app then warns you that you may not get an answer.
+If the signal isn't clear after 90 seconds, you can **carry on anyway**. The app then warns you that you may not get an answer. With two people, the plain watch comes first, as always.
 
 ## When something goes wrong
 
@@ -132,6 +132,7 @@ If the signal isn't clear after 90 seconds, you can **carry on anyway**. The app
 | Can't reach Presage             | The software needs the internet. A school or company network may block it                                            |
 | No camera found                 | Plug in a webcam and try again. With several, choose one in **Settings**                                             |
 | The camera is in use            | Close the other app that uses it, often a video call                                                                 |
+| The camera is too slow          | It sends too few pictures to measure anything. Close other apps, add light, and press **Try again**                  |
 | The camera is blocked           | Turn on camera access for desktop apps in Windows' privacy settings. The button takes you there                      |
 | The camera software can't start | Windows N editions leave out a part it needs. Add the Media Feature Pack in Optional features, then restart          |
 | The camera software stopped     | Try again. If it keeps happening, restart the app and [report it](https://github.com/Investorquab/Within-two/issues) |
@@ -152,6 +153,8 @@ The demo shows a drawn person with a made-up signal, and says so on every screen
 **From the code,** you need [Node.js](https://nodejs.org) 22 or newer:
 
 ```bash
+git clone https://github.com/Investorquab/Within-two.git
+cd Within-two
 npm install
 npm run app:demo
 ```
@@ -188,7 +191,11 @@ npm run app:demo -- --speed=10 --scene=leaves
 
 ## Run it from the code
 
+You need [Node.js](https://nodejs.org) 22 or newer on Windows, Linux or a Mac with Apple silicon, the systems Presage's SDK is made for.
+
 ```bash
+git clone https://github.com/Investorquab/Within-two.git
+cd Within-two
 npm install
 npm run app
 ```
