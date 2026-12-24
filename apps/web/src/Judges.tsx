@@ -4,7 +4,10 @@ import { Shell } from './Shell.tsx';
 
 const WORK = [
   ['The live camera goes into the SmartSpectra SDK', 'apps/desktop/src/screens/live.ts'],
-  ['Your key is added on the way, and no screen can read it back', 'apps/desktop/src/main/guard.ts'],
+  [
+    'Your key is added on the way, where no screen can read it. Only CHEST_BREATHING and BREATHING_RATE are asked for',
+    'apps/desktop/src/main/guard.ts',
+  ],
   ['The chest movement becomes counted breaths', 'packages/core/src/breaths.ts'],
   [
     "Presage's own rate and its confidence decide whether a minute can be graded",
