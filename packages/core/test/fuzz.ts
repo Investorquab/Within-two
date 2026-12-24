@@ -3,8 +3,8 @@
 //
 //   npm run fuzz -- 100            a hundred minutes of every kind
 //   npm run fuzz -- 100 held fast  only these kinds
-import { cameraCount } from '../packages/core/src/index.ts';
-import { awkward, dice, KINDS } from '../packages/core/test/awkward.ts';
+import { cameraCount } from '../src/index.ts';
+import { awkward, dice, KINDS } from './awkward.ts';
 
 const [minutes = '100', ...wanted] = process.argv.slice(2);
 const kinds = KINDS.filter((kind) => !wanted.length || wanted.includes(kind));
