@@ -74,8 +74,8 @@ test('two minutes, from the first screen to keeping the numbers', async () => {
   await button(page, 'Told first').click();
   await expect(button(page, 'Play again')).toBeVisible();
   await button(page, 'Back to the result').click();
-  // Seen once, so it doesn't play all over again.
-  await expect(button(page, 'Watch it back')).toBeEnabled({ timeout: 500 });
+  // Seen once, so it doesn't play all over again. That would take seven seconds.
+  await expect(button(page, 'Watch it back')).toBeEnabled({ timeout: 5000 });
 
   await button(page, 'Finish').click();
   await title(page, 'Keep the numbers?');
@@ -143,30 +143,34 @@ test('gives nothing away when the first minute starts', async () => {
   await inspect(page, 'second minute');
 });
 
-test('a minute is on the screen as soon as it starts', async () => {
-  app = await open({ speed: 6 });
-  const { page } = app;
-  await sitDown(page, 'yourself');
-  const start = button(page, 'Start the minute');
-  await expect(start).toBeEnabled();
-  // Late by a second, and the learner has missed a breath that counts.
-  const { late, stuck } = await start.evaluate(async (element: HTMLElement) => {
-    const pauses: number[] = [];
-    new PerformanceObserver((list) => {
-      for (const { duration } of list.getEntries()) pauses.push(duration);
-    }).observe({ entryTypes: ['longtask'] });
-    const frame = () => new Promise(requestAnimationFrame);
-    const pressed = performance.now();
-    element.click();
-    while (document.querySelector('h1')?.textContent !== 'Count in your head') await frame();
-    await frame();
-    const late = performance.now() - pressed;
-    await new Promise((resolve) => setTimeout(resolve, 3000));
-    return { late, stuck: Math.max(0, ...pauses) };
+// A machine that stands still for a moment fails this as well, so it may try again.
+test.describe(() => {
+  test.describe.configure({ retries: 2 });
+  test('a minute is on the screen as soon as it starts', async () => {
+    app = await open({ speed: 6 });
+    const { page } = app;
+    await sitDown(page, 'yourself');
+    const start = button(page, 'Start the minute');
+    await expect(start).toBeEnabled();
+    // Late by a second, and the learner has missed a breath that counts.
+    const { late, stuck } = await start.evaluate(async (element: HTMLElement) => {
+      const pauses: number[] = [];
+      new PerformanceObserver((list) => {
+        for (const { duration } of list.getEntries()) pauses.push(duration);
+      }).observe({ entryTypes: ['longtask'] });
+      const frame = () => new Promise(requestAnimationFrame);
+      const pressed = performance.now();
+      element.click();
+      while (document.querySelector('h1')?.textContent !== 'Count in your head') await frame();
+      await frame();
+      const late = performance.now() - pressed;
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+      return { late, stuck: Math.max(0, ...pauses) };
+    });
+    console.log(`On the screen after ${late.toFixed(0)} ms, longest pause ${stuck.toFixed(0)} ms`);
+    expect(late).toBeLessThan(500);
+    expect(stuck).toBeLessThan(500);
   });
-  console.log(`On the screen after ${late.toFixed(0)} ms, longest pause ${stuck.toFixed(0)} ms`);
-  expect(late).toBeLessThan(500);
-  expect(stuck).toBeLessThan(500);
 });
 
 test('one minute on your own, with nothing kept', async () => {

@@ -68,9 +68,6 @@ test('sends the picture to the real SDK, and says so when Presage turns the key 
   const answer = page.getByRole('alert').getByRole('heading');
   await expect(answer).toHaveText(
     process.env.WITHIN_TWO_ONLINE ? "Presage didn't accept the key" : /Presage/,
-    {
-      timeout: 45_000,
-    },
   );
   // The screen shows Presage's own words. Not even a piece of the key may be in them.
   expect(await page.innerText('body')).not.toContain(MADE_UP.slice(12, 24));
@@ -140,7 +137,7 @@ for (const whose of ['its own camera', 'a picked camera'])
   `);
     await sitDown(page);
     // A session that ends at once has sent one. A busy machine manages a few a second, a quiet one twenty.
-    await expect.poll(() => inPreload('pictures.length'), { timeout: 30_000 }).toBeGreaterThan(15);
+    await expect.poll(() => inPreload('pictures.length')).toBeGreaterThan(15);
     expect(await inPreload('[...new Set(pictures)]')).toEqual(['1280 by 720']);
   });
 
