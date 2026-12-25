@@ -8,37 +8,37 @@ You count a relative's breathing for a minute while the camera counts the same m
 
 ![Two watch faces side by side. The camera counted 17 breaths before the person was told and 14 after. The learner counted 16, within two, and 18, outside two.](apps/web/public/pictures/result.webp)
 
-_The result of a session. The pictures of the app come from its built-in demo, with a drawn person and a made-up signal._
+_The result of a session with two people, in the app's built-in demo. The person is drawn and the signal made up, as in the other pictures of the app unless they say otherwise._
 
-|              |                                                                                                                                                  |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Made for     | [Presage SmartSpectra SDK Challenge: Round Two](https://dev.to/challenges/presage-2026-12-09) on DEV, December 2026                              |
-| Live signals | Chest movement (`CHEST_BREATHING`) and breathing rate with its confidence (`BREATHING_RATE`), from the SmartSpectra SDK 3.5.0                    |
-| Runs on      | Windows 10 and 11. On Linux or a Mac with Apple silicon, from the code                                                                           |
-| Needs        | A webcam, an adult who says yes, and your own Presage key. Their trial is free and needs no credit card                                          |
-| Tested by    | 319 unit tests, 35 that drive the app's real window, 12 for the web page, two real SmartSpectra sessions, and an [internal audit](docs/audit.md) |
+|              |                                                                                                                                    |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Made for     | [Presage SmartSpectra SDK Challenge: Round Two](https://dev.to/challenges/presage-2026-12-09) on DEV, December 2026                |
+| Live signals | Chest movement (`CHEST_BREATHING`) and breathing rate with its confidence (`BREATHING_RATE`), from the SmartSpectra SDK 3.5.0      |
+| Runs on      | Windows 10 and 11. On Linux or a Mac with Apple silicon, from the code                                                             |
+| Needs        | A webcam, an adult who says yes, and your own Presage key. Their trial is free and needs no credit card                            |
+| Tested by    | 372 unit tests, 37 tests of the app and 14 of the web page, two real SmartSpectra sessions, and an [internal audit](docs/audit.md) |
 
 [Why](#why-this-exists) · [What it does](#what-it-does) · [How it works](#how-it-works) · [Why it is built this way](#why-it-is-built-this-way) · [Consent and data](#consent-and-data-handling) · [Install](#install-it-on-windows) · [Run from the code](#run-it-from-the-code) · [The code](#the-code) · [Testing](#testing) · [Limits](#limits) · [Sources](#sources) · [Guide](docs/guide.md)
 
 ## See it in five minutes
 
 1. **[Watch the film](https://withintwo.vercel.app/film).** It's two minutes long, and the same page has all of it in writing.
-2. **[Count a clip](https://withintwo.vercel.app)** in your browser. It takes 20 seconds and needs no camera and no key.
+2. **[Play the game](https://withintwo.vercel.app)** in your browser. The first round takes 20 seconds and needs no camera and no key. The last one is a full minute that somebody really breathed, as the SmartSpectra SDK measured it.
 3. **[Replay a real signal](https://withintwo.vercel.app/judges#signal)** in your browser: two SmartSpectra sessions that other people recorded, counted in front of you by the app's own code.
-4. **Start the app's demo.** It goes through a whole session with a drawn person and a made-up signal, and says so on every screen. On Windows, [install the app](#install-it-on-windows) and pick the demo on its first screen. From the code, you need [Node.js](https://nodejs.org) 22.18 or newer:
+4. **Start the app's demo.** A drawn person sits in for the camera. **On your own** plays one of those real recordings to the app. **Count someone** goes through a whole session with two people on a made-up signal. Every screen says which of the two it is, and **Skip to the end** saves you the rest of a minute. On Windows, [install the app](#install-it-on-windows) and pick the demo on its first screen. From the code, you need [Node.js](https://nodejs.org) 22.18 or newer:
 
    ```bash
    git clone https://github.com/Investorquab/Within-two.git
    cd Within-two
    npm install
-   npm run app:demo:fast
+   npm run app:demo
    ```
 
 5. **Look at the integration.** The camera goes into the SDK in [`live.ts`](apps/desktop/src/screens/live.ts), and what comes out is judged in [`camera.ts`](packages/core/src/camera.ts). [All the places](#what-the-app-takes-from-the-sdk) are listed below.
 
 | The challenge asks for         | Where it is                                                                                                                                                                                                                    |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| A live Presage signal          | Two: breathing rate with its confidence, and chest movement. Without them there is no answer key, so there is no app. They have run on two real SmartSpectra recordings so far, not yet in a live session ([Limits](#limits))  |
+| A live Presage signal          | Two: chest movement, and breathing rate with its confidence. Every answer the app gives needs both. So far they have come from two real SmartSpectra recordings, not yet from a live session ([Limits](#limits))               |
 | A demo video                   | [The film](https://withintwo.vercel.app/film), also as a [file](apps/web/public/film/within-two.mp4), with everything in writing under it                                                                                      |
 | Setup instructions             | [Install](#install-it-on-windows), [run from the code](#run-it-from-the-code) and a [guide](docs/guide.md) for every screen                                                                                                    |
 | Consent and data handling      | [Below](#consent-and-data-handling), on a card in the app before the camera comes on, and in full under Terms and privacy                                                                                                      |
@@ -60,16 +60,16 @@ So a textbook for health care assistants has them count straight after the pulse
 1. **You read the briefing** on your own, because the other person will face the screen.
 2. **They read their own card** and agree, or say no. It says that they'll be counted once without being told when, who gets the numbers and for how long. The camera is off until then.
 3. **The app waits for a clear picture.** It gives one hint at a time, for example about light or distance. Then the picture makes way for a plain watch.
-4. **First minute.** You hold their wrist as if you're taking their pulse, press **Fingers in place** and count their breaths instead. They face the same screen, and it doesn't tell them that you've begun: no chime, no new words, and the hand just carries on.
+4. **First minute.** You hold their wrist as if you're taking their pulse, press **Fingers in place** and count their breaths instead. They face the same screen, and it doesn't tell them that you've begun: no chime, no new words, and the hand just carries on. Two chimes end it.
 5. **Second minute.** You tell them, and count again.
 6. **The result** puts both minutes side by side. Your number is already in the watch, and the camera's climbs towards it, with a mark on the rim for every breath. The pink part is the shortcut: 15 seconds, times four.
 7. **You watch it back,** with the chest movement Presage measured drawn round the watch, and check the marks against the video yourselves. When you finish, the video is gone.
 
 With nobody around, you can practise for a minute on your own breathing. Then the watch shows the signal live until you start to count. With somebody else on camera it never does, because people breathe differently when they can see their own breathing.
 
-| They agree first. Yes and no are the same size                                                                                                   | The first minute. The person on the right is only there in the demo                                                                                                                                                        |
-| ------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ![The card for the person on camera, with two buttons of the same size: I'm 18 or over and I agree, and No thanks.](docs/screenshots/agree.webp) | ![A plain watch face. On its left: Fingers on the wrist. Sit still, no talking, until the chime. And a button, Fingers in place. On its right the drawn person to count in this demo.](docs/screenshots/first-minute.webp) |
+| They agree first. Yes and no are the same size                                                                                                   | The first minute. The person on the right is only there in the demo                                                                                                                                                         |
+| ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ![The card for the person on camera, with two buttons of the same size: I'm 18 or over and I agree, and No thanks.](docs/screenshots/agree.webp) | ![A plain watch face. On its left: Fingers on the wrist. Sit still, no talking, until the chimes. And a button, Fingers in place. On its right the drawn person to count in this demo.](docs/screenshots/first-minute.webp) |
 
 | Then you say it out loud                                                                                                    | The chest's movement, a mark for every breath, and your number                                                                                                                      |
 | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -112,7 +112,7 @@ sequenceDiagram
 
 ### From a picture to a number
 
-A wrong answer key would be worse than none. So the app gets the number in two ways, and only gives an answer when they agree.
+The app gets the number in two ways, and only gives an answer when they agree.
 
 **Its own count.** The SDK gives the movement of the chest. The app smooths it over half a second, takes out the slow drift of somebody sinking into a chair, and marks the top of every wave ([`breaths.ts`](packages/core/src/breaths.ts)). A wave only counts once the chest has risen and fallen by 30% of its recent swing, so small wobbles don't. Shallow breaths between deep ones would get lost that way. So in a gap at least 1.66 times as long as usual, it looks again with half that threshold, like heartbeat detectors do [6]. The number of marks inside the minute is the camera's count, and each mark can be checked against the video.
 
@@ -131,7 +131,7 @@ A wrong answer key would be worse than none. So the app gets the number in two w
 
 _A minute of a real SmartSpectra session, counted by the code above. On [the judges' page](https://withintwo.vercel.app/judges#signal) you can play it, begin at any other second, and switch to a second person._
 
-Two people recorded those sessions for their own entries and published them. The code above has counted every minute that can begin in them, one second apart, and each count was held against one of the waves by eye:
+Two people recorded those sessions for their own entries and published them. Every wave in them was marked once by eye. Then the code above counted every minute that can begin in them, one second apart, and each count was held against those marks:
 
 | Real session                                                                                 | Minutes | The same as by eye | One breath out | No answer |
 | -------------------------------------------------------------------------------------------- | ------- | ------------------ | -------------- | --------- |
@@ -140,27 +140,29 @@ Two people recorded those sessions for their own entries and published them. The
 
 In CrossRoads Presage was unsure in 67 of those minutes, and in 57 its rate and the marks disagreed. By eye, the marks were right or one out in 56 of those 57. But the app can't know that, so it says nothing.
 
+With a camera, a minute can only begin once Presage has been sure three times in a row. That took 34 seconds in both sessions, and what is left of Glassbreath is too short for a minute then. In CrossRoads, 49 of the 138 minutes that are left get an answer. So the app itself would have given all of its answers to one person.
+
 ### What the app takes from the SDK
 
 | From the SmartSpectra SDK                            | What it's for                                                                                                                                                                                                                                                             | File                                                                                            |
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | The camera (`streamAvailable`)                       | It opens the webcam, holds exposure, white balance and focus still, and hands the same picture to the window. If you've picked another webcam in Settings, the app opens that one, passes it on, and holds it still itself once the SDK is measuring (`processingStatus`) | [`live.ts`](apps/desktop/src/screens/live.ts)                                                   |
 | Chest movement (`breathing.upperTrace`)              | Drawn live round the watch before a minute on your own, turned into counted breaths, and drawn again when you watch the minute back                                                                                                                                       | [`live.ts`](apps/desktop/src/screens/live.ts), [`breaths.ts`](packages/core/src/breaths.ts)     |
-| Breathing rate and its confidence (`breathing.rate`) | Three sure readings in a row mean the picture is clear and a minute can start. Afterwards they decide whether there is an answer                                                                                                                                          | [`sitting.ts`](apps/desktop/src/screens/sitting.ts), [`camera.ts`](packages/core/src/camera.ts) |
+| Breathing rate and its confidence (`breathing.rate`) | Three sure readings in a row mean the picture is clear and a minute can start. After 90 seconds without them, the app offers to carry on anyway. Afterwards the readings decide whether there is an answer                                                                | [`sitting.ts`](apps/desktop/src/screens/sitting.ts), [`camera.ts`](packages/core/src/camera.ts) |
 | Its checks on the picture (`validationStatus`)       | One plain hint at a time, such as "Put a light in front of you". None of them mentions breathing, because the person on camera reads them too                                                                                                                             | [`words.ts`](apps/desktop/src/screens/words.ts)                                                 |
 | Its errors (`error`)                                 | Key refused, no credits, offline, camera busy or too slow: each has its own screen with a way out                                                                                                                                                                         | [`live.ts`](apps/desktop/src/screens/live.ts), [`words.ts`](apps/desktop/src/screens/words.ts)  |
 | The list of signals to measure (`requestedMetrics`)  | Fixed to `CHEST_BREATHING` and `BREATHING_RATE`. Pulse, expressions and the rest are never asked for, and Presage's telemetry is off                                                                                                                                      | [`guard.ts`](apps/desktop/src/main/guard.ts)                                                    |
-| The key (`apiKey`)                                   | Added by the main process on its way to the SDK. The screens never have it                                                                                                                                                                                                | [`guard.ts`](apps/desktop/src/main/guard.ts), [`key.ts`](apps/desktop/src/main/key.ts)          |
+| The key (`apiKey`)                                   | Added by the main process on its way to the SDK. The window only has it while you paste it in                                                                                                                                                                             | [`guard.ts`](apps/desktop/src/main/guard.ts), [`key.ts`](apps/desktop/src/main/key.ts)          |
 
 ![Before a minute on your own. The hand of the watch draws a red line that moves with the chest of the person in the middle.](docs/screenshots/live.webp)
 
-_Before a minute on your own, the watch draws the chest movement live. This picture is from the demo, so its signal is made up._
+_Before a minute on your own, the watch draws the chest movement live. This is the demo playing a real SmartSpectra recording._
 
 ## Why it is built this way
 
 - **The first minute isn't announced, but it isn't a secret either.** The person has read that it will come and has agreed to it. They only don't know when. That's as close to the textbook's advice as it gets without measuring anyone behind their back.
 - **The button says "Fingers in place", not "Start counting".** The other person faces the screen and reads it too. The watch is already running when you press it, so nothing changes but the look of the button. Tests compare the screen before and after, and search it for words that would give the minute away.
-- **Yes and no are the same size** on the consent card, and the space bar does nothing there. Nobody agrees by accident.
+- **Yes and no are the same size** on the consent card. The space bar does nothing there, so that leaning on it isn't a yes.
 - **No live signal while two people practise.** Seeing your own breathing changes it. On your own you get the line until the minute starts, and then it goes too.
 - **Your number comes first.** You type it before you see the camera's. At the result it stands in the watch while the marks appear one by one, so for a moment you're counting along: 14, 15, 16, and then there's a seventeenth.
 - **Three apart is "too close to call".** The exam allows two, and the camera can be a breath out itself. Calling three a miss would sometimes be wrong.
@@ -168,18 +170,18 @@ _Before a minute on your own, the watch draws the chest movement live. This pict
 
 ## Consent and data handling
 
-| Question                       | Answer                                                                                                                                                                                                                                  |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Who agrees?                    | The person on camera, on a card of their own, before the camera comes on. It names who gets the numbers and for how long, and opens the full terms. They have to be 18 or over. They can say no, and stop at any step                   |
-| Is anybody measured in secret? | No. They have read that they'll be counted once without being told when. "Measuring" is on the screen whenever the camera is on, and they see everything afterwards                                                                     |
-| The video                      | Only in memory, so you can both watch it back. Never saved, never sent. Gone when you finish, stop or close the app                                                                                                                     |
-| Sent to Presage, in the US     | By [its policy](https://presagetech.com/legal/privacy-policy): breathing rate and chest movement, when each session started and ended, session and device identifiers, the IP address. No video, pictures, sound or names               |
-| AI                             | Presage passes the measurements to Anthropic, whose AI writes a short summary. The app doesn't show it. It can't be turned off                                                                                                          |
-| SDK telemetry                  | Turned off                                                                                                                                                                                                                              |
-| How long Presage keeps it      | Measurements while the Presage account behind the key is open, and up to 60 days after it closes. Records of use for up to a year, security records for up to seven. Measurements that no longer point to a person can be kept for good |
-| Kept on the computer           | The day, your numbers and the camera's, and only if you press Keep. No name. You can delete them in Settings. Presage's software also keeps a small file of its own, by which it knows the computer                                     |
-| The Presage key                | Encrypted by the operating system. No screen can read it back                                                                                                                                                                           |
-| Sent to the maker              | Nothing. There is no server, no account and no tracking                                                                                                                                                                                 |
+| Question                       | Answer                                                                                                                                                                                                                                                     |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Who agrees?                    | The person on camera, on a card of their own, before the camera comes on. It names who gets the numbers and for how long, and opens the full terms. They have to be 18 or over. They can say no, and stop at any step                                      |
+| Is anybody measured in secret? | No. They have read that they'll be counted once without being told when. "Measuring" is on the screen whenever the camera is on, and they see everything afterwards                                                                                        |
+| The video                      | Only in memory, so you can both watch it back. Never saved, never sent. Gone when you finish, stop or close the app                                                                                                                                        |
+| Sent to Presage, in the US     | By [its policy](https://presagetech.com/legal/privacy-policy): breathing rate and chest movement, when each session started and ended, session and device identifiers, the IP address. No video, pictures, sound or names                                  |
+| AI                             | Presage passes the measurements to Anthropic, whose AI writes a short summary. The app doesn't show it. It can't be turned off                                                                                                                             |
+| SDK telemetry                  | Turned off                                                                                                                                                                                                                                                 |
+| How long Presage keeps it      | Measurements while the Presage account behind the key is open, and up to 60 days after it closes. Records of use for up to a year, security records for up to seven. Measurements that no longer point to a person can be kept for good                    |
+| Kept on the computer           | Only if you press Keep: the day, your numbers and the camera's, whether you were on your own, and whether it was the demo. No name. You can delete them in Settings. Presage's software also keeps a small file of its own, by which it knows the computer |
+| The Presage key                | Encrypted by the operating system. Once it's saved, no screen can read it back                                                                                                                                                                             |
+| Sent to the maker              | Nothing. There is no server, no account and no tracking                                                                                                                                                                                                    |
 
 The whole text is in the app under Terms and privacy, and [on the web page](https://withintwo.vercel.app/terms), word for word the same.
 
@@ -193,7 +195,7 @@ Sit the other person where light falls on their front, face and chest in the pic
 
 ## Run it from the code
 
-You need [Node.js](https://nodejs.org) 22.18 or newer on Windows, Linux or a Mac with Apple silicon, the systems Presage's SDK is made for. This starts the demo, which needs no camera and no key:
+You need [Node.js](https://nodejs.org) 22.18 or newer on Windows, Linux or a Mac with Apple silicon, the systems Presage's SDK is made for. On Linux the SDK also needs glibc 2.35, so Ubuntu 22.04, Debian 12 or newer. This starts the demo, which needs no camera and no key:
 
 ```bash
 git clone https://github.com/Investorquab/Within-two.git
@@ -202,11 +204,12 @@ npm install
 npm run app:demo
 ```
 
+Leave it a few minutes and about 1.5 GB of space: `npm install` brings the SDK for every system, and Electron downloads itself the first time the app starts.
+
 | Command                   | What it does                                                                                                     |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `npm run app:demo`        | A whole session with a drawn person and a made-up signal, in real time                                           |
-| `npm run app:demo:fast`   | The same, with its clock running ten times faster                                                                |
-| `npm run app:demo:unsure` | The camera isn't sure, so there is no answer                                                                     |
+| `npm run app:demo`        | The demo: a real recording on your own, a made-up signal with two people                                         |
+| `npm run app:demo:unsure` | A demo in which the camera is never sure, so there is no answer                                                  |
 | `npm run app`             | The real app. It uses your webcam and asks for a [Presage key](https://physiology.presagetech.com/auth/register) |
 | `npm run web`             | The web page, on your own computer                                                                               |
 
@@ -220,7 +223,7 @@ sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
 **In a container, or as root,** start the demo without the sandbox. Without a screen, put `xvfb-run -a` in front:
 
 ```bash
-npm run app:demo:fast -- --no-sandbox
+npm run app:demo -- --no-sandbox
 ```
 
 ## The code
@@ -246,19 +249,19 @@ flowchart LR
 | [`apps/web`](apps/web)           | The web page. It has no server and never uses your camera                                                                                                               |
 | [`e2e`](e2e)                     | Tests that press the buttons in the real window, in the installed app and on the web page                                                                               |
 
-**To change things:** the exam's tolerance is one line in [`compare.ts`](packages/core/src/compare.ts), the hints are in [`words.ts`](apps/desktop/src/screens/words.ts), and what breathes on the web page is listed in [`clips.ts`](apps/web/src/clips.ts).
+**To change things:** the exam's tolerance is one line in [`compare.ts`](packages/core/src/compare.ts), the hints are in [`words.ts`](apps/desktop/src/screens/words.ts), and what breathes on the web page is in [`clips.ts`](apps/web/src/clips.ts) and [`real.ts`](apps/web/src/real.ts).
 
 ## Testing
 
-| What                   | How                                                                                                                                                                                        |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Counting and comparing | 319 unit tests, among them clocks that jump, signals with holes and minutes with breaths missing at the edges                                                                              |
-| Awkward breathing      | `npm run fuzz -- 500` makes up 4,500 minutes of uneven, shallow, held, noisy and fidgety breathing where the right number is known                                                         |
-| Real signals           | [Two SmartSpectra sessions](packages/core/test/recording.test.ts) by two people. Of the 72 minutes that get an answer, 65 have the same count as by eye, and 7 are one breath out          |
-| The app's window       | 35 tests press the buttons in the real window: whole sessions, consent, Stop at every step, a crash, a full disk. Each screen has to be readable by a screen reader and fit a small window |
-| The installed program  | GitHub builds the installer on Windows, installs it, runs those tests on the installed copy, updates it, uninstalls it and looks at what is left behind                                    |
-| The web page           | 12 tests on a laptop and a phone: the counting, the replayed signals, the film and its captions, every link, and all of it without a script                                                |
-| Attacks on all of it   | An [internal audit](docs/audit.md): what was tried, what broke, and how it was fixed                                                                                                       |
+| What                   | How                                                                                                                                                                                                                                                                                                            |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Counting and comparing | 372 unit tests, among them clocks that jump, signals with holes and minutes with breaths missing at the edges                                                                                                                                                                                                  |
+| Awkward breathing      | `npm run fuzz -- 500` makes up 4,500 minutes of uneven, shallow, held, noisy and fidgety breathing where the right number is known. It's run by hand                                                                                                                                                           |
+| Real signals           | [Two SmartSpectra sessions](packages/core/test/recording.test.ts) by two people. Of the 72 minutes that get an answer, 65 have the same count as by eye, and 7 are one breath out                                                                                                                              |
+| The app                | 33 tests press the buttons in its real window: whole sessions, consent, Stop at every step, a crash, a full disk, memory running short. Each screen has to be readable by a screen reader and fit a small window. One more sends a picture to the SDK with a made-up key and waits for Presage to turn it down |
+| The installed program  | GitHub builds the installer on Windows, installs it, and runs those tests and 3 more on the installed copy. Then it installs it again over the first one, uninstalls it, and looks at what is lost and what is left behind                                                                                     |
+| The web page           | 14 tests on a laptop and a phone: the game, the real signals, the film and its captions, every link, and all of it without a script                                                                                                                                                                            |
+| Attacks on all of it   | An [internal audit](docs/audit.md): what was tried, what broke, and how it was fixed                                                                                                                                                                                                                           |
 
 ```bash
 npm ci
@@ -272,7 +275,7 @@ npx playwright install chromium
 npm run e2e
 ```
 
-GitHub runs all of it on Linux after every change, and on Windows when the app changes.
+GitHub does all of that on Linux after every change, except for the tests that need Presage or the installed program. Those run on Windows whenever the app changes.
 
 ## Limits
 

@@ -80,6 +80,7 @@ One of you is the learner, who counts. The other one sits on camera.
 7. **The result** shows both minutes. [How to read it](#read-the-result).
 8. **Watch it back** together, and see if you agree with the marks.
 9. **Finish.** The video is gone. The app asks whether to keep the numbers. Only do that if you both want to.
+10. **Another go?** You can start over right away. It works best with somebody new, because the same person knows now what the first minute is for.
 
 **Esc** or **Stop** ends the session at once, for as long as the camera is on. The video is gone then, and so are the numbers on this computer. What Presage already has stays there, unless you [ask them to delete it](#your-data).
 
@@ -140,15 +141,20 @@ If the signal isn't clear after 90 seconds, you can **carry on anyway**. The app
 ## Your data
 
 - The video is only held in memory. It's gone when you finish, stop or close the app.
-- Kept counts are the day and the numbers, without a name. **Settings**, **Delete all counts** removes them.
+- Kept counts are the day, your numbers and the camera's, whether you were on your own, and whether it was the demo. There's no name. **Settings**, **Delete all counts** removes them.
 - **Settings**, **Forget the key** deletes the key.
 - Your breathing rate and chest movement go to Presage in the United States as numbers. To have them deleted, write to support@presagetech.com. The app has the full text under **Settings**, **Terms and privacy**, and so has [the web page](https://withintwo.vercel.app/terms).
 
 ## Try it without a camera or a key
 
-The demo shows a drawn person with a made-up signal, and says so on every screen. In a real session you count somebody beside you. Here the drawn person sits beside the watch, so you can count them.
+In the demo, a drawn person sits in for the camera. It has two parts, and the top of the window always says which one is playing:
 
-**In the app,** the first screen and the one that asks for a key both offer the demo, in real time or ten times faster. Ten times faster is too fast to count, so type any number then. **Leave the demo**, at the top right of the first screen, brings back the real thing.
+- **On your own** plays a real SmartSpectra recording by the maker of [CrossRoads](https://github.com/PawanBhandari03/smartspectra-challenge). The drawing's chest moves the way theirs did, and Presage's own rate decides whether there's an answer, as with a camera.
+- **Count someone** goes through a whole session with two people. No published recording is long enough for that, so the signal is made up. In a real session you count somebody beside you. Here the drawn person sits beside the watch, so you can count them.
+
+A minute takes a minute, so there's time to count. **Skip to the end** jumps over the rest of it. Then any number will do, and there's no video of that minute to watch back.
+
+**In the app,** the first screen and the one that asks for a key both have a link to the demo. **Leave the demo**, at the top right of the first screen, brings back the real thing.
 
 **From the code,** you need [Node.js](https://nodejs.org) 22.18 or newer:
 
@@ -157,12 +163,6 @@ git clone https://github.com/Investorquab/Within-two.git
 cd Within-two
 npm install
 npm run app:demo
-```
-
-A demo minute takes a real minute. This one runs ten times faster:
-
-```bash
-npm run app:demo:fast
 ```
 
 This one shows what happens when the camera isn't sure, so there is no answer:
@@ -174,7 +174,7 @@ npm run app:demo:unsure
 The demo can play everything else that goes wrong as well. Put one of these after `--scene=`:
 
 ```bash
-npm run app:demo -- --speed=10 --scene=leaves
+npm run app:demo -- --scene=leaves
 ```
 
 | Scene            | What happens                                   |
@@ -188,10 +188,12 @@ npm run app:demo -- --speed=10 --scene=leaves
 | `no-camera`      | There is no webcam                             |
 | `camera-busy`    | Another app uses the webcam                    |
 | `camera-blocked` | The system doesn't allow the webcam            |
+| `too-slow`       | The webcam sends too few pictures              |
+| `stuck`          | Presage's software stops                       |
 
 ## Run it from the code
 
-You need [Node.js](https://nodejs.org) 22.18 or newer on Windows, Linux or a Mac with Apple silicon, the systems Presage's SDK is made for.
+You need [Node.js](https://nodejs.org) 22.18 or newer on Windows, Linux or a Mac with Apple silicon, the systems Presage's SDK is made for. On Linux it also needs glibc 2.35, so Ubuntu 22.04, Debian 12 or newer. Leave it a few minutes and about 1.5 GB of space.
 
 ```bash
 git clone https://github.com/Investorquab/Within-two.git
@@ -200,7 +202,7 @@ npm install
 npm run app
 ```
 
-This is the real app. It asks for a [Presage key](#get-a-presage-key) and uses your webcam.
+This is the real app. It asks for a [Presage key](#get-a-presage-key) and uses your webcam. The first start takes longer, because Electron downloads itself then.
 
 **Ubuntu 23.10 or newer** stops it at once with a message about a sandbox, which Ubuntu only allows for programs it knows. Give the file named in the message the rights it asks for, once:
 
