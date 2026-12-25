@@ -441,6 +441,7 @@ main > section h2 + p {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 22px;
+  align-items: center;
   margin: 20px 0 0;
   border: 0;
   padding: 0;
@@ -454,6 +455,7 @@ main > section h2 + p {
   display: flex;
   gap: 8px;
   align-items: center;
+  min-height: 32px;
   margin: 0;
 }
 .recorded input[type="radio"] {
