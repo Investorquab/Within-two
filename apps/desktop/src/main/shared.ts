@@ -15,6 +15,9 @@ export const PLACES = {
 
 export type Place = keyof typeof PLACES;
 
+/** The camera settings on a Mac. */
+export const ON_A_MAC = 'x-apple.systempreferences:com.apple.preference.security?Privacy_Camera';
+
 /** How a key was put away. "for now" means it couldn't be encrypted or written, so it's forgotten on closing. */
 export type KeySaved = 'saved' | 'for now' | 'not a key';
 

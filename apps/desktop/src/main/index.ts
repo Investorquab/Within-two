@@ -17,7 +17,7 @@ import { KeptFile } from './keptFile.ts';
 import { KeyStore } from './key.ts';
 import { HOME, servePage } from './pages.ts';
 import { connectSdk, sdkAtRest } from './sdk.ts';
-import { type About, PLACES } from './shared.ts';
+import { type About, ON_A_MAC, PLACES } from './shared.ts';
 
 const demo = process.argv.includes('--demo');
 /** What follows `--name=` on the command line. Only the demo listens. */
@@ -115,6 +115,7 @@ app.whenReady().then(async () => {
   answer('forget kept', () => kept.clear());
   answer('pick camera', (name) => camera.save(name));
   answer('open', (place) => {
+    if (place === 'camera settings' && process.platform === 'darwin') return shell.openExternal(ON_A_MAC);
     const url = Object.hasOwn(PLACES, String(place)) ? PLACES[place as keyof typeof PLACES] : null;
     if (url) return shell.openExternal(url);
   });
