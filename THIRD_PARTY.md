@@ -13,4 +13,6 @@
 
 Used only while building and testing: Vite, esbuild, TypeScript, Biome, Vitest, Playwright, axe-core and electron-builder.
 
+The man in the live test ([`e2e/person/person.jpg`](e2e/person/person.jpg)) comes from an image generator and shows nobody.
+
 Everything else here is written for Within Two and under the [MIT licence](LICENSE).

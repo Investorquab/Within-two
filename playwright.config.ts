@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test';
+import { LAUNCH } from './e2e/browser.ts';
 
 export default defineConfig({
   testDir: 'e2e',
@@ -16,13 +17,6 @@ export default defineConfig({
   use: { trace: 'off' },
   projects: [
     { name: 'app', testIgnore: 'web.spec.ts' },
-    {
-      name: 'web',
-      testMatch: 'web.spec.ts',
-      use: process.env.CHROMIUM
-        ? { launchOptions: { executablePath: process.env.CHROMIUM } }
-        : // GitHub's machines have Chrome already.
-          { channel: process.env.CI ? 'chrome' : undefined },
-    },
+    { name: 'web', testMatch: 'web.spec.ts', use: { launchOptions: LAUNCH } },
   ],
 });
