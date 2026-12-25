@@ -268,7 +268,10 @@ export class Sitting {
     // What was heard before the camera went off and on again says nothing about now.
     const heard = this.#log.rates.filter(([at]) => at >= this.#onSince && now - at < 10).slice(-STEADY);
     const steady = heard.length === STEADY && heard.every(([, , sure]) => sure >= SURE);
-    if (steady && this.#framing === 'ok') this.#wasClear = true;
+    if (steady && this.#framing === 'ok' && !this.#wasClear) {
+      this.#wasClear = true;
+      this.#source?.clear?.();
+    }
     if (this.#wasClear && now - (this.#wrongSince ?? now) < GLANCE) return 'clear';
     return now - this.#waitingSince > PATIENCE ? 'anyway' : 'no';
   }

@@ -207,10 +207,11 @@ it.each([
 });
 
 describe('on a computer that is too slow for the full picture', () => {
-  /** The SDK gets too few pictures for so many seconds, and says so with every one. */
-  const slowFor = (seconds: number) => {
-    for (let i = 0; i <= seconds; i++) {
-      sdk.made.at(-1)?.heard.validationStatus?.(ValidationCode.kFrameRateTooLow);
+  /** The SDK gets too few pictures for so many seconds, and says so with every one. Then enough for some. */
+  const slowFor = (seconds: number, fine = 0) => {
+    for (let i = 0; i < seconds + fine; i++) {
+      const code = i < seconds ? ValidationCode.kFrameRateTooLow : ValidationCode.kOk;
+      sdk.made.at(-1)?.heard.validationStatus?.(code);
       vi.advanceTimersByTime(1000);
     }
   };
@@ -239,11 +240,9 @@ describe('on a computer that is too slow for the full picture', () => {
     useCamera(() => Promise.resolve(camera().stream));
     const first = listen();
     await source().start(first);
-    slowFor(15);
-    sdk.made[0]?.heard.validationStatus?.(ValidationCode.kOk);
-    slowFor(15);
+    slowFor(20);
     expect(first.trouble).not.toHaveBeenCalled();
-    slowFor(10);
+    slowFor(1);
     expect(first.trouble.mock.calls).toEqual([['too slow']]);
 
     const second = listen();
@@ -253,11 +252,23 @@ describe('on a computer that is too slow for the full picture', () => {
     expect(second.framing).toHaveBeenLastCalledWith('slow');
   });
 
-  it('never gives up a minute that has begun', async () => {
+  it.each([
+    [3, 1, 'is too slow for it'],
+    [2, 2, 'may still get there'],
+  ])('that is slow for %i seconds, then fine for %i, and so on, %s', async (slow, fine, verdict) => {
+    const listener = listen();
+    await source().start(listener);
+    for (let i = 0; i < 9; i++) slowFor(slow, fine);
+    expect(listener.trouble).not.toHaveBeenCalled();
+    for (let i = 0; i < 9; i++) slowFor(slow, fine);
+    expect(listener.trouble).toHaveBeenCalledTimes(verdict === 'is too slow for it' ? 1 : 0);
+  });
+
+  it.each(['clear', 'minute'] as const)('never gives up after it heard "%s"', async (word) => {
     const listener = listen();
     const live = source();
     await live.start(listener);
-    live.minute();
+    live[word]();
     slowFor(60);
     expect(listener.trouble).not.toHaveBeenCalled();
   });

@@ -6,7 +6,7 @@ import { type Clock, type Framing, type Listener, makeClock, type Trouble } from
 const START = 1_800_000_000;
 let now: number;
 let person: { framing: Framing; confidence: number; gap: number };
-let sources: { listener: Listener | null; stopped: boolean }[];
+let sources: { listener: Listener | null; stopped: boolean; clear: () => void }[];
 let recorder: ReturnType<typeof makeRecorder>;
 let rings: number[];
 let sitting: Sitting;
@@ -44,9 +44,10 @@ function sit(kind: Kind, own: Clock = clock) {
     recorder,
     chimes: { wake: () => {}, ring: (times) => rings.push(times), close: () => {} },
     source: () => {
-      const source = { listener: null as Listener | null, stopped: false };
+      const source = { listener: null as Listener | null, stopped: false, clear: vi.fn() };
       sources.push(source);
       return {
+        clear: source.clear,
         start: async (listener) => {
           source.listener = listener;
           listener.picture({} as MediaStream);
@@ -437,6 +438,7 @@ it('waits for a clear signal, then offers to carry on without one', () => {
   expect(sitting.view().ready).toBe('no');
   pass(2);
   expect(sitting.view().ready).toBe('anyway');
+  expect(sources[0]?.clear).not.toHaveBeenCalled();
   sitting.start();
   pass(65);
   type(15);
@@ -454,6 +456,8 @@ it('is not ready while the picture is wrong, even with a clear signal before', (
   expect(sitting.view().ready).toBe('clear');
   pass(1);
   expect(sitting.view().ready).toBe('no');
+  // The source hears of it, and once is enough.
+  expect(sources[0]?.clear).toHaveBeenCalledOnce();
 });
 
 it('stops by itself in an empty room, but not in the middle of a minute', () => {

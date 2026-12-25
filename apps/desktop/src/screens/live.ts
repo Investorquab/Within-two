@@ -56,7 +56,7 @@ const CAMERA_TROUBLE: Record<string, Trouble> = {
 
 /** Seconds without a word from the SDK, in the middle of measuring, that mean it has stopped. */
 const SILENCE = 5;
-/** Seconds of too few pictures before the first minute, after which it won't get better by waiting. */
+/** Seconds of too few pictures after which waiting for a clear signal won't help. */
 const SLOW = 20;
 
 /** What the SDK asks a camera for, because its measuring is tuned for that. */
@@ -68,7 +68,8 @@ const SMALLER = { width: { ideal: 960 }, height: { ideal: 540 } };
 export class LiveSource implements Source {
   /** This computer couldn't keep up with the full picture. It gets the smaller one until the app is closed. */
   static #slow = false;
-  #counting = false;
+  /** It has been clear, or somebody is counting. From then on it isn't given up for being slow. */
+  #underWay = false;
   #stream: MediaStream | null = null;
   #sdk: SmartSpectraSDK | null = null;
   #stopped = false;
@@ -96,8 +97,14 @@ export class LiveSource implements Source {
     };
     // It says something about every picture. Should it stop without an error, nobody would notice.
     let heard: number | null = null;
+    let framing: Framing = 'settling';
+    let slow = 0;
     this.#watch = setInterval(() => {
-      if (heard !== null && this.clock.now() - heard > SILENCE) trouble('stuck');
+      if (heard !== null && this.clock.now() - heard > SILENCE) return trouble('stuck');
+      // The SDK itself only gives up when there are far too few. On a computer at its limit the hint comes
+      // and goes, so a good second makes up for a bad one.
+      slow = framing === 'slow' ? slow + 1 : Math.max(0, slow - 1);
+      if (slow > SLOW && !this.#underWay && !LiveSource.#slow) trouble('too slow');
     }, 1000);
     const show = (stream: MediaStream) => {
       this.#stream = stream;
@@ -114,15 +121,10 @@ export class LiveSource implements Source {
       heard = this.clock.now();
       listener.breathing(decodeMetrics(buffer).breathing as BreathingMessage, ahead);
     });
-    let slowSince: number | null = null;
     sdk.on('validationStatus', (code) => {
       heard = this.clock.now();
-      const framing = FRAMING[code] ?? 'ok';
-      slowSince = framing === 'slow' ? (slowSince ?? heard) : null;
-      // The SDK itself only ends it when there are far too few. With the smaller picture they can carry on.
-      const hopeless = slowSince !== null && heard - slowSince > SLOW && !this.#counting;
-      if (hopeless && !LiveSource.#slow) trouble('too slow');
-      else listener.framing(framing);
+      framing = FRAMING[code] ?? 'ok';
+      listener.framing(framing);
     });
     sdk.on('error', (code, message) => {
       if (!PASSING.includes(code)) trouble(TROUBLE[code] ?? 'stuck', message);
@@ -149,8 +151,12 @@ export class LiveSource implements Source {
     }
   }
 
+  clear(): void {
+    this.#underWay = true;
+  }
+
   minute(): void {
-    this.#counting = true;
+    this.#underWay = true;
   }
 
   async stop(): Promise<void> {

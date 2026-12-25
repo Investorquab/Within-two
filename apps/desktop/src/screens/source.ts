@@ -43,6 +43,8 @@ export interface Source {
   start(listener: Listener): Promise<void>;
   /** Turns the camera off. Safe to call more than once. */
   stop(): Promise<void>;
+  /** Told once the signal has been clear. */
+  clear?(): void;
   /** Told when each minute begins. */
   minute?(index: number): void;
 }
