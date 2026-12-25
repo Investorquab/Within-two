@@ -1,6 +1,6 @@
 import { compare, heightAt, type Point, VERDICT, WHY_UNCLEAR } from '@within-two/core';
 import { Dial, type DrawPerson, loadPerson } from '@within-two/ui';
-import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
+import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { DEPTH } from './recorded.ts';
 import type { Take } from './recorder.ts';
 import type { View } from './sitting.ts';
@@ -163,8 +163,9 @@ function usePlayer(which: number, take: Take | null, speed: number): Player {
   const measured = useRef(false);
 
   // Each minute plays from its start, also when neither has a video and only `which` tells them apart.
-  // A take has no length written in it until it has been played to the end once.
-  useEffect(() => {
+  // Before it's drawn, or all marks would flash up. A take has no length written in it until it has been
+  // played to the end once.
+  useLayoutEffect(() => {
     clock.current = 0;
     measured.current = false;
     setAt(0);
