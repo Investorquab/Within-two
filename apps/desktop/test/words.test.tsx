@@ -296,6 +296,29 @@ const home = (problem: string | null, windows: boolean) =>
     />,
   );
 
+const settings = (camera: string | null) =>
+  words(
+    <Settings
+      version="1"
+      demo={false}
+      hasKey
+      kept={[{ day: '2026-12-24', kind: 'yourself', minutes: [{ yours: 16, camera: 17 }] }]}
+      camera={camera}
+      onCamera={nothing}
+      onChangeKey={nothing}
+      onForget={async () => {}}
+      onTerms={nothing}
+      onOpen={nothing}
+      onBack={nothing}
+      onHome={nothing}
+    />,
+  );
+
+it("doesn't call the picked camera missing before the list of cameras is in", () => {
+  expect(settings('My webcam')).toContain('My webcam');
+  expect(settings('My webcam')).not.toMatch(/not plugged in|No camera found/);
+});
+
 const results: [string, View][] = [
   ['a change', view('result', 2, { seen: [seen(17), seen(14)] })],
   ['no change', view('result', 2, { seen: [seen(17), seen(17)] })],
@@ -333,25 +356,7 @@ describe('no health claims and no marks out of ten', () => {
       `watch a minute back that has no answer: ${why}`,
       words(<Replay view={noAnswer(why)} demo={null} speed={1} onBack={nothing} />),
     ]),
-    [
-      'settings',
-      words(
-        <Settings
-          version="1"
-          demo={false}
-          hasKey
-          kept={[{ day: '2026-12-24', kind: 'yourself', minutes: [{ yours: 16, camera: 17 }] }]}
-          camera={null}
-          onCamera={nothing}
-          onChangeKey={nothing}
-          onForget={async () => {}}
-          onTerms={nothing}
-          onOpen={nothing}
-          onBack={nothing}
-          onHome={nothing}
-        />,
-      ),
-    ],
+    ['settings', settings(null)],
     ['home', home(null, true)],
     ['home without the library, on Windows', home('It said no.', true)],
     ['home without the library, elsewhere', home('It said no.', false)],

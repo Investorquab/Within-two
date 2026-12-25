@@ -23,14 +23,17 @@ interface Props {
 
 export function Settings(props: Props) {
   const { version, demo, hasKey, kept, camera, onCamera, onOpen, onHome } = props;
-  /** By name. Two of the same make have the same one, and then the first is as good as the second. */
-  const [cameras, setCameras] = useState<string[]>([]);
+  /**
+   * By name. Two of the same make have the same one, and then the first is as good as the second. Null until
+   * the list is in, so that the picked one isn't called missing before anybody has looked.
+   */
+  const [cameras, setCameras] = useState<string[] | null>(null);
   useEffect(() => {
     void navigator.mediaDevices
       .enumerateDevices()
       .then((all) => all.filter(({ kind, label }) => kind === 'videoinput' && label))
       .then((found) => setCameras([...new Set(found.map(({ label }) => label))]))
-      .catch(() => {});
+      .catch(() => setCameras([]));
   }, []);
   const [stuck, setStuck] = useState<'key' | 'counts' | null>(null);
   const forget = (what: 'key' | 'counts') =>
@@ -62,11 +65,16 @@ export function Settings(props: Props) {
             <label htmlFor="camera">Camera</label>
           </h2>
           <select id="camera" value={camera ?? ''} onChange={(e) => onCamera(e.target.value || null)}>
-            <option value="">{cameras.length ? 'The first one found' : 'No camera found'}</option>
-            {cameras.map((name) => (
+            <option value="">{cameras?.length === 0 ? 'No camera found' : 'The first one found'}</option>
+            {cameras?.map((name) => (
               <option key={name}>{name}</option>
             ))}
-            {camera && !cameras.includes(camera) && <option value={camera}>{camera}, not plugged in</option>}
+            {camera && !cameras?.includes(camera) && (
+              <option value={camera}>
+                {camera}
+                {cameras && ', not plugged in'}
+              </option>
+            )}
           </select>
 
           <h2>Presage key</h2>
