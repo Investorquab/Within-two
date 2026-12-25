@@ -53,7 +53,7 @@ export const HELP: Record<Trouble, Help> = {
   },
   'too slow': {
     title: 'The camera is too slow',
-    text: 'Close other apps and add light, then try again.',
+    text: 'Close other apps and add light, then try again. The picture will be smaller, which is less work for the computer.',
   },
   'key refused': {
     title: "Presage didn't accept the key",

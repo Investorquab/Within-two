@@ -1,4 +1,4 @@
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type Listener, makeClock } from '../src/screens/source.ts';
 
 interface Made {
@@ -34,8 +34,9 @@ vi.mock('@smartspectra/node-sdk/renderer', async (original) => ({
   },
 }));
 
-const { ProcessingStatus } = await import('@smartspectra/node-sdk/renderer');
-const { LiveSource } = await import('../src/screens/live.ts');
+const { ProcessingStatus, ValidationCode } = await import('@smartspectra/node-sdk/renderer');
+/** What it learns about the computer lasts until the app is closed, so every test starts the app anew. */
+let LiveSource: typeof import('../src/screens/live.ts').LiveSource;
 
 function camera() {
   const track = { stopped: false, stop: () => (track.stopped = true), addEventListener: vi.fn() };
@@ -65,7 +66,9 @@ const sdkOpens = (stream: Promise<MediaStream>) => {
   };
 };
 
-beforeEach(() => {
+beforeEach(async () => {
+  vi.resetModules();
+  ({ LiveSource } = await import('../src/screens/live.ts'));
   sdk.made.length = 0;
   sdk.start = () => Promise.resolve();
   vi.stubGlobal('VideoFrame', class {});
@@ -201,6 +204,63 @@ it.each([
   await source().start(listener);
   sdk.made[0]?.heard.error?.(code, 'details', false);
   expect(listener.trouble).toHaveBeenCalledWith(trouble, 'details');
+});
+
+describe('on a computer that is too slow for the full picture', () => {
+  /** The SDK gets too few pictures for so many seconds, and says so with every one. */
+  const slowFor = (seconds: number) => {
+    for (let i = 0; i <= seconds; i++) {
+      sdk.made.at(-1)?.heard.validationStatus?.(ValidationCode.kFrameRateTooLow);
+      vi.advanceTimersByTime(1000);
+    }
+  };
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+
+  it('takes a smaller one after that, from any camera', async () => {
+    const { stream } = camera();
+    const asked = vi.fn((_: MediaStreamConstraints) => Promise.resolve(stream));
+    useCamera(asked);
+    await source().start(listen());
+    expect(asked).not.toHaveBeenCalled();
+    sdk.made[0]?.heard.error?.(14, 'details', true);
+
+    await source().start(listen());
+    await source('Desk camera').start(listen());
+    const smaller = { width: { ideal: 960 }, height: { ideal: 540 }, frameRate: { ideal: 30 } };
+    expect(asked.mock.calls).toEqual([
+      [{ audio: false, video: { facingMode: 'user', ...smaller } }],
+      [{ audio: false, video: { deviceId: { exact: '2' }, ...smaller } }],
+    ]);
+    expect(sdk.made.slice(1).map(({ given }) => given)).toEqual([stream, stream]);
+  });
+
+  it("doesn't wait forever for a signal that can't get clear, but does carry on with the smaller one", async () => {
+    useCamera(() => Promise.resolve(camera().stream));
+    const first = listen();
+    await source().start(first);
+    slowFor(15);
+    sdk.made[0]?.heard.validationStatus?.(ValidationCode.kOk);
+    slowFor(15);
+    expect(first.trouble).not.toHaveBeenCalled();
+    slowFor(10);
+    expect(first.trouble.mock.calls).toEqual([['too slow']]);
+
+    const second = listen();
+    await source().start(second);
+    slowFor(60);
+    expect(second.trouble).not.toHaveBeenCalled();
+    expect(second.framing).toHaveBeenLastCalledWith('slow');
+  });
+
+  it('never gives up a minute that has begun', async () => {
+    const listener = listen();
+    const live = source();
+    await live.start(listener);
+    live.minute();
+    slowFor(60);
+    expect(listener.trouble).not.toHaveBeenCalled();
+  });
 });
 
 it('lets single bad frames pass', async () => {

@@ -56,9 +56,19 @@ const CAMERA_TROUBLE: Record<string, Trouble> = {
 
 /** Seconds without a word from the SDK, in the middle of measuring, that mean it has stopped. */
 const SILENCE = 5;
+/** Seconds of too few pictures before the first minute, after which it won't get better by waiting. */
+const SLOW = 20;
+
+/** What the SDK asks a camera for, because its measuring is tuned for that. */
+const FULL = { width: { ideal: 1280 }, height: { ideal: 720 } };
+/** Less work for a slow computer, and it still counts right. At half the width it can't find the chest. */
+const SMALLER = { width: { ideal: 960 }, height: { ideal: 540 } };
 
 /** The webcam, with the SmartSpectra SDK measuring breathing from it. */
 export class LiveSource implements Source {
+  /** This computer couldn't keep up with the full picture. It gets the smaller one until the app is closed. */
+  static #slow = false;
+  #counting = false;
   #stream: MediaStream | null = null;
   #sdk: SmartSpectraSDK | null = null;
   #stopped = false;
@@ -79,9 +89,10 @@ export class LiveSource implements Source {
       enableTelemetry: false,
     });
     this.#sdk = sdk;
-    const trouble: Listener['trouble'] = (...what) => {
+    const trouble: Listener['trouble'] = (what, ...detail) => {
       clearInterval(this.#watch);
-      listener.trouble(...what);
+      if (what === 'too slow') LiveSource.#slow = true;
+      listener.trouble(what, ...detail);
     };
     // It says something about every picture. Should it stop without an error, nobody would notice.
     let heard: number | null = null;
@@ -103,19 +114,25 @@ export class LiveSource implements Source {
       heard = this.clock.now();
       listener.breathing(decodeMetrics(buffer).breathing as BreathingMessage, ahead);
     });
+    let slowSince: number | null = null;
     sdk.on('validationStatus', (code) => {
       heard = this.clock.now();
-      listener.framing(FRAMING[code] ?? 'ok');
+      const framing = FRAMING[code] ?? 'ok';
+      slowSince = framing === 'slow' ? (slowSince ?? heard) : null;
+      // The SDK itself only ends it when there are far too few. With the smaller picture they can carry on.
+      const hopeless = slowSince !== null && heard - slowSince > SLOW && !this.#counting;
+      if (hopeless && !LiveSource.#slow) trouble('too slow');
+      else listener.framing(framing);
     });
     sdk.on('error', (code, message) => {
       if (!PASSING.includes(code)) trouble(TROUBLE[code] ?? 'stuck', message);
     });
     try {
       // Left to itself, the SDK opens the camera, holds its brightness, colour and focus still while it
-      // measures, and turns it off again. Only somebody who picked a camera gets that one instead, and
-      // then all of that is up to the app.
-      if (this.camera) {
-        const stream = await pickedCamera(this.camera);
+      // measures, and turns it off again. Only for a camera somebody picked, or a smaller picture, does the
+      // app open it instead, and then all of that is up to the app.
+      if (this.camera || LiveSource.#slow) {
+        const stream = await openCamera(this.camera, LiveSource.#slow ? SMALLER : FULL);
         show(stream);
         if (this.#stopped) return;
         sdk.on('processingStatus', (status) => {
@@ -130,6 +147,10 @@ export class LiveSource implements Source {
       const what = CAMERA_TROUBLE[(cause as Error | undefined)?.name ?? name] ?? TROUBLE[Number(code)];
       if (code !== 'SMARTSPECTRA_DESTROYED') trouble(what ?? 'stuck', message);
     }
+  }
+
+  minute(): void {
+    this.#counting = true;
   }
 
   async stop(): Promise<void> {
@@ -159,19 +180,18 @@ function sizeAsShown() {
   }
 }
 
-/** By its name, because every camera gets a new id each time the app starts. */
-async function pickedCamera(name: string): Promise<MediaStream> {
-  const devices = await navigator.mediaDevices.enumerateDevices();
-  const found = devices.find(({ kind, label }) => kind === 'videoinput' && label === name);
-  if (!found) throw new DOMException(`${name} isn't plugged in`, 'NotFoundError');
+/** The one with this name, because every camera gets a new id each time the app starts. Or else the usual one. */
+async function openCamera(name: string | null, size: typeof FULL): Promise<MediaStream> {
+  let which: MediaTrackConstraints = { facingMode: 'user' };
+  if (name) {
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    const found = devices.find(({ kind, label }) => kind === 'videoinput' && label === name);
+    if (!found) throw new DOMException(`${name} isn't plugged in`, 'NotFoundError');
+    which = { deviceId: { exact: found.deviceId } };
+  }
   return navigator.mediaDevices.getUserMedia({
     audio: false,
-    video: {
-      deviceId: { exact: found.deviceId },
-      width: { ideal: 1280 },
-      height: { ideal: 720 },
-      frameRate: { ideal: 30 },
-    },
+    video: { ...which, ...size, frameRate: { ideal: 30 } },
   });
 }
 
