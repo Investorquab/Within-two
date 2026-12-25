@@ -305,6 +305,7 @@ GitHub does all of that on Linux after every change. The installed program is te
 - The camera can be a breath out, now and then two. Of 4,500 made-up minutes of awkward breathing, 3,379 were clear enough for an answer: 3,027 counted exactly, 326 one out, 24 two out and 2 three out. Presage's rate was made up there as well, so this tests the counting and not the camera.
 - One person and two minutes prove nothing about people in general. And they have read that they'll be counted, only not when, so being told may change less here than in the studies.
 - The installer is for Windows and isn't signed. Windows warns about it, and a PC with Smart App Control switched on can refuse it.
+- On a Mac no live minute has been tried yet. From the code, the demo and every test of the window work there, and Presage's SDK starts.
 - It's for practice. It isn't a medical device, and it must not be used to pass or fail anyone. Presage's terms rule that out, and so do the app's own.
 
 ## Sources
