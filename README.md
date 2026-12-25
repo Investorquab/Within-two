@@ -137,7 +137,7 @@ With a camera, the app first waits until Presage has been sure three times in a 
 
 Does it count right with a live camera? To know that, you have to know the right number, and nobody has to be filmed for it. A computer draws a man whose chest rises and falls a set number of times, and the app gets him as its webcam picture. Everything behind that is real: the whole app, the SDK, a key and Presage's own servers.
 
-| Minute                         | Breaths drawn | The app's count | Presage's own rate |
+| Minute                         | Breaths shown | The app's count | Presage's own rate |
 | ------------------------------ | ------------- | --------------- | ------------------ |
 | With two people, not told when | 16            | 16              | 16.0               |
 | With two people, told first    | 14            | 14              | 14.0               |
@@ -147,7 +147,7 @@ Does it count right with a live camera? To know that, you have to know the right
 
 _Live, before a minute on your own. The red line is what the SDK measures at that moment. The man is computer-made and shows nobody._
 
-[The test](e2e/live.spec.ts) runs on GitHub, and [every run](https://github.com/Investorquab/Within-two/actions/workflows/live.yml) shows its counts. He breathes calmly and sits in good light. So this shows that the app measures what it says, and not how it copes with real people. For that there are the two recordings above.
+[The test](e2e/live.spec.ts) runs on GitHub, on Linux from the code and on Windows with the installed program, and [every run](https://github.com/Investorquab/Within-two/actions/workflows/live.yml) shows its counts. He breathes calmly and sits in good light. So this shows that the app measures what it says, and not how it copes with real people. For that there are the two recordings above.
 
 ### What the app takes from the SDK
 
@@ -269,16 +269,16 @@ flowchart LR
 
 ## Testing
 
-| What                   | How                                                                                                                                                                                                                                                                                                            |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Counting and comparing | 407 unit tests, among them clocks that jump, signals with holes and minutes with breaths missing at the edges                                                                                                                                                                                                  |
-| Awkward breathing      | `npm run fuzz -- 500` makes up 4,500 minutes of uneven, shallow, held, noisy and fidgety breathing where the right number is known. It's run by hand                                                                                                                                                           |
-| Real signals           | [Two SmartSpectra sessions](packages/core/test/recording.test.ts) by two people. Of the 72 minutes that get an answer, 65 have the same count as by eye, and 7 are one breath out                                                                                                                              |
-| The app                | 37 tests press the buttons in its real window: whole sessions, consent, Stop at every step, a crash, a full disk, memory running short. Each screen has to be readable by a screen reader and fit a small window. One more sends a picture to the SDK with a made-up key and waits for Presage to turn it down |
-| Live sessions          | [Three tests](e2e/live.spec.ts) with a real key and Presage's servers, and the drawn man in front of the camera: a session with two people, a minute on your own, and a computer that is far too busy. They use up credits, so they are started by hand                                                        |
-| The installed program  | GitHub builds the installer on Windows, installs it, and runs nearly all of those tests and 3 more on the installed copy. Then it installs it again over the first one, uninstalls it, and looks at what is lost and what is left behind                                                                       |
-| The web page           | 14 tests on a laptop and a phone: the game, the real signals, the film and its captions, every link, and all of it without a script                                                                                                                                                                            |
-| Attacks on all of it   | An [internal audit](docs/audit.md): what was tried, what broke, and how it was fixed                                                                                                                                                                                                                           |
+| What                   | How                                                                                                                                                                                                                                                                                                                        |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Counting and comparing | 407 unit tests, among them clocks that jump, signals with holes and minutes with breaths missing at the edges                                                                                                                                                                                                              |
+| Awkward breathing      | `npm run fuzz -- 500` makes up 4,500 minutes of uneven, shallow, held, noisy and fidgety breathing where the right number is known. It's run by hand                                                                                                                                                                       |
+| Real signals           | [Two SmartSpectra sessions](packages/core/test/recording.test.ts) by two people. Of the 72 minutes that get an answer, 65 have the same count as by eye, and 7 are one breath out                                                                                                                                          |
+| The app                | 37 tests press the buttons in its real window: whole sessions, consent, Stop at every step, a crash, a full disk, memory running short. Each screen has to be readable by a screen reader and fit a small window. One more sends a picture to the SDK with a made-up key and waits for Presage to turn it down             |
+| Live sessions          | [Three tests](e2e/live.spec.ts) with a real key and Presage's servers, and the drawn man in front of the camera: a session with two people, a minute on your own, and a computer that is far too busy. On Linux from the code, and on Windows with the installed program. They use up credits, so they are started by hand |
+| The installed program  | GitHub builds the installer on Windows, installs it, and runs nearly all of those tests and 3 more on the installed copy. Then it installs it again over the first one, uninstalls it, and looks at what is lost and what is left behind                                                                                   |
+| The web page           | 14 tests on a laptop and a phone: the game, the real signals, the film and its captions, every link, and all of it without a script                                                                                                                                                                                        |
+| Attacks on all of it   | An [internal audit](docs/audit.md): what was tried, what broke, and how it was fixed                                                                                                                                                                                                                                       |
 
 ```bash
 npm ci
@@ -292,7 +292,7 @@ npx playwright install chromium
 npm run e2e
 ```
 
-GitHub does all of that on Linux after every change, except for the tests that need Presage or the installed program. Those run on Windows whenever the app changes.
+GitHub does all of that on Linux after every change. The installed program is tested on Windows whenever the app changes, and the live sessions are started by hand.
 
 ## Limits
 

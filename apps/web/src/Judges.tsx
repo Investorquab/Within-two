@@ -16,13 +16,13 @@ const WORK = [
   ["Presage's checks on the picture become one plain hint at a time", 'apps/desktop/src/screens/words.ts'],
 ] as const;
 
-/** What the live sessions on GitHub count: the breaths drawn, the app's marks and Presage's own rate. */
+/** What the live sessions on GitHub count: the breaths shown, the app's marks and Presage's own rate. */
 const LIVE = [
   ['With two people, not told when', 16, 16, '16.0'],
   ['With two people, told first', 14, 14, '14.0'],
   ['On your own', 16, 16, '16.0'],
 ] as const;
-const COUNTED = ['Breaths drawn', "The app's count", "Presage's own rate"] as const;
+const COUNTED = ['Breaths shown', "The app's count", "Presage's own rate"] as const;
 
 const RULES = [
   [
@@ -109,9 +109,9 @@ export function Judges() {
           </tbody>
         </table>
         <p>
-          <a href={source('e2e/live.spec.ts')}>The test</a> runs on GitHub, and{' '}
-          <a href={LINKS.liveRuns}>every run</a> shows its counts. He breathes calmly and sits in good light.
-          For real people, see below.
+          <a href={source('e2e/live.spec.ts')}>The test</a> runs on GitHub, on Linux from the code and on
+          Windows with the installed program, and <a href={LINKS.liveRuns}>every run</a> shows its counts. He
+          breathes calmly and sits in good light. For real people, see below.
         </p>
 
         <h2 id="signal">Real signals, counted here</h2>
