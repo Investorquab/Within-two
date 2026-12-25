@@ -292,6 +292,28 @@ test('someone without a key can look around first, and come back', async () => {
   await title(page, "Count someone's breathing");
 });
 
+test('watches each minute back from its start, also when the ends of both were skipped', async () => {
+  app = await open({ speed: 9 });
+  const { page } = app;
+  await sitDown(page);
+  for (const [begin, number] of [
+    ['Fingers in place', '16'],
+    ['Start the second minute', '18'],
+  ] as const) {
+    await button(page, begin).click();
+    await button(page, 'Skip to the end').click();
+    await page.getByLabel('Your count').fill(number);
+    await page.keyboard.press('Enter');
+  }
+  await button(page, 'Watch it back').click();
+  const second = page.getByRole('slider', { name: 'Second' });
+  await second.fill('60');
+  await expect(button(page, 'Play again')).toBeVisible();
+  await button(page, 'Told first').click();
+  await expect(button(page, 'Pause')).toBeVisible();
+  expect(Number(await second.inputValue())).toBeLessThan(10);
+});
+
 test("says so when the numbers can't be kept", async () => {
   app = await open();
   const { page, folder } = app;

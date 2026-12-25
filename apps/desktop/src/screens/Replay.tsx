@@ -25,7 +25,7 @@ export function Replay({ view, demo, speed, onBack }: Props) {
   const { session, seen, waves, takes } = view;
   const minute = session.minutes[which];
   const camera = seen[which];
-  const player = usePlayer(takes[which] ?? null, speed);
+  const player = usePlayer(which, takes[which] ?? null, speed);
   if (!minute || !camera) return null;
   const yours = minute.yours ?? null;
   const { verdict } = compare(yours, camera);
@@ -154,7 +154,7 @@ interface Player {
 }
 
 /** Plays a take, or just runs the clock when there is no video. */
-function usePlayer(take: Take | null, speed: number): Player {
+function usePlayer(which: number, take: Take | null, speed: number): Player {
   const video = useRef<HTMLVideoElement>(null);
   const [at, setAt] = useState(0);
   const [playing, setPlaying] = useState(true);
@@ -162,6 +162,7 @@ function usePlayer(take: Take | null, speed: number): Player {
   const clock = useRef(0);
   const measured = useRef(false);
 
+  // Each minute plays from its start, also when neither has a video and only `which` tells them apart.
   // A take has no length written in it until it has been played to the end once.
   useEffect(() => {
     clock.current = 0;
@@ -182,7 +183,7 @@ function usePlayer(take: Take | null, speed: number): Player {
     };
     element.addEventListener('loadedmetadata', loaded, { once: true });
     return () => element.removeEventListener('loadedmetadata', loaded);
-  }, [take]);
+  }, [which, take]);
 
   useEffect(() => {
     const element = video.current;
