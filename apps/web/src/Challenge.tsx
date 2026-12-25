@@ -175,16 +175,14 @@ export function Challenge() {
         )}
         {(stage === 'counting' || stage === 'asking') && (
           <>
-            <p className="lead">
-              {stage === 'counting' ? (
-                <>
-                  Count in your head, or press + on every breath.
-                  <span className="keys"> The space bar works too.</span>
-                </>
-              ) : (
-                'Time. What did you get?'
-              )}
-            </p>
+            {/* Both keep their place. If anything moved when the time is up, a thumb that is still tapping + would hit something else. */}
+            <div className="lead either">
+              <p data-shown={stage === 'counting'}>
+                Count in your head, or press + on every breath.
+                <span className="keys"> The space bar works too.</span>
+              </p>
+              <p data-shown={stage === 'asking'}>Time. What did you get?</p>
+            </div>
             <button type="button" className="link" onClick={start}>
               Start again
             </button>
@@ -262,16 +260,15 @@ export function Challenge() {
               onEnter={stage === 'asking' ? check : undefined}
               problem={asked && !good ? 'A whole number from 1 to 60.' : undefined}
             />
-            {stage === 'asking' ? (
-              <button type="button" className="button" onClick={check}>
-                Check my count
-              </button>
-            ) : (
-              <p className="rule">
+            <div className="either">
+              <p className="rule" data-shown={stage !== 'asking'}>
                 Nurse aides in Northern California can be tested on this. Two breaths out is the most they're
                 allowed.
               </p>
-            )}
+              <button type="button" className="button" data-shown={stage === 'asking'} onClick={check}>
+                Check my count
+              </button>
+            </div>
           </>
         )}
       </section>

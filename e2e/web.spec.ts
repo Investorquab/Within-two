@@ -84,7 +84,12 @@ for (const [size, options] of Object.entries(SIZES)) {
     await expect(page.getByRole('img', { name: 'Second 4 of 20' })).toBeVisible();
     await inPlace();
     await readable(page, 'counting');
+    // A thumb may still be tapping when the time is up, so nothing moves under it.
+    const plus = () => button(page, 'One more').boundingBox();
+    const place = await plus();
     await pass(page, 17);
+    await expect(page.getByText('Time. What did you get?')).toBeVisible();
+    expect(await plus()).toEqual(place);
     await expect(box).toHaveValue('4');
     await expect(button(page, 'Check my count')).toBeInViewport({ ratio: 1 });
     if (options !== phone) await expect(box).toBeFocused();

@@ -151,6 +151,14 @@ nav a {
 [data-shown="false"] {
   visibility: hidden;
 }
+/* One of these is shown at a time, and nothing moves when they change places. */
+.either {
+  display: grid;
+  align-items: start;
+}
+.either > * {
+  grid-area: 1 / 1;
+}
 .stand-in {
   position: absolute;
   right: var(--side);
@@ -473,7 +481,7 @@ code {
 
 @media (max-width: 860px) {
   :root {
-    --dial-size: min(88vw, 50svh);
+    --dial-size: min(88vw, 48svh);
   }
   .wide-only {
     display: none;
@@ -520,9 +528,8 @@ code {
   .hero[data-stage="counting"] .rule {
     display: none;
   }
-  .hero[data-stage="counting"] h1,
-  .hero[data-stage="asking"] h1,
-  .hero[data-stage="asking"] label {
+  .hero[data-stage="counting"] :is(h1, label),
+  .hero[data-stage="asking"] :is(h1, label) {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -532,6 +539,15 @@ code {
   .hero[data-stage="counting"] .lead,
   .hero[data-stage="asking"] .lead {
     margin: 0;
+  }
+  /* "Start again" goes to the end, so the button that checks the count is on the screen as well. */
+  .hero[data-stage="counting"] .hero-words,
+  .hero[data-stage="asking"] .hero-words {
+    display: contents;
+  }
+  .hero-words > .link {
+    order: 1;
+    justify-self: start;
   }
   .hero .count-problem {
     min-height: 0;
