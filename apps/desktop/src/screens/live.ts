@@ -54,11 +54,15 @@ const CAMERA_TROUBLE: Record<string, Trouble> = {
   AbortError: 'camera busy',
 };
 
+/** Seconds without a word from the SDK, in the middle of measuring, that mean it has stopped. */
+const SILENCE = 5;
+
 /** The webcam, with the SmartSpectra SDK measuring breathing from it. */
 export class LiveSource implements Source {
   #stream: MediaStream | null = null;
   #sdk: SmartSpectraSDK | null = null;
   #stopped = false;
+  #watch: ReturnType<typeof setInterval> | undefined;
 
   /** `camera` is the name of the one picked in Settings, if any. */
   constructor(
@@ -74,23 +78,36 @@ export class LiveSource implements Source {
       enableTelemetry: false,
     });
     this.#sdk = sdk;
+    const trouble: Listener['trouble'] = (...what) => {
+      clearInterval(this.#watch);
+      listener.trouble(...what);
+    };
+    // It says something about every picture. Should it stop without an error, nobody would notice.
+    let heard: number | null = null;
+    this.#watch = setInterval(() => {
+      if (heard !== null && this.clock.now() - heard > SILENCE) trouble('stuck');
+    }, 1000);
     const show = (stream: MediaStream) => {
       this.#stream = stream;
       // Stop was pressed while the camera was still coming on.
       if (this.#stopped) return void this.stop();
       listener.picture(stream);
-      stream.getVideoTracks()[0]?.addEventListener('ended', () => listener.trouble('no camera'));
+      stream.getVideoTracks()[0]?.addEventListener('ended', () => trouble('no camera'));
     };
     // The SDK reads the computer's clock when the camera starts, and counts on from there. Windows may have
     // corrected that one after ours was set.
     const ahead = this.clock.now() - Date.now() / 1000;
     sdk.on('streamAvailable', show);
     sdk.on('metrics', (buffer) => {
+      heard = this.clock.now();
       listener.breathing(decodeMetrics(buffer).breathing as BreathingMessage, ahead);
     });
-    sdk.on('validationStatus', (code) => listener.framing(FRAMING[code] ?? 'ok'));
+    sdk.on('validationStatus', (code) => {
+      heard = this.clock.now();
+      listener.framing(FRAMING[code] ?? 'ok');
+    });
     sdk.on('error', (code, message) => {
-      if (!PASSING.includes(code)) listener.trouble(TROUBLE[code] ?? 'stuck', message);
+      if (!PASSING.includes(code)) trouble(TROUBLE[code] ?? 'stuck', message);
     });
     try {
       // Left to itself, the SDK opens the camera, holds its brightness, colour and focus still while it
@@ -109,13 +126,14 @@ export class LiveSource implements Source {
     } catch (error) {
       // When the camera is the problem, the browser's own error is inside the SDK's.
       const { code, name, message, cause } = error as Error & { code?: unknown };
-      const trouble = CAMERA_TROUBLE[(cause as Error | undefined)?.name ?? name] ?? TROUBLE[Number(code)];
-      if (code !== 'SMARTSPECTRA_DESTROYED') listener.trouble(trouble ?? 'stuck', message);
+      const what = CAMERA_TROUBLE[(cause as Error | undefined)?.name ?? name] ?? TROUBLE[Number(code)];
+      if (code !== 'SMARTSPECTRA_DESTROYED') trouble(what ?? 'stuck', message);
     }
   }
 
   async stop(): Promise<void> {
     this.#stopped = true;
+    clearInterval(this.#watch);
     this.#sdk?.destroy();
     this.#sdk = null;
     for (const track of this.#stream?.getTracks() ?? []) track.stop();

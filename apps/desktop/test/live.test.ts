@@ -215,3 +215,36 @@ it('reports an SDK that refuses to start', async () => {
   await source().start(listener);
   expect(listener.trouble).toHaveBeenCalledWith('key refused', 'bad key');
 });
+
+it('notices when the SDK goes silent in the middle, and says it only once', async () => {
+  vi.useFakeTimers();
+  const listener = listen();
+  const live = new LiveSource(makeClock(), null);
+  await live.start(listener);
+  // It takes a while to begin, and says so itself when it can't.
+  vi.advanceTimersByTime(60_000);
+  expect(listener.trouble).not.toHaveBeenCalled();
+  for (let i = 0; i < 30; i++) {
+    sdk.made[0]?.heard.validationStatus?.(0);
+    vi.advanceTimersByTime(1000);
+  }
+  expect(listener.trouble).not.toHaveBeenCalled();
+  vi.advanceTimersByTime(60_000);
+  vi.useRealTimers();
+  expect(listener.trouble.mock.calls).toEqual([['stuck']]);
+});
+
+it("doesn't call it silence after an error or after Stop", async () => {
+  vi.useFakeTimers();
+  const [failed, stopped] = [listen(), listen()];
+  await new LiveSource(makeClock(), null).start(failed);
+  const live = new LiveSource(makeClock(), null);
+  await live.start(stopped);
+  for (const { heard } of sdk.made) heard.validationStatus?.(0);
+  sdk.made[0]?.heard.error?.(14, 'details', true);
+  await live.stop();
+  vi.advanceTimersByTime(60_000);
+  vi.useRealTimers();
+  expect(failed.trouble.mock.calls).toEqual([['too slow', 'details']]);
+  expect(stopped.trouble).not.toHaveBeenCalled();
+});
