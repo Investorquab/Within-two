@@ -300,6 +300,6 @@ GitHub does all of that on Linux after every change, except for the tests that n
 
 ## Credits and licence
 
-Made by Investorquab. An AI coding assistant wrote most of the code and the text, directed by the maker. The breathing signal comes from the [Presage SmartSpectra SDK](https://presagetech.com). Presage didn't make this app and doesn't endorse it.
+Made by Investorquab. An AI coding assistant wrote the code and the text, directed by the maker. The breathing signal comes from the [Presage SmartSpectra SDK](https://presagetech.com). Presage didn't make this app and doesn't endorse it.
 
 The code is under the [MIT licence](LICENSE). The SDK isn't: it is Presage's own, under [their terms](https://presagetech.com/legal/terms-of-service). Everything else it is built on, with its licences, is in [THIRD_PARTY.md](THIRD_PARTY.md). The lettering is Overpass, under the SIL Open Font License.
