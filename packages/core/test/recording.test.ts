@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { recordings } from '../recording/index.ts';
-import { cameraCount } from '../src/index.ts';
+import { cameraCount, SURE } from '../src/index.ts';
 import { BY_EYE } from './byEye.ts';
 
 describe('real recordings', () => {
@@ -21,6 +21,22 @@ describe('real recordings', () => {
     expect(count('Glassbreath', ({ unclear, apart }) => !unclear && !apart)).toBe(23);
     expect(count('CrossRoads', ({ unclear, apart }) => !unclear && !apart)).toBe(42);
     expect(count('CrossRoads', ({ unclear, apart }) => !unclear && !!apart)).toBe(7);
+  });
+
+  it('leaves fewer once the app has waited for a clear signal, as it does with a camera', () => {
+    /** The second at which Presage has been sure three times in a row. */
+    const clear = Object.fromEntries(
+      recordings().map(({ name, signal: { trace, rates } }) => {
+        const sure = rates.map(([, , confidence]) => confidence >= SURE);
+        const third = sure.findIndex((_, i) => i > 1 && sure.slice(i - 2, i + 1).every(Boolean));
+        return [name, (rates[third]?.[0] as number) - (trace[0]?.[0] as number)];
+      }),
+    );
+    expect(clear.Glassbreath).toBeCloseTo(34, 0);
+    expect(clear.CrossRoads).toBeCloseTo(34, 0);
+    const late = minutes.filter(({ name, second }) => second >= (clear[name] as number));
+    expect(late.map(({ name }) => name)).toEqual(Array(138).fill('CrossRoads'));
+    expect(late.filter(({ unclear }) => !unclear)).toHaveLength(49);
   });
 
   it('gives no answer where Presage was unsure, or its rate and the marks disagree', () => {

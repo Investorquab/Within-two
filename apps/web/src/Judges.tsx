@@ -50,14 +50,18 @@ export function Judges() {
         <h2>Try it in a minute</h2>
         <ol>
           <li>
-            <a href="/">Count the first round</a>. It takes 20 seconds and needs no camera.
+            <a href="/">Count the first round</a>. It takes 20 seconds and needs no camera. Then press “Watch
+            it back” and check the marks yourself.
           </li>
-          <li>Press “Watch it back” and check the marks yourself.</li>
+          <li>
+            Play on to the third round. It's a full minute that somebody really breathed, as the SmartSpectra
+            SDK measured it.
+          </li>
           <li>
             Run a whole session without a key or a webcam, in the app's demo. On Windows, pick it on the app's
-            first screen. From the code, it's <code>npm install</code>, then{' '}
-            <code>npm run app:demo:fast</code>. It uses a drawn person and a made-up signal, and says so.{' '}
-            <code>npm run app:demo:unsure</code> shows it refusing to answer.{' '}
+            first screen. From the code, it's <code>npm install</code>, then <code>npm run app:demo</code>.
+            “On your own” plays a real SmartSpectra recording. “Count someone” plays a made-up signal, and the
+            screen says so. “Skip to the end” saves you the rest of a minute.{' '}
             <a href={LINKS.runFromCode}>The README</a> has one more step for Ubuntu.
           </li>
         </ol>
@@ -77,19 +81,17 @@ export function Judges() {
         </p>
         <Recorded />
         <p>
-          In Glassbreath, every minute gets an answer, and each is the same as a count of the waves by eye.
-          CrossRoads is harder. Before second 67, fewer than four in five of Presage's readings are sure, so
-          there's no answer. Then, for about a minute, its rate is about two breaths higher than the waves you
-          can see, and the app doesn't guess. Of the 49 minutes that do get an answer, 42 are the same as by
-          eye and 7 are one breath out.
+          The slider goes to every second at which a minute can begin. Of those 196 minutes, 72 get an answer:
+          65 are the same as a count of the waves by eye, and 7 are one breath out. In the others, Presage
+          wasn't sure for long enough, or its rate doesn't fit the waves you can see.
         </p>
         <p>
-          With a live camera, the app waits until Presage has been sure three times in a row. In both sessions
-          that took 34 seconds, so here you can begin sooner than you could there.
+          With a live camera, a minute can only begin once Presage has been sure three times in a row. That
+          took 34 seconds in both sessions, and what's left of Glassbreath is too short for a minute. In
+          CrossRoads, 49 of the 138 minutes that are left get an answer.
         </p>
         <p className="small">
-          © Anish Kumar and © PawanCodes, under the{' '}
-          <a href={source('packages/core/recording/LICENSE.txt')}>MIT licence</a>.
+          © Anish Kumar and © PawanCodes, under the <a href="/licences.txt">MIT licence</a>.
         </p>
 
         <h2>Where Presage does the work</h2>
@@ -121,7 +123,7 @@ export function Judges() {
           </li>
         </ol>
 
-        <h2>The rules, point by point</h2>
+        <h2>How it keeps to the rules</h2>
         <table>
           <tbody>
             {RULES.map(([rule, how]) => (
