@@ -162,7 +162,7 @@ function OneSitting({ kind, demo, camera, onHome, onChangeKey, onOpen }: Sitting
     const clock = makeClock(speed);
     return new Sitting(kind, {
       clock,
-      source: () => (demo ? new DemoSource(clock, demo.scene) : new LiveSource(camera)),
+      source: () => (demo ? new DemoSource(clock, demo.scene) : new LiveSource(clock, camera)),
       recorder: new Recorder(),
       chimes: makeChimes(),
       // A demo that runs faster shouldn't give up sooner.

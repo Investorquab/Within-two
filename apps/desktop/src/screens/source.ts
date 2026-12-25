@@ -32,7 +32,8 @@ export type Trouble =
 export interface Listener {
   /** The live picture, as soon as the camera is on. */
   picture(stream: MediaStream): void;
-  breathing(message: BreathingMessage | null | undefined): void;
+  /** `ahead` is how far this app's clock is in front of the one the message was stamped with, in seconds. */
+  breathing(message: BreathingMessage | null | undefined, ahead?: number): void;
   framing(framing: Framing): void;
   trouble(trouble: Trouble, detail?: string): void;
 }
@@ -53,8 +54,8 @@ export interface Clock {
 
 /**
  * Set once and then only ever forward, second by second. Windows can correct its own clock in the
- * middle of a minute, and that minute would be shorter or longer than the learner's. The SDK's stamps
- * do jump then, which leaves a hole in the signal, so there's no answer. The demo's clock can run faster.
+ * middle of a minute, and that minute would be shorter or longer than the learner's. The demo's clock
+ * can run faster.
  */
 export function makeClock(speed = 1): Clock {
   const from = Date.now() / 1000;

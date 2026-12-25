@@ -94,6 +94,41 @@ beforeEach(() => {
   recorder = makeRecorder();
 });
 
+it.each([-3600, -45, -20, -5, 5, 20, 3600])(
+  'puts the marks where they belong when Windows set its clock %i seconds on before the camera started',
+  (jump) => {
+    const counted = (ahead: number) => {
+      now = START;
+      sources = [];
+      sit('yourself');
+      agree();
+      const minute = () => {
+        const until = now + 100;
+        while (now < until) {
+          now += 0.1;
+          // Stamped with the computer's clock, which isn't the app's any more.
+          sources[0]?.listener?.framing('ok');
+          sources[0]?.listener?.breathing(
+            {
+              upperTrace: [
+                { timestamp: (now + ahead) * 1e6, value: Math.cos((2 * Math.PI * (now - START)) / 3.7) },
+              ],
+              rate: [{ timestamp: (now + ahead) * 1e6, value: 60 / 3.7, confidence: 88 }],
+            },
+            -ahead,
+          );
+          if (step() === 'check' && now > START + 30) sitting.start();
+          sitting.tick();
+        }
+      };
+      minute();
+      return sitting.view().seen[0]?.breaths.map((at) => at.toFixed(1));
+    };
+    expect(counted(jump)).toEqual(counted(0));
+    expect(counted(jump)).toHaveLength(16);
+  },
+);
+
 it('hears what is still waiting after a pause, before it gives up on a minute', () => {
   sit('yourself');
   agree();
@@ -111,41 +146,50 @@ it('hears what is still waiting after a pause, before it gives up on a minute', 
   expect(sitting.view().seen[0]?.breaths).toHaveLength(15);
 });
 
-it.each([
-  ['back', -20],
-  ['back by an hour', -3600],
-  ['forward', 20],
-])('is never sure of a wrong count when Windows sets its clock %s', (_, jump) => {
-  vi.useFakeTimers({ now: START * 1000 });
-  sit('yourself', makeClock());
-  agree();
-  // The SDK stamps every picture with the computer's clock. The chest keeps its own time.
-  const began = performance.now();
-  const breathe = (seconds: number) => {
-    for (let i = 0; i < seconds * 10; i++) {
-      vi.advanceTimersByTime(100);
-      const chest = (performance.now() - began) / 1000;
-      sources[0]?.listener?.framing('ok');
-      sources[0]?.listener?.breathing({
-        upperTrace: [{ timestamp: Date.now() * 1000, value: Math.cos((2 * Math.PI * chest) / 4) }],
-        rate: [{ timestamp: Date.now() * 1000, value: 15, confidence: 88 }],
-      });
-      sitting.tick();
-    }
-  };
-  breathe(35);
-  sitting.start();
-  breathe(40);
-  vi.setSystemTime(Date.now() + jump * 1000);
-  let more = 0;
-  while (step() === 'minute' && more++ < 60) breathe(1);
-  const counted = (40 + more) / 4;
-  breathe(10);
-  vi.useRealTimers();
-  // Whoever counts gets a minute, and either the right answer or none.
-  expect(more).toBe(20);
-  const [seen] = sitting.view().seen;
-  if (!seen?.unclear) expect(Math.abs((seen?.breaths.length ?? 0) - counted)).toBeLessThanOrEqual(1);
+describe.each([
+  // What the SDK does: it looks at the computer's clock once, when the camera starts.
+  ['counts on from when the camera started', false],
+  // What it might do one day.
+  ['follows the computer', true],
+])('when Windows sets its clock during a minute, and the SDK %s', (_, follows) => {
+  it.each([
+    ['back', -20],
+    ['back by an hour', -3600],
+    ['forward', 20],
+  ])('%s, it is never sure of a wrong count', (_, jump) => {
+    vi.useFakeTimers({ now: START * 1000 });
+    sit('yourself', makeClock());
+    agree();
+    // The chest keeps its own time.
+    const began = performance.now();
+    const breathe = (seconds: number) => {
+      for (let i = 0; i < seconds * 10; i++) {
+        vi.advanceTimersByTime(100);
+        const chest = (performance.now() - began) / 1000;
+        const timestamp = (follows ? Date.now() / 1000 : START + chest) * 1e6;
+        sources[0]?.listener?.framing('ok');
+        sources[0]?.listener?.breathing({
+          upperTrace: [{ timestamp, value: Math.cos((2 * Math.PI * chest) / 4) }],
+          rate: [{ timestamp, value: 15, confidence: 88 }],
+        });
+        sitting.tick();
+      }
+    };
+    breathe(35);
+    sitting.start();
+    breathe(40);
+    vi.setSystemTime(Date.now() + jump * 1000);
+    let more = 0;
+    while (step() === 'minute' && more++ < 60) breathe(1);
+    const counted = (40 + more) / 4;
+    breathe(10);
+    vi.useRealTimers();
+    // Whoever counts gets a minute, and either the right answer or none.
+    expect(more).toBe(20);
+    const [seen] = sitting.view().seen;
+    if (!follows) expect(seen?.unclear).toBeNull();
+    if (!seen?.unclear) expect(Math.abs((seen?.breaths.length ?? 0) - counted)).toBeLessThanOrEqual(1);
+  });
 });
 
 it('runs two minutes from start to finish', () => {

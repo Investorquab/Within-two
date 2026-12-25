@@ -7,7 +7,7 @@ import {
   ValidationCode,
 } from '@smartspectra/node-sdk/renderer';
 import type { BreathingMessage } from '@within-two/core';
-import type { Framing, Listener, Source, Trouble } from './source.ts';
+import type { Clock, Framing, Listener, Source, Trouble } from './source.ts';
 
 const FRAMING: Record<number, Framing> = {
   [ValidationCode.kOk]: 'ok',
@@ -61,7 +61,10 @@ export class LiveSource implements Source {
   #stopped = false;
 
   /** `camera` is the name of the one picked in Settings, if any. */
-  constructor(private readonly camera: string | null) {}
+  constructor(
+    private readonly clock: Clock,
+    private readonly camera: string | null,
+  ) {}
 
   async start(listener: Listener): Promise<void> {
     // The key is not here. The main process adds it on the way to the SDK, and holds every screen to these
@@ -78,8 +81,13 @@ export class LiveSource implements Source {
       listener.picture(stream);
       stream.getVideoTracks()[0]?.addEventListener('ended', () => listener.trouble('no camera'));
     };
+    // The SDK reads the computer's clock when the camera starts, and counts on from there. Windows may have
+    // corrected that one after ours was set.
+    const ahead = this.clock.now() - Date.now() / 1000;
     sdk.on('streamAvailable', show);
-    sdk.on('metrics', (buffer) => listener.breathing(decodeMetrics(buffer).breathing as BreathingMessage));
+    sdk.on('metrics', (buffer) => {
+      listener.breathing(decodeMetrics(buffer).breathing as BreathingMessage, ahead);
+    });
     sdk.on('validationStatus', (code) => listener.framing(FRAMING[code] ?? 'ok'));
     sdk.on('error', (code, message) => {
       if (!PASSING.includes(code)) listener.trouble(TROUBLE[code] ?? 'stuck', message);

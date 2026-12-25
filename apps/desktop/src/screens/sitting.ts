@@ -219,7 +219,7 @@ export class Sitting {
       picture: current((stream) => {
         this.#picture = stream;
       }),
-      breathing: current((message) => this.#log.add(message, this.parts.clock.now())),
+      breathing: current((message, ahead) => this.#log.add(message, this.parts.clock.now(), ahead)),
       framing: current((framing) => {
         const now = this.parts.clock.now();
         this.#framing = framing;

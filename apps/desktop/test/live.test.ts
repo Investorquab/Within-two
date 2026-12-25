@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from 'vitest';
-import type { Listener } from '../src/screens/source.ts';
+import { type Listener, makeClock } from '../src/screens/source.ts';
 
 interface Made {
   heard: Record<string, (...args: unknown[]) => void>;
@@ -57,7 +57,7 @@ const useCamera = (getUserMedia: (wanted: MediaStreamConstraints) => Promise<Med
     mediaDevices: { getUserMedia, enumerateDevices: () => Promise.resolve(DEVICES) },
   });
 /** The app's way to a camera: the first one found, or the one with this name. */
-const source = (camera: string | null = null) => new LiveSource(camera);
+const source = (camera: string | null = null) => new LiveSource(makeClock(), camera);
 /** What the SDK does when the app leaves the camera to it. */
 const sdkOpens = (stream: Promise<MediaStream>) => {
   sdk.start = async (made) => {
@@ -99,6 +99,19 @@ it("says so when the camera somebody picked isn't plugged in, and doesn't film w
   expect(asked).not.toHaveBeenCalled();
   expect(listener.picture).not.toHaveBeenCalled();
   expect(listener.trouble).toHaveBeenCalledWith('no camera', "Old camera isn't plugged in");
+});
+
+it("knows how far apart the app's clock and the SDK's are, however often Windows sets its own", async () => {
+  vi.useFakeTimers({ now: 1_800_000_000_000 });
+  const live = new LiveSource(makeClock(), null);
+  // Windows sets its clock back while they read the card, and the SDK begins to count from there.
+  vi.setSystemTime(Date.now() - 30_000);
+  const listener = listen();
+  await live.start(listener);
+  vi.setSystemTime(Date.now() + 90_000);
+  sdk.made[0]?.heard.metrics?.(new Uint8Array());
+  vi.useRealTimers();
+  expect(listener.breathing.mock.calls[0]?.[1]).toBeCloseTo(30);
 });
 
 it('holds a picked camera still once the SDK measures, as far as that camera can', async () => {
