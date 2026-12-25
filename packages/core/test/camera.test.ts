@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { breathTops, cameraCount, chestLine, SignalLog } from '../src/index.ts';
+import { breathTops, cameraCount, chestLine, heightAt, SignalLog } from '../src/index.ts';
 import { every, rates, steady, wave } from './wave.ts';
 
 describe('finding breaths in the chest wave', () => {
@@ -101,6 +101,17 @@ describe('the line to look at', () => {
     // The chest is at its highest at second 61.
     expect(newest?.[0]).toBeCloseTo(41, 0);
     expect(newest?.[1]).toBeGreaterThan(0.9);
+  });
+
+  it('can be read at any second, also past its ends', () => {
+    const line: [number, number][] = [
+      [1, 0],
+      [2, 1],
+      [4, 0.5],
+    ];
+    const heights = [0, 1, 1.5, 2, 3, 4, 9].map((at) => heightAt(line, at));
+    expect(heights).toEqual([0, 0, 0.5, 1, 0.75, 0.5, 0.5]);
+    expect(heightAt([], 3)).toBe(0);
   });
 
   it('is empty without a signal', () => {

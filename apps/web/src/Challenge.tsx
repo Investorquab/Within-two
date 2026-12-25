@@ -1,4 +1,5 @@
-import { isWholeCount } from '@within-two/core';
+import { isWholeCount, MINUTE } from '@within-two/core';
+import type { Recording } from '@within-two/core/recording';
 import {
   type Chimes,
   CountBox,
@@ -10,29 +11,38 @@ import {
   useSeconds,
   wholeNumber,
 } from '@within-two/ui';
-import { useEffect, useRef, useState } from 'react';
-import { breathe, CLIPS, type Clip } from './clips.ts';
+import { type RefObject, useEffect, useRef, useState } from 'react';
+import { CLIPS, type Clip, madeUp, type Round } from './clips.ts';
 import { Drawing } from './Drawing.tsx';
 import { LINKS } from './links.ts';
+import { realRound } from './real.ts';
 import { inARow, verdict } from './verdict.ts';
 
 type Stage = 'ready' | 'counting' | 'asking' | 'result' | 'replay';
 
 /** Seconds the marks take to go round once at the result. */
 const FILL = 2.2;
+/** A whole minute is a long time to watch again, so that one plays faster. */
+const pace = (clip: Clip): number => (clip.seconds < MINUTE ? 1 : 2);
 
 /** Count the person in the watch, then see every breath marked. */
 export function Challenge() {
   const [index, setIndex] = useState(0);
   const clip = CLIPS[index] ?? CLIPS[0];
   const next = CLIPS[index + 1];
-  /** The second at the top of each breath in this round. */
-  const [tops, setTops] = useState(() => breathe(clip));
+  const [round, setRound] = useState(() => madeUp(clip));
+  /** Real people's sessions, once they've been fetched. */
+  const [recordings, setRecordings] = useState<Recording[]>();
   const [stage, setStage] = useState<Stage>('ready');
   const [text, setText] = useState('');
   const [asked, setAsked] = useState(false);
+  /** The second each time they pressed for one more. */
+  const [presses, setPresses] = useState<number[]>([]);
+  const second = useRef(0);
   /** The last mark is in. Until then the words don't say how it went. */
   const [landed, setLanded] = useState(false);
+  /** Breaths that have gone by while they watch it back. */
+  const [soFar, setSoFar] = useState(0);
   /** Counts the times the clip has been started. */
   const [run, setRun] = useState(0);
   const hero = useRef<HTMLDivElement>(null);
@@ -41,7 +51,17 @@ export function Challenge() {
   const [streak, setStreak] = useState(0);
 
   useEffect(() => () => chimes.current?.close(), []);
-  useCounting(stage === 'counting', () => setText((text) => stepped(text, 1)));
+  useCounting(stage === 'counting', () => type(stepped(text, 1)));
+  const playing = index > 0 || run > 0;
+  useEffect(() => {
+    // Only for somebody who plays, because they're bigger than all the rest of the page. If they don't come
+    // through, the last round is made up like the others.
+    if (!playing) return;
+    import('@within-two/core/recording').then(
+      ({ recordings }) => setRecordings(recordings()),
+      () => {},
+    );
+  }, [playing]);
   // What had the focus is often gone on the next screen. It goes to what comes next, so the whole game can
   // be played from the keyboard.
   useEffect(() => {
@@ -64,11 +84,20 @@ export function Challenge() {
     const narrow = window.matchMedia('(max-width: 860px)').matches;
     if (narrow) hero.current?.scrollIntoView({ behavior: lessMotion() ? 'auto' : 'smooth' });
   };
+  const breathing = (clip: Clip) =>
+    recordings && clip.seconds === MINUTE ? realRound(recordings, round) : madeUp(clip);
+  const type = (to: string) => {
+    const more = Number(to) - Number(text);
+    if (stage === 'counting')
+      setPresses(more === 1 ? [...presses, second.current] : more === -1 ? presses.slice(0, -1) : []);
+    setText(to);
+  };
   const start = () => {
     chimes.current ??= makeChimes();
     chimes.current.wake();
-    setTops(breathe(clip));
+    setRound(breathing(clip));
     setText('');
+    setPresses([]);
     setAsked(false);
     setRun(run + 1);
     go('counting');
@@ -88,40 +117,34 @@ export function Challenge() {
     setRun(run + 1);
     go('replay');
   };
-  const another = (next: Clip) => {
+  const goOn = (next: Clip) => {
     setIndex(index + 1);
-    setTops(breathe(next));
+    setRound(breathing(next));
     setRun(0);
     setText('');
+    setPresses([]);
     setAsked(false);
     go('ready');
   };
 
-  const { good: right, title, text: said } = verdict(Number(text), tops.length, clip.seconds);
+  const breaths = round.marks.length;
+  const { good: right, title, text: said } = verdict(Number(text), breaths, clip.seconds);
   const over = stage === 'result' || stage === 'replay';
+  // Somebody who counted in their head, or put the number right afterwards, has no dots to look at.
+  const dots = presses.length === Number(text) ? presses : [];
   // After a miss, seeing it comes before the next one.
-  const replayFirst = !right && stage === 'result';
+  const [first, then] = right ? ['button button-plain', 'button'] : ['button', 'button button-plain'];
   const watchItBack = (
-    <button
-      type="button"
-      key="back"
-      className={replayFirst ? 'button' : 'button button-plain'}
-      onClick={replay}
-    >
-      Watch it back
+    <button type="button" key="back" className={first} onClick={replay}>
+      Watch it back{pace(clip) > 1 && ', twice as fast'}
     </button>
   );
   const onward = next ? (
-    <button
-      type="button"
-      key="next"
-      className={replayFirst ? 'button button-plain' : 'button'}
-      onClick={() => another(next)}
-    >
+    <button type="button" key="next" className={then} onClick={() => goOn(next)}>
       {clip.next}
     </button>
   ) : (
-    <a key="next" className={replayFirst ? 'button button-plain' : 'button'} href="#app">
+    <a key="next" className={then} href="#app">
       Now count a real person
     </a>
   );
@@ -133,13 +156,17 @@ export function Challenge() {
             ? landed
               ? title
               : 'Breath by breath'
-            : clip.seconds < 60
+            : clip.seconds < MINUTE
               ? 'Count my breathing'
               : 'Count the whole minute'}
         </h1>
         {stage === 'ready' && (
           <>
-            <p className="lead">{clip.intro}</p>
+            <p className="lead">
+              {round.real
+                ? "A full minute, so up to two out is fine. This breathing is real: Presage's SmartSpectra SDK measured it through somebody's webcam."
+                : clip.intro}
+            </p>
             <button type="button" className="button" onClick={start}>
               Start the clock
             </button>
@@ -169,7 +196,7 @@ export function Challenge() {
               {inARow(streak)}
               {said}
             </p>
-            <p className="buttons">{replayFirst ? [watchItBack, onward] : [onward, watchItBack]}</p>
+            <p className="buttons">{right ? [onward, watchItBack] : [watchItBack, onward]}</p>
             <p>
               <button type="button" className="link" onClick={start}>
                 Go again
@@ -182,30 +209,56 @@ export function Challenge() {
       <Watch
         key={index}
         clip={clip}
-        tops={tops}
+        round={round}
         stage={stage}
         run={run}
         yours={Number(text)}
+        presses={dots}
+        second={second}
         onBegin={() => chimes.current?.ring(1)}
         onTime={timeUp}
         onLanded={() => setLanded(true)}
+        onBreath={setSoFar}
       />
 
       <section className="hero-count">
         {over ? (
-          !next && (
-            <p className="rule" data-shown={landed}>
-              A drawing breathes the same whatever you tell it. People don't. In{' '}
-              <a href={LINKS.study}>one study</a>, those who were told that their breathing would be counted
-              breathed about two breaths a minute slower.
-            </p>
-          )
+          <div className="rule" data-shown={landed}>
+            {stage === 'replay' && (
+              <dl className="so-far">
+                <dt>Breaths so far</dt>
+                <dd>{soFar}</dd>
+              </dl>
+            )}
+            {dots.length > 0 && (
+              <p>
+                The red dots are your presses.
+                {dots.length < breaths && ' A mark without one is a breath you missed.'}
+                {dots.length > breaths && ' One without a mark is one too many.'}
+              </p>
+            )}
+            {round.real && (
+              <p>
+                The red line is the chest movement Presage measured in{' '}
+                <a href="/judges#signal">a session somebody published</a>. Its own rate was{' '}
+                {round.real.rate.toFixed(1)} a minute, which fits the marks. When it doesn't, the app gives no
+                answer.
+              </p>
+            )}
+            {!next && stage === 'result' && (
+              <p>
+                {round.real ? 'A recording' : 'A drawing'} breathes the same whatever you tell it. People
+                don't: in <a href={LINKS.study}>one study</a>, those who'd been told breathed about two
+                breaths a minute slower.
+              </p>
+            )}
+          </div>
         ) : (
           <>
             <CountBox
               label="How many did you count?"
               value={text}
-              onChange={setText}
+              onChange={type}
               onEnter={stage === 'asking' ? check : undefined}
               problem={asked && !good ? 'A whole number from 1 to 60.' : undefined}
             />
@@ -222,7 +275,11 @@ export function Challenge() {
           </>
         )}
       </section>
-      <p className="stand-in">This one is a drawing, not a filmed person.</p>
+      <p className="stand-in">
+        {round.real
+          ? 'The person is a drawing. The breathing is real.'
+          : 'This one is a drawing, not a filmed person.'}
+      </p>
     </div>
   );
 }
@@ -250,24 +307,34 @@ function useCounting(on: boolean, oneMore: () => void) {
 
 interface WatchProps {
   clip: Clip;
-  tops: number[];
+  round: Round;
   stage: Stage;
   run: number;
   yours: number;
+  presses: number[];
+  /** Always holds the second the clock is at. */
+  second: RefObject<number>;
   /** The clip has really started. */
   onBegin: () => void;
   onTime: () => void;
   /** Every breath has its mark. */
   onLanded: () => void;
+  /** Another breath has gone by. */
+  onBreath: (soFar: number) => void;
 }
 
-function Watch({ clip, tops, stage, run, yours, onBegin, onTime, onLanded }: WatchProps) {
+function Watch(props: WatchProps) {
+  const { clip, round, stage, run, yours, presses, second, onBegin, onTime, onLanded, onBreath } = props;
   const { seconds } = clip;
+  const { marks, chest, real } = round;
   const [still, setStill] = useState(false);
   useEffect(() => setStill(lessMotion()), []);
 
   const running = stage === 'counting' || stage === 'replay';
-  const at = useSeconds(running && run, seconds, () => stage === 'counting' && onTime());
+  const faster = stage === 'replay' ? pace(clip) : 1;
+  const gone = useSeconds(running && run, seconds / faster, () => stage === 'counting' && onTime());
+  const at = Math.min(seconds, gone * faster);
+  second.current = at;
   const filled = useSeconds(stage === 'result', FILL, onLanded, { still }) / FILL;
 
   const begun = stage === 'counting' && at > 0 && at < seconds;
@@ -280,26 +347,38 @@ function Watch({ clip, tops, stage, run, yours, onBegin, onTime, onLanded }: Wat
 
   const result = stage === 'result';
   const waiting = stage === 'ready';
+  const over = result || stage === 'replay';
   const shown = result ? filled * seconds : at;
+  const soFar = marks.filter((mark) => mark <= shown).length;
+  useEffect(() => onBreath(soFar), [soFar, onBreath]);
   return (
     <Dial
       label={
         result
-          ? `${tops.length} breaths in ${seconds} seconds`
+          ? `${marks.length} breaths in ${seconds} seconds`
           : waiting
             ? 'A person breathing, seen from the chin down'
             : `Second ${Math.floor(at)} of ${seconds}`
       }
       at={result ? undefined : waiting ? 0 : at % 60}
-      until={seconds < 60 ? seconds : undefined}
-      marks={result || stage === 'replay' ? tops : undefined}
+      until={seconds < MINUTE ? seconds : undefined}
+      marks={over ? marks : undefined}
+      presses={over ? presses : undefined}
+      wave={over ? real?.wave : undefined}
       shownTo={shown}
       flash={begun && at < 0.3}
     >
-      <Drawing clip={clip} tops={tops} at={waiting ? null : at} still={still} hidden={result} />
+      <Drawing
+        jumper={clip.jumper}
+        chest={chest}
+        at={waiting ? null : at}
+        seconds={seconds}
+        still={still}
+        hidden={result}
+      />
       {result && (
         <>
-          <Tally yours={yours} name="Breaths" count={tops.filter((top) => top <= shown).length} />
+          <Tally yours={yours} name="Breaths" count={soFar} />
           <p>in {seconds} seconds</p>
         </>
       )}

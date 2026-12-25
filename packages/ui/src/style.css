@@ -169,6 +169,11 @@ a:hover {
   stroke: var(--ink);
   stroke-width: 11;
 }
+.dial-press {
+  fill: var(--hand);
+  stroke: var(--dial);
+  stroke-width: 3;
+}
 .dial-wave {
   fill: none;
   stroke: var(--hand);

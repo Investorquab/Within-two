@@ -18,7 +18,7 @@ test.afterAll(() => site.close());
 
 /**
  * Opens a page with its clock standing still, so time only passes when a test says so. The breaths are
- * always the same too, 5, 6 and 16 of them, unless the test wants new ones. Keeps everything that goes
+ * always the same too, 5, 6 and 20 of them, unless the test wants new ones. Keeps everything that goes
  * wrong on the page, a blocked script or an outside request included.
  */
 async function visit(
@@ -103,12 +103,19 @@ for (const [size, options] of Object.entries(SIZES)) {
     await expect(page.locator('.dial-mark')).toHaveCount(5);
     await title(page, 'You missed one');
     await expect(verdict).toBeVisible();
-    // After a miss, seeing it comes first.
-    await expect(page.locator('.hero-words .button').first()).toHaveText('Watch it back');
+    // After a miss, seeing it comes first, and the buttons stay where they are.
+    const buttons = page.locator('.hero-words .button');
+    await expect(buttons).toHaveText(['Watch it back', 'Try a harder one']);
+    await expect(page.getByText('A mark without one is a breath you missed.')).toBeVisible();
+    await expect(page.locator('.dial-press')).toHaveCount(4);
     await readable(page, 'result');
     await button(page, 'Watch it back').click();
     await pass(page, 7);
     await expect(page.locator('.dial-mark')).toHaveCount(2);
+    await expect(page.locator('.so-far dd')).toHaveText('2');
+    await expect(page.locator('.so-far')).toBeInViewport({ ratio: 1 });
+    await expect(buttons).toHaveText(['Watch it back', 'Try a harder one']);
+    await readable(page, 'watching it back');
 
     await button(page, 'Try a harder one').click();
     await button(page, 'Start the clock').click();
@@ -117,19 +124,36 @@ for (const [size, options] of Object.entries(SIZES)) {
     await box.press('Enter');
     await pass(page, 3);
     await title(page, 'Exactly right');
-    await expect(page.locator('.hero-words .button').first()).toHaveText('Try the full minute');
+    await expect(buttons.first()).toHaveText('Try the full minute');
     await expect(page.getByText('in a row')).toHaveCount(0);
+    // Nothing to look at for somebody who counted in their head.
+    await expect(page.locator('.dial-press')).toHaveCount(0);
+    await expect(page.getByText('your presses')).toHaveCount(0);
+
+    // The last one is a minute that somebody really breathed.
     await button(page, 'Try the full minute').click();
     await title(page, 'Count the whole minute');
+    await expect(page.getByText("Presage's SmartSpectra SDK measured it")).toBeVisible();
+    await expect(page.getByText('The person is a drawing. The breathing is real.')).toBeVisible();
     await button(page, 'Start the clock').click();
     await pass(page, 61);
+    await expect(page.locator('.dial-wave')).toHaveCount(0);
     await box.fill('18');
     await box.press('Enter');
     await pass(page, 3);
     await title(page, 'Within two');
+    await expect(page.locator('.dial-mark')).toHaveCount(20);
+    await expect(page.locator('.dial-wave')).toBeVisible();
+    await expect(page.getByText('Its own rate was 20.1 a minute, which fits the marks')).toBeVisible();
     await expect(page.getByText('Two right in a row.')).toBeVisible();
-    await expect(page.getByText('A drawing breathes the same whatever you tell it.')).toBeVisible();
+    await expect(page.getByText('A recording breathes the same whatever you tell it.')).toBeVisible();
     await readable(page, 'the minute');
+    // Twice as fast, so half of it is gone after 15 seconds.
+    await button(page, 'Watch it back, twice as fast').click();
+    await pass(page, 15);
+    await expect(page.getByRole('img', { name: 'Second 30 of 60' })).toBeVisible();
+    await expect(page.locator('.so-far dd')).toHaveText('10');
+    await readable(page, 'watching the minute back');
     expect(await sideways(page)).toBe(0);
     expect(problems).toEqual([]);
     // The terms promise no cookies, and nothing else is kept either.
@@ -235,6 +259,67 @@ test('plays from the keyboard alone, and the page stays where it is', async ({ b
   await page.locator('.hero .dial').click();
   await page.keyboard.press('Space');
   await expect.poll(scrolled).toBeGreaterThan(100);
+});
+
+test('still has a full minute when the recording of a real person does not arrive', async ({ browser }) => {
+  const { page } = await visit(browser, '/');
+  await page.route(/recording/, (route) => route.abort());
+  const box = page.getByLabel('How many did you count?');
+  for (const [count, next] of [
+    ['5', 'Try a harder one'],
+    ['6', 'Try the full minute'],
+  ] as const) {
+    await button(page, 'Start the clock').click();
+    await pass(page, 21);
+    await box.fill(count);
+    await box.press('Enter');
+    await pass(page, 3);
+    await button(page, next).click();
+  }
+  await expect(page.getByText('This one is a drawing, not a filmed person.')).toBeVisible();
+  await expect(page.locator('.hero').getByText('Presage')).toHaveCount(0);
+  await button(page, 'Start the clock').click();
+  await pass(page, 61);
+  await box.fill('16');
+  await box.press('Enter');
+  await pass(page, 3);
+  await title(page, 'Exactly right');
+  await expect(page.locator('.dial-wave')).toHaveCount(0);
+  await expect(page.getByText('A drawing breathes the same whatever you tell it.')).toBeVisible();
+});
+
+test('puts a dot where somebody pressed, unless they changed the number afterwards', async ({ browser }) => {
+  const { page } = await visit(browser, '/');
+  const dots = page.locator('.dial-press');
+  await button(page, 'Start the clock').click();
+  await pass(page, 2);
+  await page.keyboard.press('Space');
+  await pass(page, 3);
+  await button(page, 'One more').click();
+  await button(page, 'One more').click();
+  await button(page, 'One fewer').click();
+  await pass(page, 5);
+  await page.keyboard.press('+');
+  await pass(page, 11);
+  await page.keyboard.press('Enter');
+  await pass(page, 3);
+  await title(page, 'You missed two');
+  await expect(dots).toHaveCount(3);
+  const seconds = await dots.evaluateAll((all) =>
+    all.map((dot) => Math.round(Number(/[\d.]+/.exec(dot.getAttribute('transform') ?? '')?.[0]) / 6)),
+  );
+  expect(seconds).toEqual([2, 5, 10]);
+
+  await button(page, 'Go again').click();
+  await pass(page, 2);
+  await page.keyboard.press('Space');
+  await pass(page, 20);
+  await page.getByLabel('How many did you count?').fill('4');
+  await page.keyboard.press('Enter');
+  await pass(page, 3);
+  await title(page, 'You missed one');
+  await expect(dots).toHaveCount(0);
+  await expect(page.getByText('your presses')).toHaveCount(0);
 });
 
 test('has new breaths every round', async ({ browser }) => {

@@ -16,9 +16,11 @@ export interface DialProps {
   at?: number;
   /** Seconds at which there is a mark on the rim, one for each breath. */
   marks?: number[];
+  /** Seconds at which the learner pressed a button. A dot each, further in than the marks. */
+  presses?: number[];
   /** The chest's movement, as seconds and heights from 0 to 1. It is drawn where the numbers were. */
   wave?: [at: number, height: number][];
-  /** Only marks and waves up to this second are drawn. */
+  /** Only what comes before this second is drawn. */
   shownTo?: number;
   /** Shades the first 15 seconds. */
   shortcut?: boolean;
@@ -37,7 +39,7 @@ export interface DialProps {
  * player. It hangs with the strap at the bottom, the way it looks to the person wearing it.
  */
 export function Dial(props: DialProps) {
-  const { label, at, marks, wave, shownTo = 60, shortcut, until, time, flash, children } = props;
+  const { label, at, marks, presses, wave, shownTo = 60, shortcut, until, time, flash, children } = props;
   const line = wave?.filter(([second]) => second <= shownTo) ?? [];
   return (
     <div className={flash ? 'dial dial-flash' : 'dial'}>
@@ -61,6 +63,11 @@ export function Dial(props: DialProps) {
           ?.filter((mark) => mark <= shownTo)
           .map((mark) => (
             <path key={mark} className="dial-mark" d={`M${point(256, mark)}L${point(301, mark)}`} />
+          ))}
+        {presses
+          ?.filter((press) => press <= shownTo)
+          .map((press) => (
+            <circle key={press} className="dial-press" transform={`rotate(${press * 6})`} cy="-206" r="8" />
           ))}
         {at !== undefined && (
           <g transform={`rotate(${at * 6})`}>

@@ -128,6 +128,23 @@ nav a {
   font-size: 17px;
   line-height: 1.42;
 }
+.rule p + p {
+  margin-top: 0.8em;
+}
+.so-far {
+  margin-bottom: 18px;
+}
+.so-far dt {
+  font-weight: 800;
+  font-size: 23px;
+  line-height: 1.2;
+}
+.so-far dd {
+  font-size: 104px;
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
 .hero-count .button {
   width: 100%;
 }
@@ -139,6 +156,20 @@ nav a {
   right: var(--side);
   bottom: 22px;
   font-size: 15px;
+}
+
+/* Between a phone and a laptop there's less room beside the watch, so it gets smaller first. */
+@media (min-width: 861px) and (max-width: 1180px) {
+  :root {
+    --dial-size: min(76svh, 41vw);
+  }
+  .hero {
+    grid-template-columns: minmax(0, 1fr) var(--dial-size) minmax(0, 0.85fr);
+    padding-bottom: 60px;
+  }
+  .rule {
+    font-size: 16px;
+  }
 }
 
 /* The sections below it */
@@ -503,6 +534,25 @@ code {
   .hero .count-problem {
     min-height: 0;
     margin: 10px 0;
+  }
+  /* The number stays with the watch while that plays, and the rest goes below the words. */
+  .hero[data-stage="replay"] :is(.hero-count, .rule) {
+    display: contents;
+  }
+  .so-far {
+    order: -1;
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    gap: 14px;
+    margin: 0;
+  }
+  .so-far dt {
+    font-size: 19px;
+  }
+  .so-far dd {
+    font-size: 46px;
+    min-width: 1.2em;
   }
   .why,
   .app,

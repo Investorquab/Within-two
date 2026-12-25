@@ -105,6 +105,14 @@ export function chestLine(trace: Point[], from: number, to: number, live = false
   return line.map(([at, height]) => [at, Math.min(1.2, Math.max(-0.2, (height - low) / range))]);
 }
 
+/** How high that line is at a second between its points. */
+export function heightAt(line: Point[], at: number): number {
+  const next = line.findIndex(([second]) => second > at);
+  const [to, high] = line.at(next) ?? [0, 0];
+  const [from, low] = line[next - 1] ?? [to, high];
+  return to > from ? low + ((high - low) * (at - from)) / (to - from) : high;
+}
+
 /** Takes out the slow drift of somebody sinking into a chair. */
 function level(wave: number[]): number[] {
   const drift = smooth(wave, 10 * FPS);

@@ -1,4 +1,5 @@
-import { type Jumper, MOSS } from '@within-two/ui';
+import type { Point } from '@within-two/core';
+import { chestAt, type Jumper, MOSS } from '@within-two/ui';
 
 /** Something to count: a drawn person, and how they breathe. */
 export interface Clip {
@@ -34,6 +35,7 @@ export const CLIPS: [Clip, ...Clip[]] = [
     depth: 0.38,
     jumper: MOSS,
   },
+  // Made up as well, but only if the recording of a real person (see real.ts) doesn't come through.
   {
     seconds: 60,
     breaths: [13, 19],
@@ -43,12 +45,35 @@ export const CLIPS: [Clip, ...Clip[]] = [
   },
 ];
 
+/** One go at a clip. */
+export interface Round {
+  /** The second at which every breath gets its mark. */
+  marks: number[];
+  /** How far the chest has moved at a second. */
+  chest: (at: number) => number;
+  /** Only when somebody really breathed like this. */
+  real?: {
+    /** The second of their recording it begins at. */
+    from: number;
+    /** The chest's movement, as a line to draw. */
+    wave: Point[];
+    /** Presage's own rate, in breaths a minute. */
+    rate: number;
+  };
+}
+
+/** Breathing made up for a clip. New every time, so the last round doesn't give this one away. */
+export function madeUp(clip: Clip): Round {
+  const marks = breathe(clip);
+  return { marks, chest: (at) => clip.depth * chestAt(marks, at) };
+}
+
 /** The first breath starts with the clock and the last one ends with it, so none is cut in half. */
 const EDGE = 2;
 /** Seconds between two breaths, at least. */
 const SHORTEST = 2.1;
 
-/** The second at the top of each breath. New ones every time, so the last round doesn't give this one away. */
+/** The second at the top of each breath. */
 export function breathe({ seconds, breaths, uneven }: Clip, random = Math.random): number[] {
   const [fewest, most] = breaths;
   const between = fewest + Math.floor(random() * (most - fewest + 1)) - 1;
