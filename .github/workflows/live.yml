@@ -14,23 +14,14 @@ concurrency:
   group: live
 
 jobs:
-  live:
-    name: ${{ matrix.system }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - system: Linux
-            runner: ubuntu-24.04
-          - system: Windows
-            runner: windows-latest
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 35
-    env:
-      PRESAGE_KEY: ${{ secrets.PRESAGE_KEY }}
+  linux:
+    name: From the code, on Linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - name: Look for the key
-        shell: bash
+        env:
+          PRESAGE_KEY: ${{ secrets.PRESAGE_KEY }}
         run: test -n "$PRESAGE_KEY" || { echo "::error::There is no secret called PRESAGE_KEY"; exit 1; }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -38,33 +29,67 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-
-      - name: Build the app
-        if: runner.os == 'Linux'
-        run: npm run build -w @within-two/desktop
-      - name: Run the sessions from the code
-        if: runner.os == 'Linux'
-        run: xvfb-run -a -s "-screen 0 1280x900x24" npx playwright test live.spec --project app --workers 1
-
-      - name: Make the installer and install the program
-        if: runner.os == 'Windows'
-        shell: pwsh
+      - run: npm run build -w @within-two/desktop
+      - name: Run the sessions
         env:
-          CSC_IDENTITY_AUTO_DISCOVERY: false
-        run: |
-          node apps/desktop/runtime.mjs
-          npm run installer -w @within-two/desktop
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-          Start-Process -Wait 'apps/desktop/release/Within-Two-Setup.exe' -ArgumentList '/S'
-          $app = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'Within Two.exe' | Select-Object -First 1
-          if (-not $app) { throw 'It did not install' }
-          "WITHIN_TWO_APP=$($app.FullName)" >> $env:GITHUB_ENV
-      - name: Run the sessions with the installed program
-        if: runner.os == 'Windows'
-        run: npx playwright test live.spec --project app --workers 1
-
+          PRESAGE_KEY: ${{ secrets.PRESAGE_KEY }}
+        run: xvfb-run -a -s "-screen 0 1280x900x24" npx playwright test live.spec --project app --workers 1
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: pictures from ${{ matrix.system }}
+          name: pictures from Linux
+          path: test-results/
+
+  installer:
+    name: Make the installer
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node apps/desktop/runtime.mjs
+      - run: npm run installer -w @within-two/desktop
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installer
+          path: apps/desktop/release/Within-Two-Setup.exe
+          if-no-files-found: error
+
+  # On a machine of its own. After making the installer, one is too busy to measure 30 pictures a second.
+  windows:
+    name: The installed program, on Windows
+    needs: installer
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: installer
+      - name: Install it
+        shell: pwsh
+        run: |
+          Start-Process -Wait './Within-Two-Setup.exe' -ArgumentList '/S'
+          $app = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'Within Two.exe' | Select-Object -First 1
+          if (-not $app) { throw 'It did not install' }
+          "WITHIN_TWO_APP=$($app.FullName)" >> $env:GITHUB_ENV
+      - name: Run the sessions
+        env:
+          PRESAGE_KEY: ${{ secrets.PRESAGE_KEY }}
+        run: npx playwright test live.spec --project app --workers 1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: pictures from Windows
           path: test-results/

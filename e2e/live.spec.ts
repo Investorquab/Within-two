@@ -25,7 +25,8 @@ type Camera = () => Promise<{ film: number; clock: number }>;
 
 let app: Opened;
 test.beforeAll(async () => {
-  test.setTimeout(5 * 60_000);
+  // It takes a minute, or several on a machine with other things to do.
+  test.setTimeout(10 * 60_000);
   await film(PERSON, [
     { perMinute: 16, seconds: CHANGE },
     { perMinute: 14, seconds: CHANGE },
