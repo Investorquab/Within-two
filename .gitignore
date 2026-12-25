@@ -1,10 +1,9 @@
-# Never published: notes, plans, evidence, recordings
+# My own notes
 private/
 
 # Secrets and local settings
 .env
 .env.*
-!.env.example
 *.key
 *.pem
 
