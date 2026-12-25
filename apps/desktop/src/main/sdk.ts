@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { app, type BrowserWindow, ipcMain } from 'electron';
+import { easeCalls } from './calls.ts';
 import { guarded, type PortMessage } from './guard.ts';
 
 const LIBRARY: Record<string, string> = {
@@ -33,6 +34,7 @@ export function connectSdk(win: BrowserWindow, readKey: () => string | null): st
     // Left alone, Presage's library writes log files named after the computer and the person using it. The
     // SDK has a setting for that, but the part that serves Electron drops it, so ask the library itself.
     setForLibraries('GLOG_logtostderr', '1');
+    easeCalls(require('koffi'));
     const { bindSmartSpectraIpc } =
       require('@smartspectra/node-sdk/main') as typeof import('@smartspectra/node-sdk/main');
     // Listeners run in the order they were added, so this one sees the port before the SDK does.
