@@ -33,7 +33,7 @@ test('loads the SDK and the C++ runtime from its own folder, so a bare PC can ru
 test('carries the licences of everything inside it', () => {
   const licences = fs.readdirSync(path.join(path.dirname(program), 'resources', 'licences'));
   expect(licences).toEqual(
-    expect.arrayContaining(['THIRD_PARTY.md', 'react.txt', 'overpass.txt', 'smartspectra']),
+    expect.arrayContaining(['THIRD_PARTY.md', 'react.txt', 'overpass.txt', 'recordings.txt', 'smartspectra']),
   );
 });
 

@@ -19,14 +19,15 @@ const TYPES: Record<string, string> = {
   '.mp4': 'video/mp4',
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
+  '.txt': 'text/plain; charset=utf-8',
   '.vtt': 'text/vtt',
   '.webm': 'video/webm',
   '.webp': 'image/webp',
   '.woff2': 'font/woff2',
 };
 
-/** Serves the built page in a folder, on any free port unless told which. */
-export async function serve(folder: string, port = 0) {
+/** Serves the built page in a folder. */
+export async function serve(folder: string) {
   const server = http.createServer((request, response) => {
     const { pathname } = new URL(`http://localhost${request.url}`);
     for (const { source, headers } of rules) {
@@ -50,15 +51,10 @@ export async function serve(folder: string, port = 0) {
     response.setHeader('Content-Type', TYPES[path.extname(found)] ?? 'application/octet-stream');
     fs.createReadStream(found, { start, end }).pipe(response);
   });
-  await new Promise<void>((ready) => server.listen(port, '127.0.0.1', ready));
-  const { port: open } = server.address() as AddressInfo;
+  await new Promise<void>((ready) => server.listen(0, '127.0.0.1', ready));
+  const { port } = server.address() as AddressInfo;
   return {
-    address: `http://127.0.0.1:${open}/`,
+    address: `http://127.0.0.1:${port}/`,
     close: () => new Promise((done) => server.close(done).closeAllConnections()),
   };
-}
-
-if (import.meta.main) {
-  const { address } = await serve(path.resolve(import.meta.dirname, '../apps/web/dist'), 4173);
-  console.log(address);
 }

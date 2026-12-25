@@ -24,3 +24,12 @@ for (const page of ['index', 'film', 'judges', 'terms', '404']) {
   fs.writeFileSync(file, html.replace('<!--page-->', () => prerender(page)).replaceAll('%SITE%', LINKS.site));
 }
 fs.rmSync(`${out}/.prerender`, { recursive: true });
+// Everybody whose work is on these pages, with their licence, as those ask for.
+const root = `${here}/../..`;
+const licences = [
+  ['Within Two', 'LICENSE'],
+  ['React', 'node_modules/react/LICENSE'],
+  ['Overpass, the lettering', 'node_modules/@fontsource/overpass/LICENSE'],
+  ['The two recorded SmartSpectra sessions', 'packages/core/recording/LICENSE.txt'],
+].map(([what, file]) => `${what}\n\n${fs.readFileSync(`${root}/${file}`, 'utf8').trim()}\n`);
+fs.writeFileSync(`${out}/licences.txt`, licences.join(`\n${'-'.repeat(80)}\n\n`));

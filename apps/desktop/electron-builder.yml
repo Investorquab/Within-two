@@ -36,6 +36,8 @@ extraResources:
     to: licences/overpass.txt
   - from: ../../node_modules/koffi/LICENSE.txt
     to: licences/koffi.txt
+  - from: ../../packages/core/recording/LICENSE.txt
+    to: licences/recordings.txt
   - from: ../../node_modules/protobufjs/LICENSE
     to: licences/protobufjs.txt
   - from: ../../node_modules/long/LICENSE
