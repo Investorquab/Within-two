@@ -33,7 +33,7 @@ jobs:
       - name: Run the sessions
         env:
           PRESAGE_KEY: ${{ secrets.PRESAGE_KEY }}
-        run: xvfb-run -a -s "-screen 0 1280x900x24" npx playwright test live.spec --project app --workers 1
+        run: xvfb-run -a -s "-screen 0 1280x900x24 -noreset" npx playwright test live.spec --project app --workers 1
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
