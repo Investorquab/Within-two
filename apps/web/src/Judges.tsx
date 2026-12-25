@@ -16,10 +16,18 @@ const WORK = [
   ["Presage's checks on the picture become one plain hint at a time", 'apps/desktop/src/screens/words.ts'],
 ] as const;
 
+/** What the live sessions on GitHub count: the breaths drawn, the app's marks and Presage's own rate. */
+const LIVE = [
+  ['With two people, not told when', 16, 16, '16.0'],
+  ['With two people, told first', 14, 14, '14.0'],
+  ['On your own', 16, 16, '16.0'],
+] as const;
+const COUNTED = ['Breaths drawn', "The app's count", "Presage's own rate"] as const;
+
 const RULES = [
   [
     'A live Presage signal',
-    'Two of them, breathing rate and chest movement, from a live webcam. Every result depends on both. On your own, the watch draws the chest movement live before you start to count.',
+    'Two of them, breathing rate and chest movement, from a live webcam. Every result depends on both. The table above comes from live sessions, and the film shows them.',
   ],
   [
     'Nobody measured in secret',
@@ -66,8 +74,44 @@ export function Judges() {
           </li>
         </ol>
         <p>
-          <a href="/film">The film</a> takes two minutes and is all in writing too.{' '}
+          <a href="/film">The film</a> takes a little over two minutes and is all in writing too.{' '}
           <a href={GUIDE}>The guide</a> goes through the app screen by screen.
+        </p>
+
+        <h2 id="live">Live, with a known answer</h2>
+        <p>
+          To check a live count, you have to know the right number. So a computer draws a man whose chest
+          rises and falls a set number of times, and the app gets him as its webcam picture. Everything behind
+          that is real: the whole app, the SDK, a key and Presage's own servers.
+        </p>
+        <table className="counts">
+          <thead>
+            <tr>
+              <th scope="col">Minute</th>
+              {COUNTED.map((what) => (
+                <th scope="col" key={what}>
+                  {what}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {LIVE.map(([minute, ...numbers]) => (
+              <tr key={minute}>
+                <th scope="row">{minute}</th>
+                {COUNTED.map((what, i) => (
+                  <td key={what} data-is={what}>
+                    {numbers[i]}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p>
+          <a href={source('e2e/live.spec.ts')}>The test</a> runs on GitHub, and{' '}
+          <a href={LINKS.liveRuns}>every run</a> shows its counts. He breathes calmly and sits in good light.
+          For real people, see below.
         </p>
 
         <h2 id="signal">Real signals, counted here</h2>
@@ -139,9 +183,8 @@ export function Judges() {
         <h2>Limits</h2>
         <ul>
           <li>
-            <b>No live session is on record yet.</b> So far the app has been tested with made-up signals, with
-            the two real sessions above, and with the real SDK up to the point where Presage refuses a made-up
-            key.
+            <b>Nobody real has been measured live with it yet.</b> The man in the live sessions is drawn, and
+            the two recordings of real people were made with other apps.
           </li>
           <li>
             It needs light, a person sitting still and about 45 seconds to settle. Uneven breathing often gets

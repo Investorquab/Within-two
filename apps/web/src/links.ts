@@ -5,6 +5,7 @@ export const LINKS = {
   code: REPOSITORY,
   issues: `${REPOSITORY}/issues`,
   runFromCode: `${REPOSITORY}#run-it-from-the-code`,
+  liveRuns: `${REPOSITORY}/actions/workflows/live.yml`,
   installer: `${REPOSITORY}/releases/latest/download/Within-Two-Setup.exe`,
   presage: 'https://physiology.presagetech.com/',
   challenge: 'https://dev.to/challenges/presage-2026-12-09',

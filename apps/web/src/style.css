@@ -373,6 +373,12 @@ main > section h2 + p {
   padding-right: 26px;
   font-weight: 600;
 }
+.counts th {
+  width: 20%;
+}
+.counts th:first-child {
+  width: 40%;
+}
 .page-film {
   max-width: calc(1080px + 2 * var(--side));
 }
@@ -603,14 +609,14 @@ code {
     border-top: 0;
     padding-top: 0;
   }
-  .page-film thead {
+  .page thead {
     display: none;
   }
-  .page-film :is(th, td):is(*, :first-child) {
+  :is(.page-film, .counts) :is(th, td):is(*, :first-child) {
     width: auto;
     padding-right: 0;
   }
-  .page-film td::before {
+  .page td[data-is]::before {
     content: attr(data-is) ": ";
     font-weight: 600;
   }

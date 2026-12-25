@@ -85,7 +85,7 @@ function TheApp() {
         </p>
         <p>Nobody around? You can do one minute on your own breathing.</p>
         <p>
-          <a href="/film">Watch the film</a>. It takes two minutes.
+          <a href="/film">Watch the film</a>. It takes a little over two minutes.
         </p>
       </div>
       <img
@@ -105,10 +105,13 @@ function TheApp() {
         <img
           src="/pictures/result.webp"
           width="1360"
-          height="800"
+          height="765"
           alt="The app's result: two watches side by side, a mark at every breath. One is for the minute that wasn't announced, one for the minute after they were told."
         />
-        <figcaption>The app's built-in demo, with a drawn person and a made-up signal.</figcaption>
+        <figcaption>
+          A live session, measured by the SmartSpectra SDK. The man in front of the camera was computer-made,
+          with 16 breaths in the first minute and 14 in the second.
+        </figcaption>
       </figure>
     </section>
   );
