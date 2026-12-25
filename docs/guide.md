@@ -29,6 +29,8 @@ How to use Within Two, from the first start to reading the result. In a hurry? T
 2. Start it. Windows says it protected your PC, because the installer isn't signed. Choose **More info**, then **Run anyway**.
 3. It installs for your account only, so it doesn't ask for an administrator.
 
+If Windows 11 blocks it without giving you that choice, Smart App Control is switched on. It can turn away programs that aren't signed. Then try it [from the code](#run-it-from-the-code), or on another PC.
+
 To remove it, uninstall it like any app. That deletes your key and your kept counts too. Presage's software leaves one small file of its own, in `AppData\Local\Presage`.
 
 ## Get a Presage key
