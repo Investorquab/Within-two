@@ -46,8 +46,18 @@ function camera() {
 }
 const listen = () =>
   ({ picture: vi.fn(), breathing: vi.fn(), framing: vi.fn(), trouble: vi.fn() }) satisfies Listener;
+/** What is plugged in, as the browser lists it. */
+const DEVICES = [
+  { kind: 'audioinput', label: 'Desk camera', deviceId: 'its microphone' },
+  { kind: 'videoinput', label: 'Built-in camera', deviceId: '1' },
+  { kind: 'videoinput', label: 'Desk camera', deviceId: '2' },
+];
 const useCamera = (getUserMedia: (wanted: MediaStreamConstraints) => Promise<MediaStream>) =>
-  vi.stubGlobal('navigator', { mediaDevices: { getUserMedia } });
+  vi.stubGlobal('navigator', {
+    mediaDevices: { getUserMedia, enumerateDevices: () => Promise.resolve(DEVICES) },
+  });
+/** The app's way to a camera: the first one found, or the one with this name. */
+const source = (camera: string | null = null) => new LiveSource(camera);
 /** What the SDK does when the app leaves the camera to it. */
 const sdkOpens = (stream: Promise<MediaStream>) => {
   sdk.start = async (made) => {
@@ -65,7 +75,7 @@ it('lets the SDK open the camera, and shows its picture', async () => {
   const { stream } = camera();
   sdkOpens(Promise.resolve(stream));
   const listener = listen();
-  await new LiveSource(null).start(listener);
+  await source().start(listener);
   expect(listener.picture).toHaveBeenCalledWith(stream);
   expect(listener.trouble).not.toHaveBeenCalled();
 });
@@ -75,10 +85,20 @@ it('gives the SDK the camera somebody picked, and never asks for sound', async (
   const asked = vi.fn((_: MediaStreamConstraints) => Promise.resolve(stream));
   useCamera(asked);
   const listener = listen();
-  await new LiveSource('desk').start(listener);
-  expect(asked.mock.calls[0]?.[0]).toMatchObject({ audio: false, video: { deviceId: { exact: 'desk' } } });
+  await source('Desk camera').start(listener);
+  expect(asked.mock.calls[0]?.[0]).toMatchObject({ audio: false, video: { deviceId: { exact: '2' } } });
   expect(sdk.made[0]?.given).toBe(stream);
   expect(listener.picture).toHaveBeenCalledWith(stream);
+});
+
+it("says so when the camera somebody picked isn't plugged in, and doesn't film with another one", async () => {
+  const asked = vi.fn(() => Promise.resolve(camera().stream));
+  useCamera(asked);
+  const listener = listen();
+  await source('Old camera').start(listener);
+  expect(asked).not.toHaveBeenCalled();
+  expect(listener.picture).not.toHaveBeenCalled();
+  expect(listener.trouble).toHaveBeenCalledWith('no camera', "Old camera isn't plugged in");
 });
 
 it('holds a picked camera still once the SDK measures, as far as that camera can', async () => {
@@ -92,7 +112,7 @@ it('holds a picked camera still once the SDK measures, as far as that camera can
   Object.assign(track, { getCapabilities: () => can, applyConstraints });
   useCamera(() => Promise.resolve(stream));
   const listener = listen();
-  await new LiveSource('desk').start(listener);
+  await source('Desk camera').start(listener);
   const status = sdk.made[0]?.heard.processingStatus;
   status?.(ProcessingStatus.kIdle);
   expect(applyConstraints).not.toHaveBeenCalled();
@@ -105,7 +125,7 @@ it('holds a picked camera still once the SDK measures, as far as that camera can
   expect(listener.trouble).not.toHaveBeenCalled();
 });
 
-it.each([null, 'desk'])(
+it.each([null, 'Desk camera'])(
   'turns the camera (%s) off again when Stop was pressed while it was still coming on',
   async (picked) => {
     const { track, stream } = camera();
@@ -113,10 +133,10 @@ it.each([null, 'desk'])(
     const coming = new Promise<MediaStream>((resolve) => (comeOn = resolve));
     if (picked) useCamera(() => coming);
     else sdkOpens(coming);
-    const source = new LiveSource(picked);
+    const live = source(picked);
     const listener = listen();
-    const started = source.start(listener);
-    await source.stop();
+    const started = live.start(listener);
+    await live.stop();
     comeOn(stream);
     await started;
     expect(track.stopped).toBe(true);
@@ -128,10 +148,10 @@ it.each([null, 'desk'])(
 it('stops the camera and the SDK together', async () => {
   const { track, stream } = camera();
   sdkOpens(Promise.resolve(stream));
-  const source = new LiveSource(null);
-  await source.start(listen());
-  await source.stop();
-  await source.stop();
+  const live = source();
+  await live.start(listen());
+  await live.stop();
+  await live.stop();
   expect(track.stopped).toBe(true);
   expect(sdk.made[0]?.destroyed).toBe(true);
 });
@@ -145,12 +165,12 @@ it.each([
   const cause = Object.assign(new Error('no'), { name });
   sdk.start = () => Promise.reject(new Error("The SDK couldn't open it", { cause }));
   const left = listen();
-  await new LiveSource(null).start(left);
+  await source().start(left);
   expect(left.trouble).toHaveBeenCalledWith(trouble, "The SDK couldn't open it");
 
   useCamera(() => Promise.reject(cause));
   const picked = listen();
-  await new LiveSource('desk').start(picked);
+  await source('Desk camera').start(picked);
   expect(picked.trouble).toHaveBeenCalledWith(trouble, 'no');
 });
 
@@ -164,14 +184,14 @@ it.each([
   [14, 'too slow'],
 ])('turns SDK error %i into "%s"', async (code, trouble) => {
   const listener = listen();
-  await new LiveSource(null).start(listener);
+  await source().start(listener);
   sdk.made[0]?.heard.error?.(code, 'details', false);
   expect(listener.trouble).toHaveBeenCalledWith(trouble, 'details');
 });
 
 it('lets single bad frames pass', async () => {
   const listener = listen();
-  await new LiveSource(null).start(listener);
+  await source().start(listener);
   for (const code of [9, 10, 11]) sdk.made[0]?.heard.error?.(code, '', true);
   expect(listener.trouble).not.toHaveBeenCalled();
 });
@@ -179,6 +199,6 @@ it('lets single bad frames pass', async () => {
 it('reports an SDK that refuses to start', async () => {
   sdk.start = () => Promise.reject(Object.assign(new Error('bad key'), { code: 2 }));
   const listener = listen();
-  await new LiveSource(null).start(listener);
+  await source().start(listener);
   expect(listener.trouble).toHaveBeenCalledWith('key refused', 'bad key');
 });

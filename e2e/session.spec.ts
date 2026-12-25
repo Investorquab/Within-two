@@ -104,6 +104,23 @@ test('two minutes, from the first screen to keeping the numbers', async () => {
   await inspect(page, 'terms');
 });
 
+test('keeps recordings out of files even when memory runs short', async () => {
+  app = await open();
+  const { page, folder, temporary } = app;
+  // As much as two minutes of video. Chromium looks after a page's recordings, and moves big ones to the disk.
+  await page.evaluate(() => {
+    const parts = Array.from({ length: 30 }, (_, i) => new Blob([new Uint8Array(1e6).fill(i)]));
+    Object.assign(window, { recording: new Blob(parts) });
+  });
+  const tools = await page.context().browser()?.newBrowserCDPSession();
+  for (const level of ['moderate', 'critical'] as const) {
+    await tools?.send('Memory.simulatePressureNotification', { level });
+    await page.waitForTimeout(1500);
+  }
+  const big = [...files(folder), ...files(temporary)].filter((file) => fs.statSync(file).size > 500_000);
+  expect(big).toEqual([]);
+});
+
 // The other tests run the clock 40 times too fast, and a slow computer would miss these screens.
 test('gives nothing away when the first minute starts', async () => {
   app = await open({ speed: 9 });

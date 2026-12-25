@@ -60,7 +60,7 @@ export class LiveSource implements Source {
   #sdk: SmartSpectraSDK | null = null;
   #stopped = false;
 
-  /** `camera` is the one picked in Settings, if any. */
+  /** `camera` is the name of the one picked in Settings, if any. */
   constructor(private readonly camera: string | null) {}
 
   async start(listener: Listener): Promise<void> {
@@ -115,16 +115,21 @@ export class LiveSource implements Source {
   }
 }
 
-const pickedCamera = (id: string): Promise<MediaStream> =>
-  navigator.mediaDevices.getUserMedia({
+/** By its name, because every camera gets a new id each time the app starts. */
+async function pickedCamera(name: string): Promise<MediaStream> {
+  const devices = await navigator.mediaDevices.enumerateDevices();
+  const found = devices.find(({ kind, label }) => kind === 'videoinput' && label === name);
+  if (!found) throw new DOMException(`${name} isn't plugged in`, 'NotFoundError');
+  return navigator.mediaDevices.getUserMedia({
     audio: false,
     video: {
-      deviceId: { exact: id },
+      deviceId: { exact: found.deviceId },
       width: { ideal: 1280 },
       height: { ideal: 720 },
       frameRate: { ideal: 30 },
     },
   });
+}
 
 /** Whichever of the three this camera can hold. One that refuses can still be measured from. */
 async function holdStill(stream: MediaStream): Promise<void> {

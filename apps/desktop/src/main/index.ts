@@ -12,6 +12,7 @@ import {
   session,
   shell,
 } from 'electron';
+import { CameraFile } from './cameraFile.ts';
 import { KeptFile } from './keptFile.ts';
 import { KeyStore } from './key.ts';
 import { HOME, servePage } from './pages.ts';
@@ -33,33 +34,37 @@ if (process.platform !== 'darwin') Menu.setApplicationMenu(null);
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true } }]);
 
 app.whenReady().then(async () => {
+  // Without "persist:" in its name, a session has no folder. In one that has, Chromium moves big recordings
+  // into a file when memory runs short, and the person on camera was promised that this never happens.
+  const memory = session.fromPartition('memory');
   // Left alone, Electron fetches a spelling dictionary from Google the first time it starts. Turning
   // the checker off is too late to stop that; having no languages isn't, if it comes before anything else.
-  session.defaultSession.setSpellCheckerLanguages([]);
+  for (const each of [session.defaultSession, memory]) each.setSpellCheckerLanguages([]);
 
   const folder = app.getPath('userData');
   const key = new KeyStore(path.join(folder, 'presage-key'), safeStorage);
   const kept = new KeptFile(path.join(folder, 'kept-counts.json'));
+  const camera = new CameraFile(path.join(folder, 'camera.txt'));
 
-  protocol.handle('app', (request) => servePage(request.url, path.join(__dirname, 'screens')));
+  memory.protocol.handle('app', (request) => servePage(request.url, path.join(__dirname, 'screens')));
 
   // The camera picture is the only thing a page may ask for, and only our own page.
   const ours = (url: string | undefined) => url?.startsWith(HOME) ?? false;
-  session.defaultSession.setPermissionCheckHandler(
+  memory.setPermissionCheckHandler(
     (_page, permission, origin, details) =>
       permission === 'media' && ours(origin) && details.mediaType !== 'audio',
   );
-  session.defaultSession.setPermissionRequestHandler((_page, permission, answer, details) => {
+  memory.setPermissionRequestHandler((_page, permission, answer, details) => {
     const types = 'mediaTypes' in details ? (details.mediaTypes ?? []) : [];
     answer(permission === 'media' && ours(details.requestingUrl) && types.join() === 'video');
   });
 
   // The page has no business on the network. The SDK does its own talking, from this process.
-  session.defaultSession.webRequest.onBeforeRequest((request, answer) => {
+  memory.webRequest.onBeforeRequest((request, answer) => {
     answer({ cancel: !/^(app|blob|data|devtools):/.test(request.url) });
   });
   // WebRTC goes around that check. Below it's told to use nothing but a proxy, and this one isn't there.
-  await session.defaultSession.setProxy({
+  await memory.setProxy({
     proxyRules: 'http://127.0.0.1:1',
     proxyBypassRules: '<-loopback>',
   });
@@ -74,6 +79,7 @@ app.whenReady().then(async () => {
     backgroundColor: '#a8c6e8',
     title: 'Within Two',
     webPreferences: {
+      session: memory,
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
       sandbox: true,
@@ -84,7 +90,7 @@ app.whenReady().then(async () => {
       backgroundThrottling: false,
     },
   });
-  const about: About = {
+  const about: Omit<About, 'camera'> = {
     version: app.getVersion(),
     platform: process.platform,
     demo,
@@ -100,13 +106,14 @@ app.whenReady().then(async () => {
       }
       return reply(value);
     });
-  answer('about', () => about);
+  answer('about', () => ({ ...about, camera: camera.read() }));
   answer('has key', () => key.read() !== null);
   answer('save key', (text) => key.save(String(text)));
   answer('forget key', () => key.forget());
   answer('kept', () => kept.list());
   answer('keep', (entry) => kept.add(entry));
   answer('forget kept', () => kept.clear());
+  answer('pick camera', (name) => camera.save(name));
   answer('open', (place) => {
     const url = Object.hasOwn(PLACES, String(place)) ? PLACES[place as keyof typeof PLACES] : null;
     if (url) return shell.openExternal(url);

@@ -183,6 +183,7 @@ test('keeps the page away from the key, the system and the web', async () => {
       'keep',
       'kept',
       'open',
+      'pickCamera',
       'saveKey',
       'stayAwake',
     ],
@@ -274,10 +275,43 @@ test('sits down with a fake camera, and turns it off again on Stop', async () =>
   await page.waitForTimeout(1500);
   expect((await cameras()).filter((camera) => !camera.endsWith('now ended'))).toEqual([]);
 
-  // The page keeps one thing by itself, and the terms name it: which camera was picked.
   await button(page, 'Home').click();
   expect(await remembered(page)).toEqual([]);
-  await button(page, 'Settings').click();
-  await page.getByLabel('Camera', { exact: true }).selectOption({ index: 1 });
-  expect(await remembered(page)).toEqual(['camera']);
+});
+
+test('knows the picked camera again after a restart, though the page itself remembers nothing', async () => {
+  const cameras = ['--use-fake-device-for-media-stream=device-count=2'];
+  const box = () => app.page.getByLabel('Camera', { exact: true });
+  const picked = () => box().evaluate((element: HTMLSelectElement) => element.selectedOptions[0]?.text);
+  app = await open({ demo: false, switches: cameras });
+  await button(app.page, 'Settings').click();
+  await expect(box().locator('option')).toHaveCount(3);
+  await box().selectOption({ index: 2 });
+  const name = await picked();
+  await button(app.page, 'Back').click();
+  await button(app.page, 'Settings').click();
+  expect(await picked()).toBe(name);
+  expect(await remembered(app.page)).toEqual([]);
+  await app.close();
+
+  const { folder } = app;
+  app = await open({ demo: false, switches: cameras, folder });
+  await button(app.page, 'Settings').click();
+  await expect.poll(picked).toBe(name);
+  await app.close();
+
+  // Unplugged since then. It says so, and doesn't quietly film with another one.
+  app = await open({ demo: false, switches: ['--use-fake-device-for-media-stream=device-count=1'], folder });
+  await button(app.page, 'Settings').click();
+  await expect.poll(picked).toBe(`${name}, not plugged in`);
+  await inspect(app.page, 'settings with a camera that is not there');
+  await app.page.evaluate((key) => window.withinTwo.saveKey(key), MADE_UP);
+  await app.page.reload();
+  await sitDown(app.page);
+  await title(app.page, 'No camera found');
+  await button(app.page, 'Stop').click();
+  await button(app.page, 'Home').click();
+  await button(app.page, 'Settings').click();
+  await box().selectOption({ index: 0 });
+  await expect(box().locator('option')).toHaveCount(2);
 });

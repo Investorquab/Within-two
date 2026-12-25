@@ -23,8 +23,6 @@ declare global {
 
 type Screen = 'home' | 'key' | 'ready' | 'sitting' | 'settings' | 'terms';
 
-const CAMERA = 'camera';
-
 export function App({ about }: { about: About }) {
   const bridge = window.withinTwo;
   /** The screen that is showing, and the ones that led to it, so that Back goes back. */
@@ -33,7 +31,7 @@ export function App({ about }: { about: About }) {
   const [kind, setKind] = useState<Kind>('someone');
   const [hasKey, setHasKey] = useState(false);
   const [kept, setKept] = useState<Kept[]>([]);
-  const [camera, setCamera] = useState(() => localStorage.getItem(CAMERA));
+  const [camera, setCamera] = useState(about.camera);
   /** How fast the demo runs and what goes wrong in it, or null when it's the real thing. */
   const [demo, setDemo] = useState(() => (about.demo ? { speed: about.speed, scene: about.scene } : null));
 
@@ -107,10 +105,9 @@ export function App({ about }: { about: About }) {
           hasKey={hasKey}
           kept={kept}
           camera={camera}
-          onCamera={(id) => {
-            if (id) localStorage.setItem(CAMERA, id);
-            else localStorage.removeItem(CAMERA);
-            setCamera(id);
+          onCamera={(name) => {
+            setCamera(name);
+            void bridge.pickCamera(name);
           }}
           onChangeKey={() => go('key')}
           onForget={async (what) => {

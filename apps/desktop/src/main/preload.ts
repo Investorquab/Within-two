@@ -11,6 +11,7 @@ const bridge: Bridge = {
   kept: () => ipcRenderer.invoke('kept'),
   keep: (entry) => ipcRenderer.invoke('keep', entry),
   forgetKept: () => ipcRenderer.invoke('forget kept'),
+  pickCamera: (name) => ipcRenderer.invoke('pick camera', name),
   open: (place) => ipcRenderer.invoke('open', place),
   stayAwake: (on) => ipcRenderer.invoke('stay awake', on),
 };

@@ -9,8 +9,9 @@ interface Props {
   demo: boolean;
   hasKey: boolean;
   kept: Kept[];
+  /** The name of the one that was picked. */
   camera: string | null;
-  onCamera: (id: string | null) => void;
+  onCamera: (name: string | null) => void;
   onChangeKey: () => void;
   /** Fails if the file can't be deleted. */
   onForget: (what: 'key' | 'counts') => Promise<void>;
@@ -22,11 +23,13 @@ interface Props {
 
 export function Settings(props: Props) {
   const { version, demo, hasKey, kept, camera, onCamera, onOpen, onHome } = props;
-  const [cameras, setCameras] = useState<MediaDeviceInfo[]>([]);
+  /** By name. Two of the same make have the same one, and then the first is as good as the second. */
+  const [cameras, setCameras] = useState<string[]>([]);
   useEffect(() => {
     void navigator.mediaDevices
       .enumerateDevices()
-      .then((all) => setCameras(all.filter((device) => device.kind === 'videoinput')))
+      .then((all) => all.filter(({ kind, label }) => kind === 'videoinput' && label))
+      .then((found) => setCameras([...new Set(found.map(({ label }) => label))]))
       .catch(() => {});
   }, []);
   const [stuck, setStuck] = useState<'key' | 'counts' | null>(null);
@@ -60,11 +63,10 @@ export function Settings(props: Props) {
           </h2>
           <select id="camera" value={camera ?? ''} onChange={(e) => onCamera(e.target.value || null)}>
             <option value="">{cameras.length ? 'The first one found' : 'No camera found'}</option>
-            {cameras.map((device, i) => (
-              <option key={device.deviceId} value={device.deviceId}>
-                {device.label || `Camera ${i + 1}`}
-              </option>
+            {cameras.map((name) => (
+              <option key={name}>{name}</option>
             ))}
+            {camera && !cameras.includes(camera) && <option value={camera}>{camera}, not plugged in</option>}
           </select>
 
           <h2>Presage key</h2>

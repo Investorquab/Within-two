@@ -32,6 +32,8 @@ export interface About {
   scene: string;
   /** Why the camera software couldn't be loaded, or null. */
   sdkProblem: string | null;
+  /** The name of the camera picked in Settings, or null for the first one found. */
+  camera: string | null;
 }
 
 /** Everything the screens can ask of the main process. Nothing here ever returns the key. */
@@ -43,6 +45,7 @@ export interface Bridge {
   kept(): Promise<Kept[]>;
   keep(entry: Kept): Promise<boolean>;
   forgetKept(): Promise<void>;
+  pickCamera(name: string | null): Promise<void>;
   open(place: Place): Promise<void>;
   /** Stops the computer from dimming the screen while a session runs. */
   stayAwake(on: boolean): Promise<void>;
