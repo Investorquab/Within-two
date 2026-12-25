@@ -86,9 +86,10 @@ export function Judges() {
           wasn't sure for long enough, or its rate doesn't fit the waves you can see.
         </p>
         <p>
-          With a live camera, a minute can only begin once Presage has been sure three times in a row. That
-          took 34 seconds in both sessions, and what's left of Glassbreath is too short for a minute. In
-          CrossRoads, 49 of the 138 minutes that are left get an answer.
+          With a live camera, the app first waits until Presage has been sure three times in a row. After 90
+          seconds it offers to carry on anyway, but in both sessions 34 were enough. What's left of
+          Glassbreath is too short for a minute then. In CrossRoads, 49 of the 138 minutes that are left get
+          an answer.
         </p>
         <p className="small">
           © Anish Kumar and © PawanCodes, under the <a href="/licences.txt">MIT licence</a>.
