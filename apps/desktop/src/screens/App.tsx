@@ -9,11 +9,13 @@ import { Home } from './Home.tsx';
 import { Key } from './Key.tsx';
 import { LiveSource } from './live.ts';
 import { Ready } from './Ready.tsx';
+import { RecordedSource } from './recorded.ts';
 import { Recorder } from './recorder.ts';
 import { Settings } from './Settings.tsx';
 import { SittingScreen } from './SittingScreen.tsx';
 import { IDLE, Sitting } from './sitting.ts';
 import { makeClock } from './source.ts';
+import type { Demo } from './words.ts';
 
 declare global {
   interface Window {
@@ -34,6 +36,10 @@ export function App({ about }: { about: About }) {
   const [camera, setCamera] = useState(about.camera);
   /** How fast the demo runs and what goes wrong in it, or null when it's the real thing. */
   const [demo, setDemo] = useState(() => (about.demo ? { speed: about.speed, scene: about.scene } : null));
+  // One minute can come from a real session. None that has been published is long enough for two.
+  const plays: Demo | null = demo && (kind === 'yourself' && !demo.scene ? 'recorded' : 'made up');
+  /** Counts the sessions, because each one starts from nothing. */
+  const [session, setSession] = useState(0);
 
   const refresh = useCallback(async () => {
     setHasKey(await bridge.hasKey());
@@ -60,7 +66,7 @@ export function App({ about }: { about: About }) {
             setKind(chosen);
             go(hasKey || demo ? 'ready' : 'key');
           }}
-          onDemo={(speed) => setDemo({ speed, scene: '' })}
+          onDemo={() => setDemo({ speed: 1, scene: '' })}
           // Started as a demo, the app never loaded Presage's software.
           onLeaveDemo={demo && !about.demo ? () => setDemo(null) : undefined}
           onSettings={() => go('settings')}
@@ -70,12 +76,13 @@ export function App({ about }: { about: About }) {
     case 'key':
       return (
         <Key
+          demo={demo !== null}
           onOpen={open}
           onTerms={() => go('terms')}
           onSave={(text) => bridge.saveKey(text)}
           onDone={() => (path.at(-2) === 'settings' ? back() : setPath([...path.slice(0, -1), 'ready']))}
-          onDemo={(speed) => {
-            setDemo({ speed, scene: '' });
+          onDemo={() => {
+            setDemo({ speed: 1, scene: '' });
             setPath(path.at(-2) === 'settings' ? ['home'] : ['home', 'ready']);
           }}
           onBack={back}
@@ -83,16 +90,22 @@ export function App({ about }: { about: About }) {
         />
       );
     case 'ready':
-      return (
-        <Ready kind={kind} demo={demo !== null} onNext={() => go('sitting')} onBack={back} onHome={home} />
-      );
+      return <Ready kind={kind} demo={plays} onNext={() => go('sitting')} onBack={back} onHome={home} />;
     case 'sitting':
       return (
         <OneSitting
+          key={session}
           kind={kind}
-          demo={demo}
+          demo={plays}
+          speed={demo?.speed ?? 1}
+          scene={demo?.scene}
           camera={camera}
           onHome={home}
+          onAgain={() => {
+            setSession(session + 1);
+            // Whoever comes next hasn't sat down yet.
+            setPath(kind === 'someone' ? ['home', 'ready'] : ['home', 'sitting']);
+          }}
           onChangeKey={() => setPath(['home', 'key'])}
           onOpen={open}
         />
@@ -148,21 +161,27 @@ function useStrayClicks() {
 
 interface SittingRoute {
   kind: Kind;
-  demo: { speed: number; scene: string } | null;
+  demo: Demo | null;
+  speed: number;
+  scene?: string;
   camera: string | null;
   onHome: () => void;
+  onAgain: () => void;
   onChangeKey: () => void;
   onOpen: (place: Place) => void;
 }
 
 /** Holds one session for as long as it is on screen, and leaves nothing behind when it goes. */
-function OneSitting({ kind, demo, camera, onHome, onChangeKey, onOpen }: SittingRoute) {
-  const speed = demo?.speed ?? 1;
+function OneSitting(props: SittingRoute) {
+  const { kind, demo, speed, scene, camera, onHome, onAgain, onChangeKey, onOpen } = props;
   const [sitting] = useState(() => {
     const clock = makeClock(speed);
     return new Sitting(kind, {
       clock,
-      source: () => (demo ? new DemoSource(clock, demo.scene) : new LiveSource(clock, camera)),
+      source: () => {
+        if (!demo) return new LiveSource(clock, camera);
+        return demo === 'recorded' ? new RecordedSource(clock) : new DemoSource(clock, scene);
+      },
       recorder: new Recorder(),
       chimes: makeChimes(),
       // A demo that runs faster shouldn't give up sooner.
@@ -170,7 +189,7 @@ function OneSitting({ kind, demo, camera, onHome, onChangeKey, onOpen }: Sitting
     });
   });
   const view = useSyncExternalStore(sitting.subscribe, sitting.view);
-  const [notKept, setNotKept] = useState(false);
+  const [kept, setKept] = useState<'yes' | 'no' | 'failed' | null>(null);
 
   useEffect(() => {
     const bridge = window.withinTwo;
@@ -192,23 +211,26 @@ function OneSitting({ kind, demo, camera, onHome, onChangeKey, onOpen }: Sitting
     const day = [today.getFullYear(), today.getMonth() + 1, today.getDate()]
       .map((n) => String(n).padStart(2, '0'))
       .join('-');
-    if (await window.withinTwo.keep(toKeep(view.session, view.seen, day, demo !== null))) onHome();
-    else setNotKept(true);
+    const done = await window.withinTwo.keep(toKeep(view.session, view.seen, day, demo !== null));
+    setKept(done ? 'yes' : 'failed');
   };
 
   return (
     <SittingScreen
       view={view}
-      demo={demo !== null}
+      demo={demo}
       speed={speed}
       act={(action) => sitting.act(action)}
       onStart={() => sitting.start()}
+      onSkip={() => sitting.skip()}
       onRetry={() => void sitting.retry()}
       onHome={onHome}
       onChangeKey={onChangeKey}
       onOpen={onOpen}
       onKeep={() => void keep()}
-      notKept={notKept}
+      onDontKeep={() => setKept('no')}
+      onAgain={onAgain}
+      kept={kept}
     />
   );
 }

@@ -1,5 +1,6 @@
 import { Logo } from '@within-two/ui';
 import { type ReactNode, useEffect } from 'react';
+import { DEMO, type Demo } from './words.ts';
 
 interface Props {
   children: ReactNode;
@@ -9,7 +10,8 @@ interface Props {
   onHome?: () => void;
   /** Goes back to the last screen, with the link at the top right or Esc. */
   onBack?: () => void;
-  demo?: boolean;
+  /** Whether this is the demo, and what it plays on this screen, if anything. */
+  demo?: Demo | boolean | null;
 }
 
 /** The window: a header, and whatever is on screen. */
@@ -40,7 +42,7 @@ export function Frame({ children, actions, onHome, onBack, demo }: Props) {
         )}
         {demo && (
           <p className="demo">
-            <b>Demo.</b> A drawing and a made-up signal. No camera, and nothing is sent.
+            <b>Demo.</b> {demo !== true && DEMO[demo]} No camera, and nothing is sent.
           </p>
         )}
         <nav className="actions">

@@ -82,6 +82,9 @@ test('two minutes, from the first screen to keeping the numbers', async () => {
   await inspect(page, 'finish');
   expect(files(folder).filter((file) => file.endsWith('kept-counts.json'))).toEqual([]);
   await button(page, 'Keep').click();
+  await title(page, 'Another go?');
+  await inspect(page, 'another go');
+  await button(page, 'Home').click();
   await expect(page.getByText(/Not told when: you 16, camera \d+/)).toBeVisible();
   await inspect(page, 'home with counts');
 
@@ -94,13 +97,13 @@ test('two minutes, from the first screen to keeping the numbers', async () => {
   ]);
 
   await button(page, 'Settings').click();
-  await expect(page.getByText('Demo.')).toBeVisible();
+  await expect(page.getByText('Demo.', { exact: true })).toBeVisible();
   await inspect(page, 'settings');
   await button(page, 'Delete all counts').click();
   await expect(page.getByText('None kept.')).toBeVisible();
   expect(files(folder).some((file) => file.endsWith('kept-counts.json'))).toBe(false);
   await button(page, 'Terms and privacy').click();
-  await expect(page.getByText('Demo.')).toBeVisible();
+  await expect(page.getByText('Demo.', { exact: true })).toBeVisible();
   await inspect(page, 'terms');
 });
 
@@ -134,7 +137,9 @@ test('gives nothing away when the first minute starts', async () => {
   // The watch shows nobody. The demo's person sits beside it, before the minute and during it.
   await expect(page.locator('.dial video')).toHaveCount(0);
   await expect(page.locator('.beside video')).toBeVisible();
-  const before = await page.innerText('body');
+  // The demo's own way to its end is the one thing that may appear.
+  const words = async () => (await page.innerText('body')).replace('Skip to the end', '').trim();
+  const before = await words();
   // How far the hand is from where it would be if it had just carried on, in seconds.
   const jump = await page.evaluate(async () => {
     const turned = () => document.querySelector('.dial-top g')?.getAttribute('transform') ?? '';
@@ -147,7 +152,7 @@ test('gives nothing away when the first minute starts', async () => {
   });
   await expect(button(page, 'Fingers in place')).toHaveAttribute('aria-pressed', 'true');
   expect(jump).toBeLessThan(4);
-  expect(await page.innerText('body')).toBe(before);
+  expect(await words()).toBe(before);
   expect(before).not.toMatch(GIVES_AWAY);
   await expect(page.getByRole('navigation').getByText('Measuring')).toBeVisible();
   await expect(page.locator('.beside video')).toBeVisible();
@@ -194,7 +199,7 @@ test('one minute on your own, with nothing kept', async () => {
   app = await open({ speed: 12 });
   const { page, folder } = app;
   await sitDown(page, 'yourself');
-  await expect(page.getByText('The red line is made up, like the person.')).toBeVisible();
+  await expect(page.getByText("The red line is somebody's real breathing")).toBeVisible();
   await expect(button(page, 'Start the minute')).toBeEnabled();
   const line = () => page.locator('.dial-wave').getAttribute('d');
   const before = await line();
@@ -214,32 +219,62 @@ test('one minute on your own, with nothing kept', async () => {
   await page.keyboard.press('Escape');
   await title(page, 'Keep the numbers?');
   await button(page, "Don't keep").click();
-  await title(page, "Count someone's breathing");
+  await title(page, 'Another go?');
   expect(files(folder).some((file) => file.endsWith('kept-counts.json'))).toBe(false);
+
+  // The next go starts from nothing: the card first, and the camera only after a yes.
+  await button(page, 'Count again').click();
+  await title(page, "You'll be on camera for about two minutes");
+  await expect(page.getByText(/Measuring|Camera off/)).toHaveCount(0);
+  await button(page, "I'm 18 or over and I agree").click();
+  await button(page, 'Start the minute').click();
+  await page.getByLabel('Your count').fill('18');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { level: 1, name: 'No answer this time' })).toHaveCount(0);
+  await expect(button(page, 'Watch it back')).toBeEnabled();
+  await expect(page.locator('.dial-mark').nth(14)).toBeVisible();
 });
 
 test('someone without a key can look around first, and come back', async () => {
   app = await open({ demo: false });
   const { page } = app;
-  const label = page.getByText('A drawing and a made-up signal. No camera, and nothing is sent.');
+  const label = page.getByText('No camera, and nothing is sent.');
   await button(page, 'On your own').click();
   await title(page, 'Add your Presage key');
   await expect(label).toHaveCount(0);
-  await button(page, 'ten times faster').click();
+  await button(page, 'Try the demo').click();
   await title(page, 'One minute on your own');
   await button(page, "I'm ready").click();
   await button(page, "I'm 18 or over and I agree").click();
-  await expect(label).toBeVisible();
+  await expect(label).toHaveText(/^Demo\. A drawing and a real, recorded SmartSpectra signal\./);
   await button(page, 'Start the minute').click();
+  // This one runs in real time, and nobody has to sit through all of it.
+  await inspect(page, 'a minute of the demo');
+  await button(page, 'Skip to the end').click();
+  await expect(page.getByText('You skipped the end, so any number will do.')).toBeVisible();
   await page.getByLabel('Your count').fill('16');
+  await inspect(page, 'count after skipping');
   await page.keyboard.press('Enter');
+  await expect(page.locator('.dial-mark').nth(14)).toBeVisible();
+  await button(page, 'Watch it back').click();
+  await expect(page.getByText('No video for this minute')).toBeVisible();
+  await expect(page.locator('.dial-wave')).toBeVisible();
   await button(page, 'Finish').click();
   await button(page, 'Keep').click();
+  await button(page, 'Home').click();
 
-  // Nobody may take a made-up count for a real one later.
+  // Nobody may take a drawing's count for a real one later.
   const count = page.getByRole('heading', { name: 'on your own, demo' });
   await expect(count).toBeVisible();
+  await expect(label).toBeVisible();
   await inspect(page, 'home in the demo');
+  await button(page, 'Settings').click();
+  await button(page, 'Add a key').click();
+  await title(page, 'Add your Presage key');
+  await expect(label).toBeVisible();
+  await inspect(page, 'key in the demo');
+  await button(page, 'Back').click();
+  await button(page, 'Back').click();
   await button(page, 'Leave the demo').click();
   await expect(label).toHaveCount(0);
   await expect(count).toBeVisible();
@@ -247,7 +282,7 @@ test('someone without a key can look around first, and come back', async () => {
   await button(page, 'On your own').click();
   await title(page, 'Add your Presage key');
   await button(page, 'Back').click();
-  await button(page, 'in real time').click();
+  await button(page, 'Try the demo').click();
   await expect(label).toBeVisible();
   await title(page, "Count someone's breathing");
 });
@@ -268,6 +303,8 @@ test("says so when the numbers can't be kept", async () => {
   );
   await inspect(page, 'not kept');
   await button(page, "Don't keep").click();
+  await expect(page.getByText('Nothing was kept.')).toBeVisible();
+  await button(page, 'Home').click();
   await title(page, "Count someone's breathing");
   await expect(page.getByText(/Not told when|camera \d+/)).toHaveCount(0);
 });

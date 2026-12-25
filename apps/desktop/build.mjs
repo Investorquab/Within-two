@@ -24,5 +24,12 @@ await screens({
   root: `${here}/src/screens`,
   plugins: [react()],
   logLevel: 'warn',
-  build: { outDir: `${here}/dist/screens`, emptyOutDir: true, target: 'chrome140', assetsInlineLimit: 0 },
+  build: {
+    outDir: `${here}/dist/screens`,
+    emptyOutDir: true,
+    target: 'chrome140',
+    assetsInlineLimit: 0,
+    // It's read from the disk, so one large file is no slower than several.
+    chunkSizeWarningLimit: 1000,
+  },
 });

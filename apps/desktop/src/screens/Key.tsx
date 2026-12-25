@@ -4,16 +4,17 @@ import { Frame } from './Frame.tsx';
 import { TryDemo } from './TryDemo.tsx';
 
 interface Props {
+  demo: boolean;
   onOpen: (place: Place) => void;
   onTerms: () => void;
   onSave: (text: string) => Promise<KeySaved>;
   onDone: () => void;
-  onDemo: (speed: number) => void;
+  onDemo: () => void;
   onBack: () => void;
   onHome: () => void;
 }
 
-export function Key({ onOpen, onTerms, onSave, onDone, onDemo, onBack, onHome }: Props) {
+export function Key({ demo, onOpen, onTerms, onSave, onDone, onDemo, onBack, onHome }: Props) {
   const [text, setText] = useState('');
   const [result, setResult] = useState<KeySaved | null>(null);
 
@@ -25,7 +26,7 @@ export function Key({ onOpen, onTerms, onSave, onDone, onDemo, onBack, onHome }:
   };
 
   return (
-    <Frame onHome={onHome} onBack={onBack}>
+    <Frame onHome={onHome} onBack={onBack} demo={demo}>
       <main className="page">
         <section>
           <h1>Add your Presage key</h1>
@@ -34,7 +35,7 @@ export function Key({ onOpen, onTerms, onSave, onDone, onDemo, onBack, onHome }:
             tells them whose account to use.
           </p>
           <p className="small">
-            No key yet? <TryDemo onDemo={onDemo} />
+            No key yet? <TryDemo onDemo={onDemo} />.
           </p>
         </section>
         <section>

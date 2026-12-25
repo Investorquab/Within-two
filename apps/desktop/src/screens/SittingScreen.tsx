@@ -9,22 +9,26 @@ import { Replay } from './Replay.tsx';
 import { Result } from './Result.tsx';
 import type { View } from './sitting.ts';
 import { WebPage } from './WebPage.tsx';
-import { ADVICE, HELP } from './words.ts';
+import { ADVICE, type Demo, HELP } from './words.ts';
 
 export interface SittingProps {
   view: View;
-  demo: boolean;
+  demo: Demo | null;
   /** How many times faster than real time the minutes ran. 1 unless this is a demo. */
   speed: number;
   act: (action: Action) => void;
   onStart: () => void;
+  /** Only the demo has minutes that can be skipped. */
+  onSkip: () => void;
   onRetry: () => void;
   onHome: () => void;
   onChangeKey: () => void;
   onOpen: (place: Place) => void;
   onKeep: () => void;
-  /** They pressed Keep, and it didn't work. */
-  notKept: boolean;
+  onDontKeep: () => void;
+  onAgain: () => void;
+  /** What came of "Keep the numbers?", once they've answered. */
+  kept: 'yes' | 'no' | 'failed' | null;
 }
 
 /** Everything from "do you agree" to "keep the numbers?". */
@@ -93,7 +97,7 @@ export function SittingScreen(props: SittingProps) {
 }
 
 function Step(props: SittingProps & { quiet: boolean }) {
-  const { view, act, onHome, onKeep, notKept, quiet } = props;
+  const { view, act, onHome, onKeep, onDontKeep, kept, quiet } = props;
   const { session } = view;
   const second = session.minutes.length === 2;
   const alone = session.kind === 'yourself';
@@ -135,7 +139,7 @@ function Step(props: SittingProps & { quiet: boolean }) {
         <main className="stage">
           <section>
             <h1>{alone ? 'Count in your head' : 'Count again'}</h1>
-            <p className="lead">Keep still until the chime.</p>
+            <p className="lead">Keep still until the chimes.</p>
           </section>
           <Clock view={view} />
           <Beside {...props} />
@@ -144,21 +148,22 @@ function Step(props: SittingProps & { quiet: boolean }) {
     case 'count':
       return <YourNumber key={session.minutes.length} {...props} />;
     case 'finish':
+      if (kept === 'yes' || kept === 'no') return <Again {...props} />;
       return (
         <Closing title="Keep the numbers?">
           <p className="lead">
             The video is gone. The numbers can stay on this computer{alone ? '' : ', if you both want that'}:
-            the day, your count and the camera's. No name.
+            the day, your count, the camera's, and that you were {alone ? 'on your own' : 'two'}. No name.
           </p>
           <p className="buttons">
-            <button type="button" className="button" onClick={onHome}>
+            <button type="button" className="button" onClick={onDontKeep}>
               Don't keep
             </button>
             <button type="button" className="button" onClick={onKeep}>
               Keep
             </button>
           </p>
-          {notKept && (
+          {kept === 'failed' && (
             <p className="lead" role="alert">
               That didn't work, so nothing was kept. The disk may be full.
             </p>
@@ -182,6 +187,26 @@ function Step(props: SittingProps & { quiet: boolean }) {
     default:
       return null;
   }
+}
+
+function Again({ view, kept, onAgain, onHome }: SittingProps) {
+  const alone = view.session.kind === 'yourself';
+  return (
+    <Closing title="Another go?">
+      <p className="lead">
+        {kept === 'yes' ? 'The numbers are on this computer.' : 'Nothing was kept.'}
+        {!alone && ' It works best with somebody new. This person knows now what the first minute is for.'}
+      </p>
+      <p className="buttons">
+        <button type="button" className="button" onClick={onAgain}>
+          {alone ? 'Count again' : 'Count someone else'}
+        </button>
+        <button type="button" className="button button-plain" onClick={onHome}>
+          Home
+        </button>
+      </p>
+    </Closing>
+  );
 }
 
 /** Written to the person on camera, who didn't choose this app. */
@@ -260,7 +285,7 @@ function TermsFromCard({ onBack }: { onBack: () => void }) {
 }
 
 /**
- * Two people, from the moment the picture is clear until the first chime. The one on camera faces the
+ * Two people, from the moment the picture is clear until the first chimes. The one on camera faces the
  * screen, so it has to look the same before and after the minute begins: no picture that goes away, no
  * new words, and a hand that just carries on. Only the button shows that it was pressed.
  */
@@ -271,7 +296,7 @@ function Quietly(props: SittingProps) {
     <main className="stage">
       <section>
         <h1>Fingers on the wrist</h1>
-        <p className="lead">Sit still, no talking, until the chime.</p>
+        <p className="lead">Sit still, no talking, until the chimes.</p>
         <p className="buttons">
           <button
             type="button"
@@ -298,20 +323,33 @@ function Quietly(props: SittingProps) {
  * Whoever is counted sits next to the learner, not on the screen. The demo has nobody there, so the drawn
  * person takes that place, beside the watch. The watch itself stays as it is with somebody real.
  */
-function Beside({ view, demo, speed }: SittingProps) {
-  if (!demo || !view.picture) return <section />;
+function Beside({ view, demo, onSkip }: SittingProps) {
+  // It would tremble while the clock races to the end.
+  if (!demo || !view.picture || view.skipped) return <section />;
   return (
     <section className="beside">
       <Picture stream={view.picture} />
       <p>
-        {speed > 1 ? 'Too fast to count, so any number will do.' : 'In this demo, this is who you count.'}
+        In this demo, this is who you count.
+        {demo === 'recorded' && ' The chest moves as somebody really breathed.'}
       </p>
+      {view.session.step === 'minute' && (
+        <button type="button" className="link" onClick={onSkip}>
+          Skip to the end
+        </button>
+      )}
     </section>
   );
 }
 
 /** The second hand while they settle. It goes round and round. */
 const handAt = ({ now, waitingSince }: View): number => (now - waitingSince) % 60;
+
+const LINE: Record<Demo | 'live', string> = {
+  live: 'The red line is your breathing, live.',
+  recorded: "The red line is somebody's real breathing, as Presage's SDK measured it.",
+  'made up': 'The red line is made up, like the person.',
+};
 
 /** Before a minute: the live picture, one piece of advice at a time, and the button when it's ready. */
 function Waiting({
@@ -402,16 +440,13 @@ function Waiting({
                   ? ADVICE[framing]
                   : ready === 'anyway'
                     ? 'Still not clear. A light in front and a plain, light top usually help.'
-                    : 'Good. Hold still while it settles, about 45 seconds.'}
+                    : `Good. Hold still while it settles${demo ? '' : ', about 45 seconds'}.`}
               </p>
               {ready === 'anyway' && <p>You can carry on, but you may not get an answer.</p>}
             </>
           ))}
         {alone && !help && live.length > 0 && (
-          <p>
-            {demo ? 'The red line is made up, like the person.' : 'The red line is your breathing, live.'} It
-            goes away when the minute starts.
-          </p>
+          <p>{LINE[demo ?? 'live']} It goes away when the minute starts.</p>
         )}
       </section>
     </main>
@@ -434,7 +469,7 @@ function Clock({ view, at }: { view: View; at?: number }) {
   return <Dial label={`Measuring. ${Math.ceil((60 - gone) / 10) * 10} seconds left`} at={at ?? gone} />;
 }
 
-function YourNumber({ view, act, speed }: SittingProps) {
+function YourNumber({ view, act }: SittingProps) {
   const { session } = view;
   const [text, setText] = useState('');
   const [asked, setAsked] = useState(false);
@@ -467,7 +502,7 @@ function YourNumber({ view, act, speed }: SittingProps) {
             I lost count
           </button>
         </p>
-        {speed > 1 && <p className="small">That was too fast to count. In this demo, any number will do.</p>}
+        {view.skipped && <p className="small">You skipped the end, so any number will do.</p>}
       </section>
     </main>
   );

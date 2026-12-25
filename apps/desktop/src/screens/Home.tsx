@@ -11,7 +11,7 @@ interface Props {
   problem: string | null;
   windows: boolean;
   onBegin: (kind: Kind) => void;
-  onDemo: (speed: number) => void;
+  onDemo: () => void;
   /** Only there when there is something to go back to. */
   onLeaveDemo?: () => void;
   onSettings: () => void;
@@ -58,11 +58,11 @@ export function Home(props: Props) {
             </p>
             <p className="small">
               {demo ? (
-                'The demo needs no webcam, no key and nobody else. A drawn person breathes for you.'
+                'The demo needs no webcam, no key and nobody else. A drawn person breathes for you. “On your own” plays a real SmartSpectra recording.'
               ) : (
                 <>
                   You need a webcam, five minutes, and someone who says yes. Not today?{' '}
-                  <TryDemo onDemo={onDemo} />
+                  <TryDemo onDemo={onDemo} />.
                 </>
               )}
             </p>
@@ -105,7 +105,7 @@ function CantStart({
         <p className="lead">Presage doesn't make it for every computer.</p>
       )}
       <p className="small">
-        You don't need it to look around. <TryDemo onDemo={onDemo} />
+        You don't need it to look around. <TryDemo onDemo={onDemo} />.
       </p>
     </section>
   );

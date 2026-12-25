@@ -53,6 +53,8 @@ export interface View {
   /** The chest's movement in each of those minutes. */
   waves: Point[][];
   takes: (Take | null)[];
+  /** The end of the last minute was skipped, so nobody can have counted it. Only in a demo. */
+  skipped: boolean;
 }
 
 interface Parts {
@@ -82,6 +84,7 @@ export class Sitting {
   #waves: Point[][] = [];
   #waitingSince: number;
   #wasClear = false;
+  #skipped = false;
   #goneSince: number | null = null;
   #wrongSince: number | null = null;
   #touched: number;
@@ -125,6 +128,17 @@ export class Sitting {
     this.act({ do: 'start', at: this.parts.clock.now() });
   }
 
+  /** Lets the rest of a demo's minute go by in a moment. There is no video of it to watch back. */
+  skip(): void {
+    const { step, minutes } = this.#session;
+    const minute = minutes.at(-1);
+    if (step !== 'minute' || !minute) return;
+    this.#skipped = true;
+    this.parts.recorder.drop(minutes.length - 1);
+    this.parts.clock.hurry(minute.start + MINUTE);
+    this.#publish();
+  }
+
   /** Turns the camera on again after something went wrong. */
   async retry(): Promise<void> {
     this.touch();
@@ -165,6 +179,7 @@ export class Sitting {
     if (after.step === 'minute') {
       // Quietly. The learner pressed the button, and a chime would tell the other person when.
       this.#goneSince = null;
+      this.#skipped = false;
       this.#source?.minute?.(index);
       if (this.#picture) this.parts.recorder.start(this.#picture, index);
     }
@@ -276,6 +291,7 @@ export class Sitting {
       seen: [...this.#seen],
       waves: [...this.#waves],
       takes: [...this.parts.recorder.takes],
+      skipped: this.#skipped,
     };
   }
 

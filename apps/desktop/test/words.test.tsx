@@ -11,7 +11,7 @@ import { Settings } from '../src/screens/Settings.tsx';
 import { SittingScreen } from '../src/screens/SittingScreen.tsx';
 import type { View } from '../src/screens/sitting.ts';
 import type { Framing, Trouble } from '../src/screens/source.ts';
-import { ADVICE, HELP } from '../src/screens/words.ts';
+import { ADVICE, type Demo, HELP } from '../src/screens/words.ts';
 
 const nothing = () => {};
 
@@ -48,23 +48,28 @@ function view(step: Step, minutes: number, more: Partial<View> = {}, session: Pa
     seen: [],
     waves: [],
     takes: [],
+    skipped: false,
     ...more,
   };
 }
 
-const screen = (v: View, demo = false, speed = 1) => (
+type Kept = 'yes' | 'no' | 'failed' | null;
+const screen = (v: View, demo: Demo | null = null, kept: Kept = null) => (
   <SittingScreen
     view={v}
     demo={demo}
-    speed={speed}
+    speed={1}
     act={nothing}
     onStart={nothing}
+    onSkip={nothing}
     onRetry={nothing}
     onHome={nothing}
     onChangeKey={nothing}
     onOpen={nothing}
     onKeep={nothing}
-    notKept={false}
+    onDontKeep={nothing}
+    onAgain={nothing}
+    kept={kept}
   />
 );
 const show = (v: View) => words(screen(v));
@@ -124,8 +129,13 @@ describe('the camera', () => {
 
 describe('the drawn person', () => {
   const watch = /<div class="dial.*?<\/svg><\/div>/s;
-  const html = (step: Step, minutes: number, demo: boolean, kind: Session['kind'], speed = 1) =>
-    renderToStaticMarkup(screen(view(step, minutes, {}, { kind }), demo, speed));
+  const html = (
+    step: Step,
+    minutes: number,
+    demo: Demo | null,
+    kind: Session['kind'],
+    more: Partial<View> = {},
+  ) => renderToStaticMarkup(screen(view(step, minutes, more, { kind }), demo));
   const minutes = [
     ['check', 0, 'someone'],
     ['minute', 1, 'someone'],
@@ -136,27 +146,76 @@ describe('the drawn person', () => {
   it.each(minutes)(
     'sits beside the watch in the demo, where a real one would: %s %i, %s',
     (step, n, kind) => {
-      const demo = html(step, n, true, kind);
+      const demo = html(step, n, kind === 'yourself' ? 'recorded' : 'made up', kind);
       expect(demo).toContain('In this demo, this is who you count.');
+      expect(demo.includes('The chest moves as somebody really breathed.')).toBe(kind === 'yourself');
       expect(demo.match(/<video/g)).toHaveLength(1);
       expect(watch.exec(demo)?.[0]).not.toContain('<video');
-      expect(watch.exec(demo)?.[0]).toBe(watch.exec(html(step, n, false, kind))?.[0]);
+      expect(watch.exec(demo)?.[0]).toBe(watch.exec(html(step, n, null, kind))?.[0]);
+      expect(demo.includes('Skip to the end')).toBe(step === 'minute');
     },
   );
 
   it.each(minutes)('is nowhere with a camera, and neither is its picture: %s %i, %s', (step, n, kind) => {
-    expect(html(step, n, false, kind)).not.toMatch(/<video|demo/);
+    expect(html(step, n, null, kind)).not.toMatch(/<video|demo|Skip/);
   });
 
-  it('breathes too fast to count in the fast demo, and the screens say so', () => {
-    expect(html('minute', 1, true, 'someone', 10)).toContain('Too fast to count, so any number will do.');
-    expect(html('count', 1, true, 'someone', 10)).toContain('any number will do');
-    expect(html('count', 1, true, 'someone', 1)).not.toContain('any number will do');
+  it('goes away when the end is skipped, and the next screen asks for any number', () => {
+    const skipped = { skipped: true };
+    expect(html('minute', 1, 'made up', 'someone', skipped)).not.toMatch(/<video|Skip/);
+    expect(html('count', 1, 'made up', 'someone', skipped)).toContain(
+      'You skipped the end, so any number will do.',
+    );
+    expect(html('count', 1, 'made up', 'someone')).not.toContain('any number will do');
+  });
+});
+
+describe('the top of the window', () => {
+  it.each([
+    ['made up', 'Demo. A drawing and a made-up signal. No camera, and nothing is sent.'],
+    ['recorded', 'Demo. A drawing and a real, recorded SmartSpectra signal. No camera, and nothing is sent.'],
+  ] as const)('says that the signal is %s, on every screen of it', (demo, label) => {
+    for (const step of ['agree', 'check', 'minute', 'count', 'finish', 'stopped'] as const) {
+      expect(words(screen(view(step, 1), demo))).toContain(label);
+    }
+    for (const kind of ['someone', 'yourself'] as const) {
+      expect(
+        words(<Ready kind={kind} demo={demo} onNext={nothing} onBack={nothing} onHome={nothing} />),
+      ).toContain(label);
+    }
+  });
+  it('says nothing of the kind with a camera', () => {
+    for (const step of ['agree', 'check', 'minute', 'count', 'finish', 'stopped'] as const) {
+      expect(show(view(step, 1))).not.toMatch(/demo/i);
+    }
+  });
+});
+
+describe('after "Keep the numbers?"', () => {
+  const after = (kept: Kept, kind: Session['kind']) =>
+    words(screen(view('finish', 1, {}, { kind }), null, kept));
+  it('offers another go, with somebody new if there were two', () => {
+    expect(after('no', 'yourself')).toContain('Another go? Nothing was kept. Count again Home');
+    expect(after('yes', 'yourself')).toContain('The numbers are on this computer. Count again Home');
+    expect(after('no', 'someone')).toContain('It works best with somebody new.');
+    expect(after('no', 'someone')).toContain('Count someone else Home');
+  });
+  it('asks again when they could not be kept', () => {
+    expect(after('failed', 'someone')).toContain('Keep the numbers?');
+    expect(after('failed', 'someone')).toContain("That didn't work, so nothing was kept.");
+  });
+  it('says everything that would be kept', () => {
+    expect(after(null, 'someone')).toContain(
+      "if you both want that: the day, your count, the camera's, and that you were two. No name.",
+    );
+    expect(after(null, 'yourself')).toContain(
+      "the day, your count, the camera's, and that you were on your own. No name.",
+    );
   });
 });
 
 describe('the live line', () => {
-  const line = (kind: 'someone' | 'yourself', demo = false) =>
+  const line = (kind: 'someone' | 'yourself', demo: Demo | null = null) =>
     renderToStaticMarkup(
       screen(
         view(
@@ -178,9 +237,10 @@ describe('the live line', () => {
     expect(line('yourself')).toContain('dial-wave');
     expect(line('yourself')).toContain('The red line is your breathing, live.');
   });
-  it("is nobody's breathing in the demo, and the screen says so", () => {
-    expect(line('yourself', true)).toContain('The red line is made up, like the person.');
-    expect(line('yourself', true)).not.toContain('your breathing, live');
+  it("isn't theirs in the demo, and the screen says so", () => {
+    expect(line('yourself', 'made up')).toContain('The red line is made up, like the person.');
+    expect(line('yourself', 'recorded')).toContain('The red line is somebody&#x27;s real breathing');
+    expect(line('yourself', 'made up') + line('yourself', 'recorded')).not.toContain('your breathing, live');
   });
   it('is not drawn with somebody else on camera, whatever the session says', () => {
     expect(line('someone')).not.toContain('dial-wave');
@@ -240,8 +300,9 @@ describe('no health claims and no marks out of ten', () => {
     ),
     ...beforeTelling.map(([name, v]): [string, string] => [name, show(v)]),
     ...results.map(([name, v]): [string, string] => [`result: ${name}`, result(v)]),
-    ...[false, true].map((demo): [string, string] => [
-      `watch it back${demo ? ', in the demo' : ''}`,
+    ['another go', words(screen(view('finish', 2), null, 'yes'))],
+    ...([null, 'made up', 'recorded'] as const).map((demo): [string, string] => [
+      `watch it back${demo ? `, ${demo}` : ''}`,
       words(<Replay view={results[0]?.[1] as View} demo={demo} speed={1} onBack={nothing} />),
     ]),
     [
@@ -268,12 +329,13 @@ describe('no health claims and no marks out of ten', () => {
     ['home without the library, elsewhere', home('It said no.', false)],
     ...(['someone', 'yourself'] as const).map((kind): [string, string] => [
       `before the camera: ${kind}`,
-      words(<Ready kind={kind} demo={false} onNext={nothing} onBack={nothing} onHome={nothing} />),
+      words(<Ready kind={kind} demo={null} onNext={nothing} onBack={nothing} onHome={nothing} />),
     ]),
     [
       'key',
       words(
         <Key
+          demo={false}
           onOpen={nothing}
           onTerms={nothing}
           onSave={async () => 'saved'}

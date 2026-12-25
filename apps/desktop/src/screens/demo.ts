@@ -1,12 +1,15 @@
-import { chestAt, type DrawPerson, loadPerson } from '@within-two/ui';
+import { chestAt } from '@within-two/ui';
+import { type Film, filmDrawing } from './drawing.ts';
 import type { Clock, Listener, Source, Trouble } from './source.ts';
 import { HELP } from './words.ts';
 
 /** Seconds someone who walked off stays away. */
 const AWAY = 20;
+/** Seconds until its made-up readings are confident. A real camera needs about half a minute. */
+const SETTLED = 3;
 
 /**
- * A drawing that breathes and a made-up signal, so every screen can be seen without a camera, a key
+ * A drawing that breathes and a made-up signal, so two people's session can be seen without a camera, a key
  * or a connection. The screens always say so. It also plays the things that go wrong, for the tests.
  */
 export class DemoSource implements Source {
@@ -18,8 +21,8 @@ export class DemoSource implements Source {
   /** When they walked off, until they are back. */
   #left: number | null = null;
   #stopped = false;
-  #timers: ReturnType<typeof setInterval>[] = [];
-  #stream: MediaStream | null = null;
+  #timer: ReturnType<typeof setInterval> | undefined;
+  #film: Film | null = null;
 
   constructor(
     private readonly clock: Clock,
@@ -36,28 +39,20 @@ export class DemoSource implements Source {
       listener.trouble(trouble as Trouble);
       return;
     }
-    const canvas = document.createElement('canvas');
-    canvas.width = 960;
-    canvas.height = 540;
-    const draw: DrawPerson = await loadPerson();
-    if (this.#stopped) return;
-    draw(canvas, 0);
+    const film = await filmDrawing(() => chestAt(this.#tops, this.clock.now()));
+    if (this.#stopped) return film.stop();
+    this.#film = film;
     this.#from = this.#sentTo = this.#ratedTo = this.clock.now();
     this.#tops = [this.#from + 1.5];
-    this.#stream = canvas.captureStream(30);
-    listener.picture(this.#stream);
-    this.#timers = [
-      setInterval(() => draw(canvas, chestAt(this.#tops, this.clock.now())), 33),
-      setInterval(() => this.#send(listener), 100),
-    ];
+    listener.picture(film.stream);
+    this.#timer = setInterval(() => this.#send(listener), 100);
   }
 
   async stop(): Promise<void> {
     this.#stopped = true;
-    for (const timer of this.#timers) clearInterval(timer);
-    for (const track of this.#stream?.getTracks() ?? []) track.stop();
-    this.#timers = [];
-    this.#stream = null;
+    clearInterval(this.#timer);
+    this.#film?.stop();
+    this.#film = null;
   }
 
   /** The person in the demo breathes more slowly once they've been told, like most people in the studies. */
@@ -91,7 +86,7 @@ export class DemoSource implements Source {
     for (let at = this.#ratedTo + 1; at <= now; at += 1) {
       const seen = this.#tops.filter((top) => top > at - 30 && top <= at);
       const value = (60 * (seen.length - 1)) / ((seen.at(-1) ?? 1) - (seen[0] ?? 0) || 1);
-      const settled = at - this.#from > 30;
+      const settled = at - this.#from > SETTLED;
       const confidence = !settled ? 0 : this.scene === 'unsure' ? 52 : 88;
       rate.push({ timestamp: at * 1e6, value, confidence });
       this.#ratedTo = at;

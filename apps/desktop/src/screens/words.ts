@@ -22,6 +22,15 @@ export const ADVICE: Record<Exclude<Framing, 'ok'>, string> = {
   moving: 'Sit still, and no talking.',
 };
 
+/** What a demo plays, instead of a camera. */
+export type Demo = 'made up' | 'recorded';
+
+/** Said at the top of the window for as long as it plays. */
+export const DEMO: Record<Demo, string> = {
+  'made up': 'A drawing and a made-up signal.',
+  recorded: 'A drawing and a real, recorded SmartSpectra signal.',
+};
+
 export interface Help {
   title: string;
   text: string;

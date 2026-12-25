@@ -3,10 +3,17 @@ import { Dial } from '@within-two/ui';
 import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
 import type { Take } from './recorder.ts';
 import type { View } from './sitting.ts';
+import type { Demo } from './words.ts';
+
+const MEASURED: Record<Demo | 'live', string> = {
+  live: 'as Presage measured it',
+  recorded: 'as Presage measured it in a session somebody published',
+  'made up': 'made up for this demo',
+};
 
 interface Props {
   view: View;
-  demo: boolean;
+  demo: Demo | null;
   speed: number;
   onBack: () => void;
 }
@@ -31,7 +38,7 @@ export function Replay({ view, demo, speed, onBack }: Props) {
         <p className="lead">
           {camera.unclear
             ? "This minute wasn't clear enough, so nothing is marked."
-            : `The red line is the chest moving, ${demo ? 'made up for this demo' : 'as Presage measured it'}. Every breath gets one mark. See if you agree.`}
+            : `The red line is the chest moving, ${MEASURED[demo ?? 'live']}. Every breath gets one mark. See if you agree.`}
         </p>
         {names.length > 0 && (
           <fieldset className="choice" aria-label="Which minute">
@@ -107,8 +114,8 @@ export function Replay({ view, demo, speed, onBack }: Props) {
         </p>
         {camera.rate !== null && !camera.unclear && (
           <p className="small">
-            {demo ? "The demo's made-up rate" : "Presage's own rate"} was {camera.rate.toFixed(1)} a minute.
-            If it didn't match the marks, there'd be no answer.
+            {demo === 'made up' ? "The demo's made-up rate" : "Presage's own rate"} was{' '}
+            {camera.rate.toFixed(1)} a minute. If it didn't match the marks, there'd be no answer.
           </p>
         )}
       </section>

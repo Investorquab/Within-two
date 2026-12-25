@@ -6,7 +6,7 @@ export interface Kept {
   day: string;
   kind: Kind;
   minutes: { yours: number | null; camera: number | null }[];
-  /** Counted in the demo, so the camera's numbers are made up. */
+  /** Counted in the demo, so no camera was on. */
   demo?: true;
 }
 

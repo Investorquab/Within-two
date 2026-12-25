@@ -22,7 +22,7 @@ export type KeySaved = 'saved' | 'for now' | 'not a key';
 export interface About {
   version: string;
   platform: string;
-  /** The made-up signal and drawing, for looking around without a camera or a key. */
+  /** A drawn person and a signal that is played, for looking around without a camera or a key. */
   demo: boolean;
   /**
    * Only with the demo: how many times faster the clock runs, and what goes wrong. That is "unsure", "dark",

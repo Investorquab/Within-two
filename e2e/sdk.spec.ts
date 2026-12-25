@@ -18,7 +18,7 @@ const withFakeCamera = () => open({ demo: false, switches: ['--use-fake-device-f
 test('loads the SmartSpectra SDK and asks for a key before anyone sits down', async () => {
   app = await withFakeCamera();
   const { page } = app;
-  await expect(page.getByText('Demo.')).toHaveCount(0);
+  await expect(page.getByText('Demo.', { exact: true })).toHaveCount(0);
   const about = await page.evaluate(() => window.withinTwo.getAbout());
   expect(about).toMatchObject({ demo: false, speed: 1, sdkProblem: null });
   await button(page, 'Count someone').click();

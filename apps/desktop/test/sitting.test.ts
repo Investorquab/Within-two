@@ -1,7 +1,7 @@
 import type { Kind } from '@within-two/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { IDLE, PATIENCE, Sitting } from '../src/screens/sitting.ts';
-import { type Framing, type Listener, makeClock, type Trouble } from '../src/screens/source.ts';
+import { type Clock, type Framing, type Listener, makeClock, type Trouble } from '../src/screens/source.ts';
 
 const START = 1_800_000_000;
 let now: number;
@@ -35,9 +35,12 @@ function makeRecorder() {
   };
 }
 
-function sit(kind: Kind, clock = { now: () => now }) {
+/** The app's clock. In here time only passes when a test says so, however much somebody hurries it. */
+const clock = { now: () => now, hurry: vi.fn() };
+
+function sit(kind: Kind, own: Clock = clock) {
   sitting = new Sitting(kind, {
-    clock,
+    clock: own,
     recorder,
     chimes: { wake: () => {}, ring: (times) => rings.push(times), close: () => {} },
     source: () => {
@@ -87,6 +90,7 @@ const agree = () => sitting.act({ do: 'agree' });
 const type = (number: number) => sitting.act({ do: 'type', number });
 
 beforeEach(() => {
+  clock.hurry.mockClear();
   now = START;
   person = { framing: 'ok', confidence: 88, gap: 4 };
   sources = [];
@@ -531,7 +535,7 @@ it('lets a minute run out when the connection drops in the middle, then turns th
 
 it('says so when a camera source fails in a way nobody expected', async () => {
   sitting = new Sitting('someone', {
-    clock: { now: () => now },
+    clock,
     recorder,
     chimes: { wake: () => {}, ring: () => {}, close: () => {} },
     source: () => ({ start: () => Promise.reject(new Error('no bridge')), stop: async () => {} }),
@@ -541,6 +545,35 @@ it('says so when a camera source fails in a way nobody expected', async () => {
   await Promise.resolve();
   sitting.tick();
   expect(sitting.view().trouble?.what satisfies Trouble | undefined).toBe('stuck');
+});
+
+it('skips the rest of a minute in the demo, and has no video of that one', () => {
+  sit('someone');
+  sitting.skip();
+  agree();
+  pass(2);
+  sitting.skip();
+  expect(clock.hurry).not.toHaveBeenCalled();
+  sitting.start();
+  const { start } = sitting.view().session.minutes[0] as { start: number };
+  pass(10);
+  expect(sitting.view().skipped).toBe(false);
+  sitting.skip();
+  expect(clock.hurry).toHaveBeenCalledExactlyOnceWith(start + 60);
+  expect(sitting.view().skipped).toBe(true);
+  pass(51);
+  expect(step()).toBe('count');
+  expect(rings).toEqual([2]);
+  type(15);
+  pass(4);
+  // The signal is all there, so it can still be compared.
+  expect(sitting.view().seen[0]).toMatchObject({ unclear: null });
+  expect(sitting.view().takes[0]).toBeNull();
+  // The next one is a minute like any other.
+  sitting.start();
+  expect(sitting.view().skipped).toBe(false);
+  pass(61);
+  expect(sitting.view().takes[1]).toBeTruthy();
 });
 
 it('closing the window in the middle leaves nothing running', () => {

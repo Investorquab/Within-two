@@ -2,10 +2,11 @@ import type { Kind } from '@within-two/core';
 import { Dial } from '@within-two/ui';
 import type { ReactNode } from 'react';
 import { Frame } from './Frame.tsx';
+import type { Demo } from './words.ts';
 
 interface Props {
   kind: Kind;
-  demo: boolean;
+  demo: Demo | null;
   onNext: () => void;
   onBack: () => void;
   onHome: () => void;
@@ -24,8 +25,8 @@ export function Ready({ kind, demo, onNext, onBack, onHome }: Props) {
           <h1>{alone ? 'One minute on your own' : 'Before they sit down'}</h1>
           <p className="lead">
             {alone
-              ? 'It begins when you press start, and a chime ends it.'
-              : "Read this on your own: they'll face the screen, and nothing on it says when you start. A chime ends each minute."}
+              ? 'It begins when you press start, and two chimes end it.'
+              : "Read this on your own: they'll face the screen, and nothing on it says when you start. Two chimes end each minute."}
           </p>
         </div>
         {alone ? (
