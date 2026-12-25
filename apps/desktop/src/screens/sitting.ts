@@ -187,7 +187,11 @@ export class Sitting {
       this.parts.chimes.ring(2);
       this.parts.recorder.stop();
     }
-    if (after.left) this.parts.recorder.drop(before.minutes.length - 1);
+    if (before.step === 'minute' && after.left) {
+      // They're counting and not looking at the screen, so they wouldn't notice without a sound.
+      this.parts.chimes.ring(1);
+      this.parts.recorder.drop(before.minutes.length - 1);
+    }
     if (after.step === 'check' || after.step === 'tell') this.#wait();
     if (!isOpen(after.step)) this.close();
   }

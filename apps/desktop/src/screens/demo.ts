@@ -18,7 +18,8 @@ export class DemoSource implements Source {
   #from: number;
   #sentTo: number;
   #ratedTo: number;
-  /** When they walked off, until they are back. */
+  /** Whether they'll walk off in the next minute, and when they did, until they're back. */
+  #leaves: boolean;
   #left: number | null = null;
   #stopped = false;
   #timer: ReturnType<typeof setInterval> | undefined;
@@ -31,6 +32,7 @@ export class DemoSource implements Source {
     this.#from = clock.now();
     this.#sentTo = this.#from;
     this.#ratedTo = this.#from;
+    this.#leaves = scene === 'leaves';
   }
 
   async start(listener: Listener): Promise<void> {
@@ -58,7 +60,8 @@ export class DemoSource implements Source {
   /** The person in the demo breathes more slowly once they've been told, like most people in the studies. */
   minute(index: number): void {
     if (index === 1) this.#gap = 4.25;
-    if (this.scene === 'leaves') this.#left = this.clock.now();
+    if (this.#leaves) this.#left = this.clock.now();
+    this.#leaves = false;
   }
 
   #send(listener: Listener): void {

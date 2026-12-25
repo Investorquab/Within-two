@@ -17,7 +17,10 @@ export interface Session {
   kind: Kind;
   step: Step;
   minutes: Minute[];
-  /** The last minute was thrown away because the person left the picture. */
+  /**
+   * They left the picture, so a minute was thrown away. It stays true through the one that replaces it:
+   * what the screen says about it mustn't go away when that begins.
+   */
   left: boolean;
   /** Why it stopped: someone pressed Stop, or nobody touched anything for a while. */
   stoppedBy: 'person' | 'waiting' | null;
@@ -60,7 +63,9 @@ export function next(session: Session, action: Action): Session {
       break;
     case 'check':
     case 'tell':
-      if (action.do === 'start') return to({ step: 'minute', minutes: [...minutes, { start: action.at }] });
+      if (action.do === 'start') {
+        return to({ step: 'minute', minutes: [...minutes, { start: action.at }], left: session.left });
+      }
       break;
     case 'minute':
       if (action.do === 'time up') return to({ step: 'count' });

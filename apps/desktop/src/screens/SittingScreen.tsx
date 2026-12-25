@@ -296,7 +296,11 @@ function Quietly(props: SittingProps) {
     <main className="stage">
       <section>
         <h1>Fingers on the wrist</h1>
-        <p className="lead">Sit still, no talking, until the chimes.</p>
+        <p className="lead">
+          {view.session.left
+            ? 'They left the picture, so once more: sit still, no talking, until the chimes.'
+            : 'Sit still, no talking, until the chimes.'}
+        </p>
         <p className="buttons">
           <button
             type="button"

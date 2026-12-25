@@ -381,14 +381,20 @@ it('throws a minute away, and its video, when they leave the picture', () => {
   pass(1.5);
   expect(step()).toBe('check');
   expect(sitting.view().session.left).toBe(true);
+  // Whoever is counting looks at the person, not at the screen, so they have to hear it.
+  expect(rings).toEqual([1]);
   expect(recorder.running()).toBeNull();
   expect(sitting.view().ready).toBe('no');
 
   person.framing = 'ok';
   pass(2);
   sitting.start();
+  expect(rings).toEqual([1]);
+  expect(recorder.running()).toBe(0);
   expect(sitting.view().session.minutes).toHaveLength(1);
   pass(64);
+  expect(rings).toEqual([1, 2]);
+  expect(sitting.view().takes[0]).toBeTruthy();
   expect(sitting.view().seen).toHaveLength(1);
 });
 

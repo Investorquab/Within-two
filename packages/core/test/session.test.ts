@@ -74,7 +74,10 @@ describe('a session', () => {
   it('throws a minute away when they leave the picture, and offers it again', () => {
     const first = play('someone', ...whole.slice(0, 2), { do: 'left' });
     expect(first).toMatchObject({ step: 'check', minutes: [], left: true });
-    expect(next(first, { do: 'start', at: 130 }).left).toBe(false);
+    const again = next(first, { do: 'start', at: 130 });
+    // The screen has to look the same before and after it begins, so what it says about this stays too.
+    expect(again).toMatchObject({ step: 'minute', minutes: [{ start: 130 }], left: true });
+    expect(next(again, { do: 'time up' }).left).toBe(false);
     const second = play('someone', ...whole.slice(0, 5), { do: 'left' });
     expect(second).toMatchObject({ step: 'tell', minutes: [{ start: 100, yours: 16 }], left: true });
   });

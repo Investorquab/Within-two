@@ -122,7 +122,9 @@ A wrong answer key would teach you the wrong thing, so the app would rather give
 | The signal dropped out during this minute                         | For more than a second and a half there was nothing to count. Usually the person moved or turned away                                         |
 | The camera wasn't sure enough                                     | Presage's confidence was below 60 of 100 for too much of the minute, or it hardly sent a reading. Light in front and a plain top usually help |
 | The marks and Presage's own rate didn't agree, so neither is used | The app counts breaths one by one, Presage works out a rate on its own, and the two said different things                                     |
-| They left the picture                                             | No face for three seconds. The minute is thrown away, and you can start it again                                                              |
+| They left the picture                                             | No face for three seconds. One chime rings and the minute is thrown away. Press the button again when they're back                            |
+
+**Watch it back** works all the same. It shows the video, the red line and the numbers that didn't fit, but no marks, so you can count the minute again yourselves.
 
 If the signal isn't clear after 90 seconds, you can **carry on anyway**. The app then warns you that you may not get an answer. With two people, the plain watch comes first, as always.
 

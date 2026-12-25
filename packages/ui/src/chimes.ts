@@ -8,7 +8,7 @@ const TONES = [
 export interface Chimes {
   /** Call it from a click: some browsers only allow sound that begins with one. */
   wake(): void;
-  /** Once to start, twice to end. */
+  /** Twice when a minute is over. Once when one begins, or in the app when one was thrown away. */
   ring(times: 1 | 2): void;
   close(): void;
 }

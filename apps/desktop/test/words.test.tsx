@@ -81,6 +81,8 @@ const beforeTelling: [string, View][] = [
   ['ready', view('check', 0)],
   ['carrying on anyway', view('check', 0, { ready: 'anyway', framing: 'moving' })],
   ['after leaving the picture', view('check', 0, { ready: 'no' }, { left: true })],
+  ['back in the picture', view('check', 0, {}, { left: true })],
+  ['the minute after that', view('minute', 1, {}, { left: true })],
   ...Object.keys(ADVICE).map((framing): [string, View] => [
     `advice: ${framing}`,
     view('check', 0, { ready: 'no', framing: framing as Framing }),
@@ -99,6 +101,10 @@ describe('nothing gives the first minute away', () => {
     const waiting = view('check', 0, { waitingSince: 87 });
     expect(drawn(waiting)).toMatch(/rotate\(258\)/);
     expect(drawn(view('minute', 1, { waitingSince: 87 }))).toBe(drawn(waiting));
+    // Nor when a minute was lost, which it says until the one after it is over.
+    const again = view('check', 0, { waitingSince: 87 }, { left: true });
+    expect(drawn(again)).toContain('They left the picture, so once more:');
+    expect(drawn(view('minute', 1, { waitingSince: 87 }, { left: true }))).toBe(drawn(again));
     // In the demo too, though a minute can be skipped there some seconds later.
     const at = (now: number) => ({ now, waitingSince: 87 });
     expect(drawn(view('minute', 1, at(104)), 'made up')).toBe(drawn(view('check', 0, at(104)), 'made up'));

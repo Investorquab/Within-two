@@ -510,6 +510,18 @@ test('starts a minute again when they leave the picture', async () => {
   await button(page, 'Fingers in place').click();
   await expect(page.getByText("They left the picture. Try again when they're back in it.")).toBeVisible();
   await inspect(page, 'left the picture');
+
+  // Once they're back it still says so, through the minute that replaces the lost one.
+  const again = page.getByText(
+    'They left the picture, so once more: sit still, no talking, until the chimes.',
+  );
+  await expect(again).toBeVisible();
+  await inspect(page, 'back in the picture');
+  const before = await page.innerText('main');
+  await button(page, 'Fingers in place').click();
+  await expect(button(page, 'Fingers in place')).toHaveAttribute('aria-pressed', 'true');
+  expect((await page.innerText('main')).replace('Skip to the end', '').trim()).toBe(before.trim());
+  await title(page, 'What did you get?');
 });
 
 const TROUBLE = [
