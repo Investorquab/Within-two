@@ -17,7 +17,7 @@ How to use Within Two, from the first start to reading the result. In a hurry? T
 
 ## What you need
 
-- A Windows 10 or 11 PC with a webcam. On Linux or a Mac with Apple silicon it [runs from the code](#run-it-from-the-code).
+- A Windows 10 or 11 PC with a webcam. On Linux or a Mac with Apple silicon it [runs from the code](#run-it-from-the-code). An old or very cheap one may be too slow to measure 30 pictures a second. The app says so if it is.
 - The internet, because Presage's software checks your key and reports its numbers to Presage.
 - Your own Presage key. The trial is free and needs no credit card.
 - An adult who says yes, or just yourself.
