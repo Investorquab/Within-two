@@ -10,15 +10,15 @@ You count a relative's breathing for a minute while the camera counts the same m
 
 _The result of a session with two people, in the app's built-in demo. The person is drawn and the signal made up, as in the other pictures of the app unless they say otherwise._
 
-|              |                                                                                                                                    |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Made for     | [Presage SmartSpectra SDK Challenge: Round Two](https://dev.to/challenges/presage-2026-12-09) on DEV, December 2026                |
-| Live signals | Chest movement (`CHEST_BREATHING`) and breathing rate with its confidence (`BREATHING_RATE`), from the SmartSpectra SDK 3.5.0      |
-| Runs on      | Windows 10 and 11. On Linux or a Mac with Apple silicon, from the code                                                             |
-| Needs        | A webcam, an adult who says yes, and your own Presage key. Their trial is free and needs no credit card                            |
-| Tested by    | 372 unit tests, 37 tests of the app and 14 of the web page, two real SmartSpectra sessions, and an [internal audit](docs/audit.md) |
+|              |                                                                                                                               |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| Made for     | [Presage SmartSpectra SDK Challenge: Round Two](https://dev.to/challenges/presage-2026-12-09) on DEV, December 2026           |
+| Live signals | Chest movement (`CHEST_BREATHING`) and breathing rate with its confidence (`BREATHING_RATE`), from the SmartSpectra SDK 3.5.0 |
+| Runs on      | Windows 10 and 11. On Linux or a Mac with Apple silicon, from the code                                                        |
+| Needs        | A webcam, an adult who says yes, and your own Presage key. Their trial is free and needs no credit card                       |
+| Tested with  | Two real SmartSpectra sessions, [tests](#testing) that go through every screen, and an [internal audit](docs/audit.md)        |
 
-[Why](#why-this-exists) · [What it does](#what-it-does) · [How it works](#how-it-works) · [Why it is built this way](#why-it-is-built-this-way) · [Consent and data](#consent-and-data-handling) · [Install](#install-it-on-windows) · [Run from the code](#run-it-from-the-code) · [The code](#the-code) · [Testing](#testing) · [Limits](#limits) · [Sources](#sources) · [Guide](docs/guide.md)
+[Why](#why-this-exists) · [What it does](#what-it-does) · [How it works](#how-it-works) · [Why it is built this way](#why-it-is-built-this-way) · [Consent and data](#consent-and-data-handling) · [The challenge](#what-the-challenge-asks-for) · [Install](#install-it-on-windows) · [Run from the code](#run-it-from-the-code) · [The code](#the-code) · [Testing](#testing) · [Limits](#limits) · [Sources](#sources) · [Guide](docs/guide.md)
 
 ## See it in five minutes
 
@@ -35,15 +35,6 @@ _The result of a session with two people, in the app's built-in demo. The person
    ```
 
 5. **Look at the integration.** The camera goes into the SDK in [`live.ts`](apps/desktop/src/screens/live.ts), and what comes out is judged in [`camera.ts`](packages/core/src/camera.ts). [All the places](#what-the-app-takes-from-the-sdk) are listed below.
-
-| The challenge asks for         | Where it is                                                                                                                                                                                                                    |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| A live Presage signal          | Two: chest movement, and breathing rate with its confidence. Every answer the app gives needs both. So far they have come from two real SmartSpectra recordings, not yet from a live session ([Limits](#limits))               |
-| A demo video                   | [The film](https://withintwo.vercel.app/film), also as a [file](apps/web/public/film/within-two.mp4), with everything in writing under it                                                                                      |
-| Setup instructions             | [Install](#install-it-on-windows), [run from the code](#run-it-from-the-code) and a [guide](docs/guide.md) for every screen                                                                                                    |
-| Consent and data handling      | [Below](#consent-and-data-handling), on a card in the app before the camera comes on, and in full under Terms and privacy                                                                                                      |
-| No diagnosis or medical claims | It compares two counts of the same minute. It never says whether a rate is high, low or normal, and tests search every [screen](apps/desktop/test/words.test.tsx) and every [page](apps/web/test/words.test.ts) for such words |
-| Nobody measured in secret      | The person on camera reads that they'll be counted once without being told when, and agrees with their own hand                                                                                                                |
 
 ## Why this exists
 
@@ -185,6 +176,17 @@ _Before a minute on your own, the watch draws the chest movement live. This is t
 
 The whole text is in the app under Terms and privacy, and [on the web page](https://withintwo.vercel.app/terms), word for word the same.
 
+## What the challenge asks for
+
+| It asks for                    | Where it is                                                                                                                                                                                                                    |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A live Presage signal          | Two: chest movement, and breathing rate with its confidence. Every answer the app gives needs both. So far they have come from two real SmartSpectra recordings, not yet from a live session ([Limits](#limits))               |
+| A demo video                   | [The film](https://withintwo.vercel.app/film), also as a [file](apps/web/public/film/within-two.mp4), with everything in writing under it                                                                                      |
+| Setup instructions             | [Install](#install-it-on-windows), [run from the code](#run-it-from-the-code) and a [guide](docs/guide.md) for every screen                                                                                                    |
+| Consent and data handling      | [Above](#consent-and-data-handling), on a card in the app before the camera comes on, and in full under Terms and privacy                                                                                                      |
+| No diagnosis or medical claims | It compares two counts of the same minute. It never says whether a rate is high, low or normal, and tests search every [screen](apps/desktop/test/words.test.tsx) and every [page](apps/web/test/words.test.ts) for such words |
+| Nobody measured in secret      | The person on camera reads that they'll be counted once without being told when, and agrees with their own hand                                                                                                                |
+
 ## Install it on Windows
 
 1. Download `Within-Two-Setup.exe` from the [latest release](https://github.com/Investorquab/Within-two/releases/latest).
@@ -255,7 +257,7 @@ flowchart LR
 
 | What                   | How                                                                                                                                                                                                                                                                                                            |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Counting and comparing | 372 unit tests, among them clocks that jump, signals with holes and minutes with breaths missing at the edges                                                                                                                                                                                                  |
+| Counting and comparing | 386 unit tests, among them clocks that jump, signals with holes and minutes with breaths missing at the edges                                                                                                                                                                                                  |
 | Awkward breathing      | `npm run fuzz -- 500` makes up 4,500 minutes of uneven, shallow, held, noisy and fidgety breathing where the right number is known. It's run by hand                                                                                                                                                           |
 | Real signals           | [Two SmartSpectra sessions](packages/core/test/recording.test.ts) by two people. Of the 72 minutes that get an answer, 65 have the same count as by eye, and 7 are one breath out                                                                                                                              |
 | The app                | 33 tests press the buttons in its real window: whole sessions, consent, Stop at every step, a crash, a full disk, memory running short. Each screen has to be readable by a screen reader and fit a small window. One more sends a picture to the SDK with a made-up key and waits for Presage to turn it down |
