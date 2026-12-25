@@ -30,14 +30,16 @@ export const Film = () => (
           known.
         </li>
         <li>
-          The app is real, and here it runs its built-in demo, with a drawn person and a made-up signal. No
-          camera measures anyone in this film.
+          The app is real, and here it runs its demo, with a drawn person. With two people, its signal is made
+          up. No camera measures anyone in this film.
         </li>
         <li>
-          The two recordings after the code are real SmartSpectra sessions, by the makers of{' '}
-          <a href="https://github.com/Sarcastic-Soul/glassbreath">Glassbreath</a> (© Anish Kumar) and{' '}
-          <a href="https://github.com/PawanBhandari03/smartspectra-challenge">CrossRoads</a> (© PawanCodes).{' '}
-          <a href="/judges#signal">You can play them yourself.</a>
+          On your own, the signal is real: a SmartSpectra session by the maker of{' '}
+          <a href="https://github.com/PawanBhandari03/smartspectra-challenge">CrossRoads</a> (© PawanCodes).
+          The minute without an answer and the last round on the web page come from the same recording. The
+          second session is by the maker of{' '}
+          <a href="https://github.com/Sarcastic-Soul/glassbreath">Glassbreath</a> (© Anish Kumar).{' '}
+          <a href="/judges#signal">You can play both yourself.</a>
         </li>
         <li>Both voices are computer-made.</li>
       </ul>
