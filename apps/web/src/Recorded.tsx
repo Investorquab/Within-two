@@ -5,8 +5,8 @@ import { useEffect, useId, useMemo, useState } from 'react';
 
 /** Seconds the hand takes to go round once. */
 const LAP = 10;
-/** The second each recording begins at until somebody moves the slider. */
-const FROM = [5, 148];
+/** The second each recording begins at until somebody moves the slider: one that gets an answer, one that doesn't. */
+const FROM = [5, 20];
 
 const NO_ANSWER: Record<Unclear, string> = {
   dropped: 'The signal dropped out, so this minute gets no answer.',
@@ -89,7 +89,7 @@ export function Minute({ recordings, which: one = 0, from: first = FROM[one] ?? 
         <p>
           {unclear
             ? NO_ANSWER[unclear]
-            : "The marks and Presage's rate agree, so your count of this minute would get an answer."}
+            : "The marks and Presage's rate agree, so this minute gets an answer."}
         </p>
         <button
           type="button"

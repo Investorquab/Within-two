@@ -165,18 +165,23 @@ test('counts a real recording, and refuses where Presage was unsure', async ({ b
   await expect(middle).toHaveText(String(halfway));
   await pass(page, 6);
   await expect(marks).toHaveCount(18);
-  // The other person's session has minutes without an answer too, for two reasons.
+  // The other person's session begins with a minute that gets no answer.
   await page.getByRole('radio', { name: 'CrossRoads' }).check();
-  await expect(marks).toHaveCount(20);
-  await readable(page, 'the recording');
-  await page.getByRole('slider').fill('100');
   await expect(marks).toHaveCount(0);
   await expect(middle).toHaveText('No answer');
+  await expect(panel).toContainText("Presage wasn't sure for long enough");
+  await expect(panel).toContainText('15, not used');
+  await expect(panel).toContainText('8 of 13');
+  // There are more of them, for another reason, and later ones that do get one.
+  await page.getByRole('slider').fill('100');
   await expect(panel).toContainText("The marks and Presage's rate don't agree");
   await expect(panel).toContainText('17, not used');
+  await expect(panel).toContainText('20 of 20');
+  await page.getByRole('slider').fill('148');
+  await expect(marks).toHaveCount(20);
+  await expect(panel).toContainText('so this minute gets an answer');
+  await readable(page, 'the recording');
   await page.getByRole('slider').fill('20');
-  await expect(panel).toContainText("Presage wasn't sure for long enough");
-  await expect(panel).toContainText('8 of 13');
   await readable(page, 'a minute without an answer');
   expect(problems).toEqual([]);
 });
