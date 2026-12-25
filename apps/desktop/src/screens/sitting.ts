@@ -193,6 +193,8 @@ export class Sitting {
       this.parts.recorder.drop(before.minutes.length - 1);
     }
     if (after.step === 'check' || after.step === 'tell') this.#wait();
+    // Only the minute still needed it, however that ended.
+    if (this.#trouble && after.step !== 'minute') void this.#turnOff();
     if (!isOpen(after.step)) this.close();
   }
 
@@ -213,7 +215,7 @@ export class Sitting {
     if (now < end || more) return;
     this.#seen.push(cameraCount(this.#log, minute.start));
     this.#waves.push(chestLine(this.#log.trace, minute.start, end));
-    if (this.#trouble || this.#seen.length === minutesIn(kind)) void this.#turnOff();
+    if (this.#seen.length === minutesIn(kind)) void this.#turnOff();
   }
 
   #turnOn(): void {

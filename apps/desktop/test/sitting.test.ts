@@ -539,6 +539,22 @@ it('lets a minute run out when the connection drops in the middle, then turns th
   expect(sitting.view().ready).toBe('clear');
 });
 
+it('turns the camera off when they leave a minute in which the connection has dropped', () => {
+  sit('someone');
+  agree();
+  pass(2);
+  sitting.start();
+  pass(20);
+  sources[0]?.listener?.trouble('offline');
+  person.framing = 'no face';
+  pass(4);
+  // The screen says what went wrong, and that the camera is off.
+  expect(step()).toBe('check');
+  expect(sitting.view().trouble?.what).toBe('offline');
+  expect(camera()).toBe(false);
+  expect(sitting.view().picture).toBeNull();
+});
+
 it('says so when a camera source fails in a way nobody expected', async () => {
   sitting = new Sitting('someone', {
     clock,
