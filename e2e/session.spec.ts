@@ -126,7 +126,8 @@ test('keeps recordings out of files even when memory runs short', async () => {
 
 // The other tests run the clock 40 times too fast, and a slow computer would miss these screens.
 test('gives nothing away when the first minute starts', async () => {
-  app = await open({ speed: 9 });
+  const speed = 3;
+  app = await open({ speed });
   const { page } = app;
   await sitDown(page);
   await title(page, 'Getting a clear picture');
@@ -141,15 +142,15 @@ test('gives nothing away when the first minute starts', async () => {
   const words = async () => (await page.innerText('body')).replace('Skip to the end', '').trim();
   const before = await words();
   // How far the hand is from where it would be if it had just carried on, in seconds.
-  const jump = await page.evaluate(async () => {
+  const jump = await page.evaluate(async (speed) => {
     const turned = () => document.querySelector('.dial-top g')?.getAttribute('transform') ?? '';
     const hand = () => Number(/rotate\(([\d.]+)/.exec(turned())?.[1]) / 6;
     const [from, at] = [hand(), performance.now()];
     document.querySelector<HTMLElement>('main button')?.click();
     await new Promise((done) => setTimeout(done, 700));
-    const passed = ((performance.now() - at) / 1000) * 9;
+    const passed = ((performance.now() - at) / 1000) * speed;
     return Math.abs(((hand() - from - passed + 90) % 60) - 30);
-  });
+  }, speed);
   await expect(button(page, 'Fingers in place')).toHaveAttribute('aria-pressed', 'true');
   expect(jump).toBeLessThan(4);
   expect(await words()).toBe(before);
@@ -196,7 +197,7 @@ test.describe(() => {
 });
 
 test('one minute on your own, with nothing kept', async () => {
-  app = await open({ speed: 12 });
+  app = await open({ speed: 4 });
   const { page, folder } = app;
   await sitDown(page, 'yourself');
   await expect(page.getByText("The red line is somebody's real breathing")).toBeVisible();
@@ -533,7 +534,7 @@ test('gives no answer when the camera is unsure', async () => {
 });
 
 test('starts a minute again when they leave the picture', async () => {
-  app = await open({ scene: 'leaves', speed: 4 });
+  app = await open({ scene: 'leaves', speed: 2 });
   const { page } = app;
   await sitDown(page);
   await button(page, 'Fingers in place').click();
