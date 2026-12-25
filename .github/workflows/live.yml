@@ -1,8 +1,9 @@
 name: Live session
 
-# Runs the whole app against Presage itself (e2e/live.spec.ts). A computer draws the person in front of the
-# camera, so nobody is measured and the right count is known. The summary of a run shows what was counted. It
-# uses up Presage credits, so it's started by hand, with a key in the secret PRESAGE_KEY.
+# Runs whole sessions against Presage itself (e2e/live.spec.ts): on Linux from the code, and on Windows with the
+# installed program. A computer draws the person in front of the camera, so nobody is measured and the right
+# count is known. The summary of a run shows what was counted. It uses up Presage credits, so it's started by
+# hand, with a key in the secret PRESAGE_KEY.
 on:
   workflow_dispatch:
 
@@ -14,12 +15,22 @@ concurrency:
 
 jobs:
   live:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    name: ${{ matrix.system }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - system: Linux
+            runner: ubuntu-24.04
+          - system: Windows
+            runner: windows-latest
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
     env:
       PRESAGE_KEY: ${{ secrets.PRESAGE_KEY }}
     steps:
       - name: Look for the key
+        shell: bash
         run: test -n "$PRESAGE_KEY" || { echo "::error::There is no secret called PRESAGE_KEY"; exit 1; }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -27,10 +38,33 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run build -w @within-two/desktop
-      - run: xvfb-run -a -s "-screen 0 1280x900x24" npx playwright test live.spec --project app --workers 1
+
+      - name: Build the app
+        if: runner.os == 'Linux'
+        run: npm run build -w @within-two/desktop
+      - name: Run the sessions from the code
+        if: runner.os == 'Linux'
+        run: xvfb-run -a -s "-screen 0 1280x900x24" npx playwright test live.spec --project app --workers 1
+
+      - name: Make the installer and install the program
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+        run: |
+          node apps/desktop/runtime.mjs
+          npm run installer -w @within-two/desktop
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Start-Process -Wait 'apps/desktop/release/Within-Two-Setup.exe' -ArgumentList '/S'
+          $app = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'Within Two.exe' | Select-Object -First 1
+          if (-not $app) { throw 'It did not install' }
+          "WITHIN_TWO_APP=$($app.FullName)" >> $env:GITHUB_ENV
+      - name: Run the sessions with the installed program
+        if: runner.os == 'Windows'
+        run: npx playwright test live.spec --project app --workers 1
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: pictures
+          name: pictures from ${{ matrix.system }}
           path: test-results/

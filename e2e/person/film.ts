@@ -6,7 +6,7 @@ import { chromium } from '@playwright/test';
 import { LAUNCH } from '../browser.ts';
 
 /** Chromium plays a file of JPEG pictures as a camera, at this speed, again and again. */
-const FPS = 30;
+export const FPS = 30;
 /** GitHub's machine has two cores, and can't measure a larger picture 30 times a second next to all the rest. */
 const WIDTH = 960;
 /** Every round takes half a minute, so any minute of it has twice as many breaths, wherever it begins. */

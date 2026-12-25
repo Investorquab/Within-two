@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { expect, type Locator, type Page, test } from '@playwright/test';
 import { button, type Opened, open, sitDown, title } from './open.ts';
-import { film } from './person/film.ts';
+import { FPS, film } from './person/film.ts';
 
 // Live sessions in the whole app, with the real SDK and Presage's own servers. A computer draws the person in
 // front of the camera, so nobody is measured and the right count is known. They use up Presage credits, so
@@ -21,6 +21,8 @@ test.describe.configure({ timeout: 8 * 60_000, retries: 0 });
 const CHANGE = 180;
 const PERSON = path.join(os.tmpdir(), 'within-two-person.mjpeg');
 
+type Camera = () => Promise<{ film: number; clock: number }>;
+
 let app: Opened;
 test.beforeAll(async () => {
   test.setTimeout(5 * 60_000);
@@ -33,32 +35,29 @@ test.afterEach(async () => app?.close());
 test.afterAll(() => fs.rmSync(PERSON, { force: true }));
 
 test('two minutes with somebody: sixteen breaths, then fourteen', async () => {
-  const { page, since } = await meet('someone');
-  await button(page, 'Fingers in place').click();
-  await answer(page, 17);
+  const { page, camera } = await meet('someone');
+  const first = await minute(page, camera, 'Fingers in place', 16, 17);
   await title(page, 'Now say it');
   // Presage's rate looks back over 30 seconds, and all of them have to be from the second part.
-  await page.waitForTimeout(Math.max(0, CHANGE + 40 - since()) * 1000);
-  await button(page, 'Start the second minute').click();
-  await answer(page, 18);
-  await compare(page, [16, 14], ['First minute', 'Second minute']);
+  await expect.poll(async () => (await camera()).film, { timeout: 200_000 }).toBeGreaterThan(CHANGE + 40);
+  const second = await minute(page, camera, 'Start the second minute', 14, 18);
+  await compare(page, [first, second], ['First minute', 'Second minute']);
 });
 
 test('a minute on your own, with the chest drawn live', async () => {
-  const { page } = await meet('yourself');
+  const { page, camera } = await meet('yourself');
   await expect(page.locator('.dial-wave')).toBeVisible();
   await page.waitForTimeout(12_000);
   await page.screenshot({ path: test.info().outputPath('live.png') });
-  await button(page, 'Start the minute').click();
-  await answer(page, 16);
-  await compare(page, [16], ['On your own']);
+  const shown = await minute(page, camera, 'Start the minute', 16, 16);
+  await compare(page, [shown], ['On your own']);
 });
 
 test('a busy computer loses pictures, but the app never stands still', async () => {
   const { page } = await meet('yourself');
   for (const times of [1, 2, 4, 8]) {
     const others = Array.from({ length: times * os.cpus().length }, () =>
-      spawn('sh', ['-c', 'while :; do :; done']),
+      spawn(process.execPath, ['-e', 'for (;;);']),
     );
     await page.waitForTimeout(4000);
     for (const other of others) other.kill('SIGKILL');
@@ -81,19 +80,32 @@ async function meet(kind: 'someone' | 'yourself') {
   await page.evaluate((key) => window.withinTwo.saveKey(key), key);
   await page.reload();
   await sitDown(page, kind);
-  await page.locator('video').waitFor();
-  const began = Date.now();
+  const stream = await page.waitForFunction(() => document.querySelector('video')?.srcObject as MediaStream);
+  // How much of its film the pretend camera has shown, next to the clock. Both in seconds.
+  const camera = () =>
+    stream.evaluate((stream, fps) => {
+      const [track] = stream.getVideoTracks() as unknown as { stats: { totalFrames: number } }[];
+      return { film: (track?.stats.totalFrames ?? 0) / fps, clock: performance.now() / 1000 };
+    }, FPS);
   // With somebody else, the picture makes way for a plain watch.
   const clear = kind === 'someone' ? 'Fingers on the wrist' : 'Ready when you are';
   await wait(page, page.getByRole('heading', { name: clear }), 85);
-  return { page, since: () => (Date.now() - began) / 1000 };
+  return { page, camera };
 }
 
-/** Waits for the end of the minute, and types in what the learner would have counted. */
-async function answer(page: Page, count: number) {
+/**
+ * Starts a minute, waits for its end, and types in what the learner would have counted. Returns how many
+ * breaths the camera showed in it: when the computer is busy, the film falls behind the clock, and it's fewer.
+ */
+async function minute(page: Page, camera: Camera, start: string, perMinute: number, count: number) {
+  const before = await camera();
+  await button(page, start).click();
   await wait(page, page.getByLabel('Your count'), 75);
+  const after = await camera();
   await page.getByLabel('Your count').fill(String(count));
   await page.keyboard.press('Enter');
+  const speed = (after.film - before.film) / (after.clock - before.clock);
+  return Math.round(perMinute * speed * 10) / 10;
 }
 
 /** Waits for something to come up. If it doesn't, the error says what the screen said instead. */
@@ -104,8 +116,8 @@ async function wait(page: Page, there: Locator, seconds: number) {
   });
 }
 
-/** Looks at the result and at each minute again, and holds it against the breaths in the film. */
-async function compare(page: Page, set: number[], names: string[]) {
+/** Looks at the result and at each minute again, and holds it against the breaths the camera showed. */
+async function compare(page: Page, shown: number[], names: string[]) {
   const back = button(page, 'Watch it back');
   await expect(back).toBeEnabled();
   await page.screenshot({ path: test.info().outputPath('result.png') });
@@ -119,15 +131,18 @@ async function compare(page: Page, set: number[], names: string[]) {
     await expect(button(page, 'Play again')).toBeVisible({ timeout: 60_000 });
     await page.screenshot({ path: test.info().outputPath(`minute-${i + 1}.png`) });
     const [, rate = 'not sure'] = /own rate was ([\d.]+)/.exec(await page.innerText('main')) ?? [];
-    rows.push([name, String(set[i]), counted[i] ?? 'no answer', rate]);
+    rows.push([name, String(shown[i]), counted[i] ?? 'no answer', rate]);
   }
   report(rows);
-  expect(counted).toEqual(set.map(String));
+  // Of 14.8 breaths, a minute has 14 or 15 tops. Of 16 it always has 16.
+  for (const [i, breaths] of shown.entries()) {
+    expect(Math.abs(Number(counted[i]) - breaths), `${counted[i]} for ${breaths}`).toBeLessThan(1);
+  }
 }
 
 /** Prints a table, on GitHub also at the top of the run's page. */
 function report(rows: string[][]) {
-  const head = ['Minute', 'Breaths drawn', "The app's count", "Presage's own rate"];
+  const head = ['Minute', 'Breaths shown', "The app's count", "Presage's own rate"];
   const table = [head, head.map(() => '---'), ...rows].map((row) => `| ${row.join(' | ')} |`).join('\n');
   console.log(table);
   if (summary) fs.appendFileSync(summary, `${table}\n\n`);
