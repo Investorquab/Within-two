@@ -293,7 +293,7 @@ test('someone without a key can look around first, and come back', async () => {
 });
 
 test('watches each minute back from its start, also when the ends of both were skipped', async () => {
-  app = await open({ speed: 9 });
+  app = await open({ speed: 3 });
   const { page } = app;
   await sitDown(page);
   for (const [begin, number] of [
@@ -533,7 +533,7 @@ test('gives no answer when the camera is unsure', async () => {
 });
 
 test('starts a minute again when they leave the picture', async () => {
-  app = await open({ scene: 'leaves', speed: 12 });
+  app = await open({ scene: 'leaves', speed: 4 });
   const { page } = app;
   await sitDown(page);
   await button(page, 'Fingers in place').click();

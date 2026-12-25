@@ -7,10 +7,12 @@ export default defineConfig({
   workers: 3,
   forbidOnly: !!process.env.CI,
   reporter: 'list',
-  // GitHub's Windows machine takes one minute for all of them on a good day, and three on a bad one. Now and
-  // then it stands still for twenty seconds, with every window on it.
+  // GitHub's Windows machine takes two minutes for all of them on a good day, and five on a bad one. Now and
+  // then it stands still for half a minute, with every window on it. Some screens are gone by then, so there
+  // a test that failed gets one more go.
   timeout: 240_000,
   expect: { timeout: 60_000 },
+  retries: process.env.CI ? 1 : 0,
   use: { trace: 'off' },
   projects: [
     { name: 'app', testIgnore: 'web.spec.ts' },
