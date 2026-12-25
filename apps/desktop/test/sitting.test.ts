@@ -555,6 +555,22 @@ it('turns the camera off when they leave a minute in which the connection has dr
   expect(sitting.view().picture).toBeNull();
 });
 
+it('waits for the new connection before it calls the signal clear again', async () => {
+  sit('yourself');
+  agree();
+  pass(10);
+  expect(sitting.view().ready).toBe('clear');
+  sources[0]?.listener?.trouble('offline');
+  pass(1);
+  await sitting.retry();
+  // The new camera sees them at once, and Presage hasn't said anything yet.
+  sources[1]?.listener?.framing('ok');
+  sitting.tick();
+  expect(sitting.view().ready).toBe('no');
+  pass(2);
+  expect(sitting.view().ready).toBe('clear');
+});
+
 it('says so when a camera source fails in a way nobody expected', async () => {
   sitting = new Sitting('someone', {
     clock,
