@@ -1,5 +1,5 @@
 import { Challenge } from './Challenge.tsx';
-import { LINKS, RELEASED } from './links.ts';
+import { GUIDE, LINKS } from './links.ts';
 import { Shell } from './Shell.tsx';
 
 export function Home() {
@@ -165,23 +165,18 @@ function GetIt() {
           <li>an adult who says yes, or just yourself</li>
         </ul>
         <p>Without them, its first screen has a demo to look around in.</p>
-        {RELEASED ? (
-          <p className="buttons">
-            <a className="button" href={LINKS.installer}>
-              Download for Windows
-            </a>
-          </p>
-        ) : (
-          <p>
-            <b>The download opens on 26 December.</b>
-          </p>
-        )}
+        <p className="buttons">
+          <a className="button" href={LINKS.installer}>
+            Download for Windows
+          </a>
+        </p>
       </div>
       <div>
         <h3>Windows will warn you</h3>
         <p>
           The app isn't signed, because a certificate costs money. Windows shows “Windows protected your PC”.
-          Choose <b>More info</b>, then <b>Run anyway</b>.
+          Choose <b>More info</b>, then <b>Run anyway</b>. If it doesn't give you that choice,{' '}
+          <a href={`${GUIDE}#install-it-on-windows`}>the guide</a> says why.
         </p>
         <h3>On Linux or a Mac with Apple silicon</h3>
         <p>

@@ -18,6 +18,3 @@ export const source = (file: string) => `${REPOSITORY}/blob/main/${file}`;
 
 /** The guide in the repository. */
 export const GUIDE = source('docs/guide.md');
-
-/** Whether the repository and the installer are public yet. Until then the page doesn't offer them. */
-export const RELEASED = false;
