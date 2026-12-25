@@ -490,7 +490,14 @@ code {
     padding-top: 20px;
   }
   .name {
-    font-size: 21px;
+    font-size: clamp(18px, 5.4vw, 21px);
+  }
+  .top {
+    gap: 14px;
+    white-space: nowrap;
+  }
+  .top nav {
+    gap: clamp(16px, 5vw, 34px);
   }
   .lead {
     font-size: 19px;
@@ -510,8 +517,9 @@ code {
   .hero .dial-strap {
     display: none;
   }
+  /* "Count my breathing" on one line, so that the button to start is on the screen of a small phone too. */
   .hero h1 {
-    font-size: 46px;
+    font-size: clamp(28px, 9.4vw, 46px);
   }
   .hero-words .lead {
     margin: 12px 0 20px;
