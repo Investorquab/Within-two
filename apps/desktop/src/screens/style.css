@@ -186,6 +186,10 @@ h3 {
 .beside p {
   margin-top: 12px;
 }
+/* Its place is kept, so nothing moves when it comes. */
+.beside [data-shown="false"] {
+  visibility: hidden;
+}
 
 /* Kept counts */
 .counts ul {

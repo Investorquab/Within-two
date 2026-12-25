@@ -137,7 +137,7 @@ test('gives nothing away when the first minute starts', async () => {
   // The watch shows nobody. The demo's person sits beside it, before the minute and during it.
   await expect(page.locator('.dial video')).toHaveCount(0);
   await expect(page.locator('.beside video')).toBeVisible();
-  // The demo's own way to its end is the one thing that may appear.
+  // The demo's own way to its end is the one thing that may come, some seconds in.
   const words = async () => (await page.innerText('body')).replace('Skip to the end', '').trim();
   const before = await words();
   // How far the hand is from where it would be if it had just carried on, in seconds.

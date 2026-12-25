@@ -319,6 +319,9 @@ function Quietly(props: SittingProps) {
   );
 }
 
+/** Seconds before a minute of the demo can be skipped. Its beginning looks the way it does with a camera. */
+const LOOK = 5;
+
 /**
  * Whoever is counted sits next to the learner, not on the screen. The demo has nobody there, so the drawn
  * person takes that place, beside the watch. The watch itself stays as it is with somebody real.
@@ -326,6 +329,7 @@ function Quietly(props: SittingProps) {
 function Beside({ view, demo, onSkip }: SittingProps) {
   // It would tremble while the clock races to the end.
   if (!demo || !view.picture || view.skipped) return <section />;
+  const minute = view.session.step === 'minute' ? view.session.minutes.at(-1) : undefined;
   return (
     <section className="beside">
       <Picture stream={view.picture} />
@@ -333,11 +337,14 @@ function Beside({ view, demo, onSkip }: SittingProps) {
         In this demo, this is who you count.
         {demo === 'recorded' && ' The chest moves as somebody really breathed.'}
       </p>
-      {view.session.step === 'minute' && (
-        <button type="button" className="link" onClick={onSkip}>
-          Skip to the end
-        </button>
-      )}
+      <button
+        type="button"
+        className="link"
+        data-shown={!!minute && elapsed(minute, view.now) >= LOOK}
+        onClick={onSkip}
+      >
+        Skip to the end
+      </button>
     </section>
   );
 }

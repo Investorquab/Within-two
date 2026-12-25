@@ -94,11 +94,17 @@ const beforeTelling: [string, View][] = [
 describe('nothing gives the first minute away', () => {
   it('the screen is the same just before it and while it runs, hand and all', () => {
     // What the button looks like may change. That's how the learner knows that it was pressed.
-    const drawn = (v: View) =>
-      renderToStaticMarkup(screen(v)).replace(/ (aria-label|aria-pressed|class)="[^"]*"/g, '');
+    const drawn = (v: View, demo?: Demo) =>
+      renderToStaticMarkup(screen(v, demo)).replace(/ (aria-label|aria-pressed|class)="[^"]*"/g, '');
     const waiting = view('check', 0, { waitingSince: 87 });
     expect(drawn(waiting)).toMatch(/rotate\(258\)/);
     expect(drawn(view('minute', 1, { waitingSince: 87 }))).toBe(drawn(waiting));
+    // In the demo too, though a minute can be skipped there some seconds later.
+    const at = (now: number) => ({ now, waitingSince: 87 });
+    expect(drawn(view('minute', 1, at(104)), 'made up')).toBe(drawn(view('check', 0, at(104)), 'made up'));
+    expect(drawn(view('minute', 1, at(105)), 'made up')).not.toBe(
+      drawn(view('check', 0, at(105)), 'made up'),
+    );
   });
 
   it.each(beforeTelling)('%s', (_, v) => {
@@ -152,7 +158,8 @@ describe('the drawn person', () => {
       expect(demo.match(/<video/g)).toHaveLength(1);
       expect(watch.exec(demo)?.[0]).not.toContain('<video');
       expect(watch.exec(demo)?.[0]).toBe(watch.exec(html(step, n, null, kind))?.[0]);
-      expect(demo.includes('Skip to the end')).toBe(step === 'minute');
+      // The link has its place from the start, and is only there to see during a minute.
+      expect(demo).toContain(`data-shown="${step === 'minute' && n === 1}">Skip to the end`);
     },
   );
 
