@@ -8,7 +8,7 @@ export const Film = () => (
   <Shell>
     <main className="page reading page-film">
       <h1>The film</h1>
-      <p className="lead">Two minutes, with sound. All of it is in writing below.</p>
+      <p className="lead">A little over two minutes, with sound. All of it is in writing below.</p>
       <video
         controls
         playsInline
@@ -16,7 +16,7 @@ export const Film = () => (
         poster="/film/poster.webp"
         width="1920"
         height="1080"
-        aria-label="Within Two in two minutes"
+        aria-label="The film about Within Two"
       >
         <source src="/film/within-two.mp4" type="video/mp4" />
         <source src="/film/within-two.webm" type="video/webm" />
@@ -26,19 +26,20 @@ export const Film = () => (
       <h2>What is real in it, and what isn't</h2>
       <ul>
         <li>
-          The man at the start is computer-made and shows nobody. I set his breaths, so the right count is
-          known.
+          The man is computer-made and shows nobody. I set his breaths, so the right count is known: 16 in a
+          minute, and 14 in the one after he's told. Nobody really told him anything.
         </li>
         <li>
-          The app is real, and here it runs its demo, with a drawn person. With two people, its signal is made
-          up. No camera measures anyone in this film.
+          His sessions are live. The app gets him as its webcam picture, and everything after that is real:
+          the whole app, filmed from the screen, with the SmartSpectra SDK and Presage's own servers. Only the
+          waiting is cut out, and one replay runs 15 times as fast.{' '}
+          <a href="/judges#live">How that works, and what it can't show</a>
         </li>
         <li>
-          On your own, the signal is real: a SmartSpectra session by the maker of{' '}
-          <a href="https://github.com/PawanBhandari03/smartspectra-challenge">CrossRoads</a> (© PawanCodes).
-          The minute without an answer and the last round on the web page come from the same recording. The
-          second session is by the maker of{' '}
-          <a href="https://github.com/Sarcastic-Soul/glassbreath">Glassbreath</a> (© Anish Kumar).{' '}
+          The person with 18 breaths is real. That's a SmartSpectra session by the maker of{' '}
+          <a href="https://github.com/Sarcastic-Soul/glassbreath">Glassbreath</a> (© Anish Kumar). The minute
+          without an answer and the last round on the web page come from another one, by the maker of{' '}
+          <a href="https://github.com/PawanBhandari03/smartspectra-challenge">CrossRoads</a> (© PawanCodes).{' '}
           <a href="/judges#signal">You can play both yourself.</a>
         </li>
         <li>Both voices are computer-made.</li>
