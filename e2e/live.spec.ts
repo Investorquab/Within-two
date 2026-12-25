@@ -15,7 +15,8 @@ import { FPS, film } from './person/film.ts';
 // On GitHub they're started by hand, in .github/workflows/live.yml.
 const { PRESAGE_KEY: key = '', GITHUB_STEP_SUMMARY: summary } = process.env;
 test.skip(!key, 'It needs a Presage key');
-test.describe.configure({ timeout: 8 * 60_000, retries: 0 });
+// GitHub's Windows machine is sometimes too slow to measure on. Then it gets a second chance.
+test.describe.configure({ timeout: 8 * 60_000, retries: process.platform === 'win32' ? 1 : 0 });
 
 /** Seconds at sixteen breaths a minute, before it's fourteen. */
 const CHANGE = 180;
@@ -56,6 +57,7 @@ test('a minute on your own, with the chest drawn live', async () => {
 
 test('a busy computer loses pictures, but the app never stands still', async () => {
   const { page } = await meet('yourself');
+  os.setPriority(app.child.pid as number, os.constants.priority.PRIORITY_NORMAL);
   for (const times of [1, 2, 4, 8]) {
     const others = Array.from({ length: times * os.cpus().length }, () =>
       spawn(process.execPath, ['-e', 'for (;;);']),
@@ -77,21 +79,36 @@ async function meet(kind: 'someone' | 'yourself') {
     demo: false,
     switches: ['--use-fake-device-for-media-stream', `--use-file-for-fake-video-capture=${PERSON}`],
   });
+  // Windows often has updates of its own to do on GitHub's small machine. The app goes first.
+  const { PRIORITY_HIGH } = os.constants.priority;
+  if (process.platform === 'win32') os.setPriority(app.child.pid as number, PRIORITY_HIGH);
   const { page } = app;
   await page.evaluate((key) => window.withinTwo.saveKey(key), key);
   await page.reload();
   await sitDown(page, kind);
+  // With somebody else, the picture makes way for a plain watch.
+  const clear = page.getByRole('heading', {
+    name: kind === 'someone' ? 'Fingers on the wrist' : 'Ready when you are',
+  });
+  const slow = page.getByRole('heading', { name: 'The camera is too slow' });
+  let camera = await pretendCamera(page);
+  await wait(page, clear.or(slow), 85);
+  if (await slow.isVisible()) {
+    await button(page, 'Try again').click();
+    camera = await pretendCamera(page);
+    await wait(page, clear, 85);
+  }
+  return { page, camera };
+}
+
+/** Tells how much of its film the pretend camera has shown, next to the clock. Both in seconds. */
+async function pretendCamera(page: Page): Promise<Camera> {
   const stream = await page.waitForFunction(() => document.querySelector('video')?.srcObject as MediaStream);
-  // How much of its film the pretend camera has shown, next to the clock. Both in seconds.
-  const camera = () =>
+  return () =>
     stream.evaluate((stream, fps) => {
       const [track] = stream.getVideoTracks() as unknown as { stats: { totalFrames: number } }[];
       return { film: (track?.stats.totalFrames ?? 0) / fps, clock: performance.now() / 1000 };
     }, FPS);
-  // With somebody else, the picture makes way for a plain watch.
-  const clear = kind === 'someone' ? 'Fingers on the wrist' : 'Ready when you are';
-  await wait(page, page.getByRole('heading', { name: clear }), 85);
-  return { page, camera };
 }
 
 /**

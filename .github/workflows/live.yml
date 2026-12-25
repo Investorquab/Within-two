@@ -61,7 +61,7 @@ jobs:
           path: apps/desktop/release/Within-Two-Setup.exe
           if-no-files-found: error
 
-  # On a machine of its own. After making the installer, one is too busy to measure 30 pictures a second.
+  # On a machine of its own. After making the installer, one has too much left to do to measure 30 pictures a second.
   windows:
     name: The installed program, on Windows
     needs: installer
