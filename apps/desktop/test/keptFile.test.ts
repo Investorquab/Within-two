@@ -62,6 +62,14 @@ it('says so when the disk refuses, and keeps what was there', () => {
   expect(kept.list()).toEqual([entry(16)]);
 });
 
+it('leaves nothing behind when it says that nothing was kept', () => {
+  const kept = new KeptFile(file);
+  // Something stands where the counts belong and won't move, like a file that another program holds.
+  fs.mkdirSync(path.join(file, 'held'), { recursive: true });
+  expect(kept.add(entry(16))).toBe(false);
+  expect(fs.readdirSync(path.dirname(file))).toEqual(['kept-counts.json']);
+});
+
 it('deletes everything', () => {
   const kept = new KeptFile(file);
   kept.add(entry(16));

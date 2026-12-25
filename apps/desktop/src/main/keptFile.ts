@@ -27,6 +27,10 @@ export class KeptFile {
       fs.renameSync(`${this.file}.new`, this.file);
       return true;
     } catch {
+      // The screen says that nothing was kept. Then it can't stay beside the old file either.
+      try {
+        fs.rmSync(`${this.file}.new`, { force: true });
+      } catch {}
       return false;
     }
   }
