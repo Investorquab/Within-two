@@ -1,4 +1,4 @@
-import { type Kept, type Kind, toKeep } from '@within-two/core';
+import { isOpen, type Kept, type Kind, toKeep } from '@within-two/core';
 import { makeChimes } from '@within-two/ui';
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import type { About, Bridge, Place } from '../main/shared.ts';
@@ -191,17 +191,21 @@ function OneSitting(props: SittingRoute) {
   const view = useSyncExternalStore(sitting.subscribe, sitting.view);
   const [kept, setKept] = useState<'yes' | 'no' | 'failed' | null>(null);
 
+  const open = isOpen(view.session.step);
   useEffect(() => {
-    const bridge = window.withinTwo;
+    if (!open) return;
+    void window.withinTwo.stayAwake(true);
+    return () => void window.withinTwo.stayAwake(false);
+  }, [open]);
+
+  useEffect(() => {
     const timer = setInterval(() => sitting.tick(), speed > 1 ? 30 : 125);
     const touch = () => sitting.touch();
     const signs = ['pointerdown', 'pointermove', 'keydown'] as const;
     for (const sign of signs) window.addEventListener(sign, touch);
-    void bridge.stayAwake(true);
     return () => {
       clearInterval(timer);
       for (const sign of signs) window.removeEventListener(sign, touch);
-      void bridge.stayAwake(false);
       sitting.close();
     };
   }, [sitting, speed]);

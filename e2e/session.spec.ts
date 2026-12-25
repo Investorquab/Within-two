@@ -2,7 +2,7 @@ import { once } from 'node:events';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 import { inspect } from './inspect.ts';
 import { asked, button, files, holding, type Opened, open, sitDown, title } from './open.ts';
 
@@ -583,16 +583,52 @@ for (const [scene, heading, way] of TROUBLE) {
   });
 }
 
+async function crash(page: Page) {
+  const devtools = await page.context().newCDPSession(page);
+  devtools.send('Page.crash').catch(() => {});
+  await page.waitForEvent('crash');
+}
+
 test('starts again when the page crashes, instead of leaving a dead window', async () => {
   app = await open();
   await sitDown(app.page);
-  const devtools = await app.page.context().newCDPSession(app.page);
-  devtools.send('Page.crash').catch(() => {});
-  await app.page.waitForEvent('crash');
+  await crash(app.page);
   const page = await app.look();
   await title(page, "Count someone's breathing");
   await sitDown(page);
   await expect(button(page, 'Fingers in place')).toBeEnabled();
+});
+
+/** How many times the program asked the system to keep the display on. It is Node inside, and answers a debugger. */
+async function displayHeld(): Promise<unknown> {
+  const [, address = ''] = app.output().match(/Debugger listening on (ws:\S+)/) ?? [];
+  const debug = new WebSocket(address);
+  await once(debug, 'open');
+  const expression =
+    "[...Array(99).keys()].filter((id) => require('electron').powerSaveBlocker.isStarted(id)).length";
+  const params = { expression, includeCommandLineAPI: true };
+  debug.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params }));
+  const [{ data }] = await once(debug, 'message');
+  debug.close();
+  return JSON.parse(data).result.result.value;
+}
+
+test('keeps the display on during a session, and no longer', async () => {
+  test.skip(Boolean(process.env.WITHIN_TWO_APP), 'The installed app never answers a debugger');
+  app = await open({ switches: ['--inspect=0'] });
+  expect(await displayHeld()).toBe(0);
+  await sitDown(app.page);
+  await expect.poll(displayHeld).toBe(1);
+  await button(app.page, 'Stop').click();
+  await title(app.page, 'Stopped');
+  await expect.poll(displayHeld).toBe(0);
+
+  await button(app.page, 'Home').click();
+  await sitDown(app.page);
+  await expect.poll(displayHeld).toBe(1);
+  await crash(app.page);
+  await title(await app.look(), "Count someone's breathing");
+  await expect.poll(displayHeld).toBe(0);
 });
 
 test('the demo talks to nobody', async () => {
