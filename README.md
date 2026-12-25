@@ -147,7 +147,7 @@ Does it count right with a live camera? To know that, you have to know the right
 
 _Live, before a minute on your own. The red line is what the SDK measures at that moment. The man is computer-made and shows nobody._
 
-[The test](e2e/live.spec.ts) runs on GitHub, on Linux from the code and on Windows with the installed program, and [every run](https://github.com/Investorquab/Within-two/actions/workflows/live.yml) shows its counts. The table is from Linux. The Windows machine was slower, and the film fell behind the clock. So he took 15.8, 14 and 15.8 breaths there, and the app counted 16, 14 and 16. He breathes calmly and sits in good light. So this shows that the app measures what it says, and not how it copes with real people. For that there are the two recordings above.
+[The test](e2e/live.spec.ts) runs on GitHub, on Linux from the code and on Windows with the installed program, and [every run](https://github.com/Investorquab/Within-two/actions/workflows/live.yml) shows its counts. The table is from Linux. The Windows machine was slower, and the film fell behind the clock. So he took 15.8, 14 and 16 breaths there, and the app counted 16, 14 and 16. He breathes calmly and sits in good light. So this shows that the app measures what it says, and not how it copes with real people. For that there are the two recordings above.
 
 ### What the app takes from the SDK
 
