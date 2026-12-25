@@ -58,7 +58,7 @@ export function Home(props: Props) {
             </p>
             <p className="small">
               {demo ? (
-                'The demo needs no webcam, no key and nobody else. A drawn person breathes for you. “On your own” plays a real SmartSpectra recording.'
+                'The demo needs no webcam and no key. A drawn person breathes for you. “On your own” plays a real SmartSpectra recording.'
               ) : (
                 <>
                   You need a webcam, five minutes, and someone who says yes. Not today?{' '}
