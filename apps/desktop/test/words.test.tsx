@@ -304,6 +304,17 @@ const results: [string, View][] = [
   ['marks and rate apart', view('result', 2, { seen: [seen(17), seen(20, 'disagree')] })],
   ['still counting', view('result', 2, { seen: [seen(17)] })],
 ];
+/** One minute on their own that the camera couldn't count. */
+const noAnswer = (why: CameraCount['unclear'], rate: number | null = 20.6) =>
+  view(
+    'replay',
+    1,
+    {
+      seen: [{ ...seen(17, why), rate }],
+      waves: [[0, 30, 60].map((at) => [at, 0.5] as const)].map((l) => l.map(([a, b]) => [a, b])),
+    },
+    { kind: 'yourself' },
+  );
 const result = (v: View) => words(<Result view={v} revealed onRevealed={nothing} onReplay={nothing} />);
 
 describe('no health claims and no marks out of ten', () => {
@@ -317,6 +328,10 @@ describe('no health claims and no marks out of ten', () => {
     ...([null, 'made up', 'recorded'] as const).map((demo): [string, string] => [
       `watch it back${demo ? `, ${demo}` : ''}`,
       words(<Replay view={results[0]?.[1] as View} demo={demo} speed={1} onBack={nothing} />),
+    ]),
+    ...(['dropped', 'unsure', 'disagree'] as const).map((why): [string, string] => [
+      `watch a minute back that has no answer: ${why}`,
+      words(<Replay view={noAnswer(why)} demo={null} speed={1} onBack={nothing} />),
     ]),
     [
       'settings',
@@ -385,6 +400,9 @@ describe('the result', () => {
   it("doesn't compare when a minute wasn't clear, and says why", () => {
     const text = result(results[2]?.[1] as View);
     expect(text).toContain('No comparison this time');
+    expect(text).toContain("One of the minutes wasn't clear enough");
+    const neither = result(view('result', 2, { seen: [seen(9, 'unsure'), seen(4, 'dropped')] }));
+    expect(neither).toContain('Neither minute was clear enough');
     expect(text).toContain("The camera wasn't sure enough");
     expect(text).toContain('No answer');
     expect(text).not.toContain('fewer breaths');
@@ -437,6 +455,7 @@ describe('the result', () => {
       session: { ...v.session, minutes: v.session.minutes.map((m) => ({ ...m, yours: null })) },
     };
     expect(result(lost)).toContain('You lost count');
+    expect(result(lost)).not.toContain('No answer');
   });
 
   it('says what to do about a minute on your own that has no answer', () => {
@@ -446,8 +465,33 @@ describe('the result', () => {
     expect(alone(seen(17), 16)).not.toContain('The camera can be a breath out itself.');
     expect(alone(seen(17), 14)).toContain('Too close to call');
     expect(alone(seen(17), 14)).toContain('The camera can be a breath out itself.');
-    expect(alone(seen(17), null)).toContain('Watch it back and count along with the marks');
+    // The camera did get an answer here, so it's them and not the camera who has none.
+    expect(alone(seen(17), null)).toContain('You lost count The camera got 17. Watch it back');
+    expect(alone(seen(17), null)).not.toMatch(/no answer/i);
     expect(alone(seen(4, 'dropped'), 16)).toContain("there's nothing to check your number against");
+    expect(alone(seen(4, 'dropped'), 16)).toContain('Watch it back and count once more');
+  });
+});
+
+describe('watching a minute back that has no answer', () => {
+  const back = (v: View, demo: Demo | null = null) =>
+    renderToStaticMarkup(<Replay view={v} demo={demo} speed={1} onBack={nothing} />);
+  const said = (v: View) => words(<Replay view={v} demo={null} speed={1} onBack={nothing} />);
+
+  it("says what didn't fit, and marks nothing", () => {
+    expect(back(noAnswer('disagree'))).not.toContain('dial-mark"');
+    const text = said(noAnswer('disagree'));
+    expect(text).toContain('Count it again yourself.');
+    expect(text).toContain('Marks, not used 17');
+    expect(text).toContain(
+      "Presage's own rate was 20.6 a minute. The marks and Presage's own rate didn't agree",
+    );
+    expect(text).not.toMatch(/Camera, whole minute|so far/);
+  });
+
+  it('has no rate to show when Presage never was sure of one', () => {
+    expect(said(noAnswer('unsure', null))).not.toContain('rate was');
+    expect(said(noAnswer('unsure', null))).toContain("The camera wasn't sure enough.");
   });
 });
 

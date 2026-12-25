@@ -209,13 +209,15 @@ test('one minute on your own, with nothing kept', async () => {
   await title(page, 'Count in your head');
   await expect(page.locator('.dial-wave')).toHaveCount(0);
   await button(page, 'I lost count').click();
-  await title(page, 'No answer this time');
-  await expect(page.getByText('Watch it back and count along with the marks')).toBeVisible();
+  await title(page, 'You lost count');
+  await expect(
+    page.getByText(/The camera got \d+\. Watch it back and count along with the marks/),
+  ).toBeVisible();
   await inspect(page, 'result on your own');
   await button(page, 'Watch it back').click();
   await title(page, 'Watch it back');
   await page.keyboard.press('Escape');
-  await title(page, 'No answer this time');
+  await title(page, 'You lost count');
   await page.keyboard.press('Escape');
   await title(page, 'Keep the numbers?');
   await button(page, "Don't keep").click();
@@ -499,8 +501,10 @@ test('gives no answer when the camera is unsure', async () => {
   await expect(page.getByText('No answer', { exact: true })).toHaveCount(2);
   await inspect(page, 'result without an answer');
   await button(page, 'Watch it back').click();
-  await expect(page.getByText("This minute wasn't clear enough, so nothing is marked.")).toBeVisible();
+  await expect(page.getByText('This minute has no answer, so nothing is marked.')).toBeVisible();
+  await expect(page.locator('.dial-wave')).toBeVisible();
   await expect(page.locator('.dial-mark')).toHaveCount(0);
+  await inspect(page, 'replay without an answer');
 });
 
 test('starts a minute again when they leave the picture', async () => {

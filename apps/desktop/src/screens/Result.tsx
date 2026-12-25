@@ -63,12 +63,14 @@ export function Result({ view, revealed, onRevealed, onReplay }: Props) {
   const trouble = seen.at(-1)?.unclear && view.trouble ? HELP[view.trouble.what] : null;
   const note = alone
     ? first.unclear
-      ? `The ${trouble ? 'measuring stopped early' : "camera wasn't sure"}, so there's nothing to check your number against.`
+      ? `The ${trouble ? 'measuring stopped early' : "camera wasn't sure"}, so there's nothing to check your number against. Watch it back and count once more: now you can pause.`
       : minutes[0]?.yours === null
-        ? 'You lost count. Watch it back and count along with the marks, then have another go.'
+        ? `The camera got ${first.breaths.length}. Watch it back and count along with the marks, then have another go.`
         : `An exam for nurse aides allows two breaths either way.${close ? ` ${itself}.` : ''}`
     : by === null
-      ? "One of the minutes wasn't clear enough, so the two can't be compared."
+      ? seen.every(({ unclear }) => unclear)
+        ? "Neither minute was clear enough, so there's nothing to compare. Watch them back and count together."
+        : "One of the minutes wasn't clear enough, so the two can't be compared. Watch it back and count that one together."
       : changed(by) && Math.abs(by) < 4
         ? `One person, two minutes. ${itself}, so this may be chance.`
         : `One person, two minutes. It shows what happened here, not a rule.${close ? ` ${itself}.` : ''}`;
@@ -168,9 +170,13 @@ function Watch({ title, text, minute, seen, trouble, filled, shortcut }: WatchPr
             count={filled > 0 ? seen.breaths.filter((mark) => mark <= to).length : null}
           />
           <p className={verdict === 'outside' ? 'verdict verdict-outside' : 'verdict'} data-shown={complete}>
-            <b>{apart === null ? 'You lost count' : apartInWords(apart)}</b>
-            <br />
-            {VERDICT[verdict]}
+            <b>{apart === null ? VERDICT[verdict] : apartInWords(apart)}</b>
+            {apart !== null && (
+              <>
+                <br />
+                {VERDICT[verdict]}
+              </>
+            )}
           </p>
         </Dial>
       )}

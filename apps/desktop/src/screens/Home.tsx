@@ -147,8 +147,12 @@ export function Counts({ kept }: { kept: Kept[] }) {
               <p key={which}>
                 {entry.kind === 'yourself' ? 'You' : which === 0 ? 'Not told when: you' : 'Told first: you'}{' '}
                 {yours ?? 'lost count'}, camera {camera ?? 'unsure'}
-                <br />
-                <b>{VERDICT[verdict(yours, camera)]}</b>
+                {yours !== null && (
+                  <>
+                    <br />
+                    <b>{VERDICT[verdict(yours, camera)]}</b>
+                  </>
+                )}
               </p>
             ))}
           </li>
@@ -158,7 +162,7 @@ export function Counts({ kept }: { kept: Kept[] }) {
   );
 }
 
-const verdict = (yours: number | null, camera: number | null) =>
+const verdict = (yours: number, camera: number | null) =>
   compare(yours, {
     breaths: Array.from({ length: camera ?? 0 }, () => 0),
     rate: null,

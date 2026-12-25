@@ -23,8 +23,9 @@ describe("your count next to the camera's", () => {
     expect(compare(yours, camera(17))).toEqual({ apart, verdict });
   });
 
-  it('gives no answer for a lost count or an unclear minute', () => {
-    expect(compare(null, camera(17))).toEqual({ apart: null, verdict: 'no answer' });
+  it('gives no answer for an unclear minute, and says so when it was you who lost count', () => {
+    expect(compare(null, camera(17))).toEqual({ apart: null, verdict: 'lost count' });
+    expect(compare(null, camera(17, 'unsure'))).toEqual({ apart: null, verdict: 'no answer' });
     for (const why of ['dropped', 'unsure', 'disagree'] as const) {
       expect(compare(17, camera(17, why))).toEqual({ apart: null, verdict: 'no answer' });
     }
@@ -57,8 +58,10 @@ describe('a minute on your own', () => {
     [17, 'Two breaths more than the camera'],
   ])('%i against 15: %s', (yours, words) => expect(ownHeadline(compare(yours, camera(15)))).toBe(words));
 
-  it('says when there is no answer', () =>
-    expect(ownHeadline(compare(null, camera(15)))).toBe('No answer this time'));
+  it('says who has no number', () => {
+    expect(ownHeadline(compare(null, camera(15)))).toBe('You lost count');
+    expect(ownHeadline(compare(15, camera(15, 'unsure')))).toBe('No answer this time');
+  });
 });
 
 it('works out the 15 second shortcut for each quarter', () => {

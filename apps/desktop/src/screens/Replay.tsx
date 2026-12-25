@@ -1,4 +1,4 @@
-import { compare, VERDICT } from '@within-two/core';
+import { compare, VERDICT, WHY_UNCLEAR } from '@within-two/core';
 import { Dial } from '@within-two/ui';
 import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
 import type { Take } from './recorder.ts';
@@ -28,6 +28,7 @@ export function Replay({ view, demo, speed, onBack }: Props) {
   if (!minute || !camera) return null;
   const yours = minute.yours ?? null;
   const { verdict } = compare(yours, camera);
+  const { rate, unclear } = camera;
   const so = camera.breaths.filter((mark) => mark <= player.at).length;
   const names = session.minutes.length === 2 ? ['Not told when', 'Told first'] : [];
 
@@ -36,9 +37,10 @@ export function Replay({ view, demo, speed, onBack }: Props) {
       <section>
         <h1>Watch it back</h1>
         <p className="lead">
-          {camera.unclear
-            ? "This minute wasn't clear enough, so nothing is marked."
-            : `The red line is the chest moving, ${MEASURED[demo ?? 'live']}. Every breath gets one mark. See if you agree.`}
+          The red line is the chest moving, {MEASURED[demo ?? 'live']}.{' '}
+          {unclear
+            ? 'This minute has no answer, so nothing is marked. Count it again yourself.'
+            : 'Every breath gets one mark. See if you agree.'}
         </p>
         {names.length > 0 && (
           <fieldset className="choice" aria-label="Which minute">
@@ -56,10 +58,10 @@ export function Replay({ view, demo, speed, onBack }: Props) {
         </p>
       </section>
       <Dial
-        label={`Second ${Math.floor(player.at)} of 60, ${so} breaths so far`}
+        label={`Second ${Math.floor(player.at)} of 60${unclear ? '' : `, ${so} breaths so far`}`}
         at={player.at}
-        marks={camera.unclear ? undefined : camera.breaths}
-        wave={camera.unclear ? undefined : waves[which]}
+        marks={unclear ? undefined : camera.breaths}
+        wave={waves[which]}
         shownTo={player.at}
       >
         {takes[which] ? (
@@ -93,31 +95,32 @@ export function Replay({ view, demo, speed, onBack }: Props) {
             onChange={(e) => player.seek(Number(e.target.value))}
           />
         </div>
-        {!camera.unclear && (
-          <dl className="numbers">
+        <dl className="numbers">
+          {!unclear && (
             <div>
               <dt>Marks so far</dt>
               <dd>{so}</dd>
             </div>
-            <div>
-              <dt>Camera, whole minute</dt>
-              <dd>{camera.breaths.length}</dd>
-            </div>
-            <div>
-              <dt>You</dt>
-              <dd>{yours ?? '–'}</dd>
-            </div>
-          </dl>
-        )}
+          )}
+          <div>
+            <dt>{unclear ? 'Marks, not used' : 'Camera, whole minute'}</dt>
+            <dd>{camera.breaths.length}</dd>
+          </div>
+          <div>
+            <dt>You</dt>
+            <dd>{yours ?? '–'}</dd>
+          </div>
+        </dl>
         <p>
           <b>{VERDICT[verdict]}</b>
         </p>
-        {camera.rate !== null && !camera.unclear && (
-          <p className="small">
-            {demo === 'made up' ? "The demo's made-up rate" : "Presage's own rate"} was{' '}
-            {camera.rate.toFixed(1)} a minute. If it didn't match the marks, there'd be no answer.
-          </p>
-        )}
+        <p className="small">
+          {rate !== null &&
+            `${demo === 'made up' ? "The demo's made-up rate" : "Presage's own rate"} was ${rate.toFixed(1)} a minute. `}
+          {unclear
+            ? WHY_UNCLEAR[unclear]
+            : rate !== null && "If it didn't match the marks, there'd be no answer."}
+        </p>
       </section>
     </main>
   );

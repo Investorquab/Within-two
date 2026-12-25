@@ -16,8 +16,8 @@ export function headline(by: number | null): string {
 }
 
 /** The one line after a minute on your own. */
-export function ownHeadline({ apart }: Compared): string {
-  if (apart === null) return 'No answer this time';
+export function ownHeadline({ verdict, apart }: Compared): string {
+  if (apart === null) return verdict === 'lost count' ? VERDICT[verdict] : 'No answer this time';
   if (apart === 0) return 'The same as the camera';
   const far = Math.abs(apart);
   return `${capital(inWords(far))} ${far === 1 ? 'breath' : 'breaths'} ${apart < 0 ? 'fewer' : 'more'} than the camera`;
@@ -34,6 +34,7 @@ export const VERDICT: Record<Verdict, string> = {
   'only just': 'Only just within two',
   'too close': 'Too close to call',
   outside: 'Outside two',
+  'lost count': 'You lost count',
   'no answer': 'No answer',
 };
 
