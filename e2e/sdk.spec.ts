@@ -307,6 +307,21 @@ test('sits down with a fake camera, and turns it off again on Stop', async () =>
   expect(await remembered(page)).toEqual([]);
 });
 
+test('ends the session when the window is closed, and only goes away after that', async () => {
+  app = await withFakeCamera();
+  const { page, child } = app;
+  await page.evaluate((key) => window.withinTwo.saveKey(key), MADE_UP);
+  await page.reload();
+  await sitDown(page);
+  // Presage may turn down the made-up key before anyone sees a picture.
+  await page.locator('video').or(page.getByRole('alert')).first().waitFor();
+  const gone = once(child, 'exit');
+  await page.evaluate(() => window.close()).catch(() => {});
+  // Anything but 0 is a crash.
+  expect(await gone).toEqual([0, null]);
+  expect(app.output()).not.toContain("SmartSpectra: didn't stop");
+});
+
 test('knows the picked camera again after a restart, though the page itself remembers nothing', async () => {
   const cameras = ['--use-fake-device-for-media-stream=device-count=2'];
   const box = () => app.page.getByLabel('Camera', { exact: true });

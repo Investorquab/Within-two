@@ -14,9 +14,13 @@ interface Koffi {
  * the library's own threads wait until the main thread has taken their results. The SDK makes that call on the
  * main thread, so on a busy computer each waited for the other, and the whole app stood still for good.
  *
- * **A session** only ends when no picture is on its way in.
+ * **A session** only ends when no picture is on its way in. And because the app would crash if it closed while
+ * the library's threads are still at work, this returns a function that waits until every session has ended.
  */
-export function easeCalls(koffi: Koffi): void {
+export function easeCalls(koffi: Koffi): () => Promise<void> {
+  let sessions = 0;
+  let whenOver: (() => void)[] = [];
+
   const load = koffi.load.bind(koffi);
   koffi.load = (...args) => {
     const library = load(...args);
@@ -27,6 +31,15 @@ export function easeCalls(koffi: Koffi): void {
     library.func = (...definition) => {
       const call = func(...definition);
       const does = (what: string) => String(definition[0]).includes(`smartspectra_session_${what}(`);
+
+      if (does('create')) {
+        const create = (...args: unknown[]) => {
+          const session = call(...args);
+          if (session) sessions++;
+          return session;
+        };
+        return Object.assign(create, { async: call.async });
+      }
 
       if (does('send_frame')) {
         const next = () => {
@@ -54,12 +67,22 @@ export function easeCalls(koffi: Koffi): void {
       if (does('destroy')) {
         const destroy = call.async;
         call.async = (...args) => {
+          const done = args.pop() as (...result: unknown[]) => void;
+          const over = (...result: unknown[]) => {
+            sessions--;
+            done(...result);
+            if (sessions > 0) return;
+            for (const go of whenOver) go();
+            whenOver = [];
+          };
           line.length = 0;
-          void Promise.resolve(sending).then(() => destroy(...args));
+          void Promise.resolve(sending).then(() => destroy(...args, over));
         };
       }
       return call;
     };
     return library;
   };
+
+  return () => new Promise((done) => (sessions > 0 ? whenOver.push(done) : done()));
 }

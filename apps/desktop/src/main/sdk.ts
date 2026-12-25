@@ -20,6 +20,13 @@ function setForLibraries(name: string, value: string): void {
   load('ucrtbase.dll').func('int _putenv_s(const char *name, const char *value)')(name, value);
 }
 
+let sessionsOver = async () => {};
+/** Waits until the SDK has ended every session, but no longer than five seconds. */
+export async function sdkAtRest(): Promise<void> {
+  const late = new Promise((done) => setTimeout(done, 5000, 'late'));
+  if ((await Promise.race([sessionsOver(), late])) === 'late') console.error("SmartSpectra: didn't stop");
+}
+
 /** Connects a window to the SmartSpectra SDK. Returns why it couldn't, or null when it's ready. */
 export function connectSdk(win: BrowserWindow, readKey: () => string | null): string | null {
   if (app.isPackaged) {
@@ -34,7 +41,7 @@ export function connectSdk(win: BrowserWindow, readKey: () => string | null): st
     // Left alone, Presage's library writes log files named after the computer and the person using it. The
     // SDK has a setting for that, but the part that serves Electron drops it, so ask the library itself.
     setForLibraries('GLOG_logtostderr', '1');
-    easeCalls(require('koffi'));
+    sessionsOver = easeCalls(require('koffi'));
     const { bindSmartSpectraIpc } =
       require('@smartspectra/node-sdk/main') as typeof import('@smartspectra/node-sdk/main');
     // Listeners run in the order they were added, so this one sees the port before the SDK does.
@@ -47,7 +54,9 @@ export function connectSdk(win: BrowserWindow, readKey: () => string | null): st
       ) => typeof port;
       port.on = ((name: string, listener: (message: PortMessage) => void) =>
         on(name, (message) => {
-          const allowed = name === 'message' ? guarded(message, readKey()) : message;
+          // The other event, "close", comes without a message. The SDK ends the session then.
+          if (name !== 'message') return listener(message);
+          const allowed = guarded(message, readKey());
           if (allowed) listener(allowed);
         })) as typeof port.on;
     });

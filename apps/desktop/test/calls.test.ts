@@ -5,8 +5,10 @@ import { easeCalls } from '../src/main/calls.ts';
 let asked: string[];
 /** Ends the call that is running on a helper thread, and lets everything that waited for it go on. */
 let done: () => Promise<void>;
+let create: (...args: unknown[]) => unknown;
 let send: (...args: unknown[]) => unknown;
 let destroy: { async: (...args: unknown[]) => void };
+let sessionsOver: () => Promise<void>;
 
 beforeEach(() => {
   asked = [];
@@ -28,8 +30,9 @@ beforeEach(() => {
     return Object.assign(call, { async });
   };
   const koffi = { load: () => ({ func }) };
-  easeCalls(koffi);
+  sessionsOver = easeCalls(koffi);
   const library = koffi.load();
+  create = library.func('void *smartspectra_session_create(const void *config)');
   send = library.func('int smartspectra_session_send_frame(void *session)');
   destroy = library.func('void smartspectra_session_destroy(void *session)');
   expect(library.func('int smartspectra_session_reset(void *session)')('it')).toBe('it');
@@ -63,4 +66,23 @@ it('ends a session only when no picture is on its way in, and drops the ones tha
   expect(asked).toEqual(['send_frame 1', 'destroy it']);
   await done();
   expect(ended).toHaveBeenCalledOnce();
+});
+
+it('says when every session is over', async () => {
+  const over = vi.fn();
+  await sessionsOver();
+  // One that couldn't be opened never has to end.
+  create(null);
+  await sessionsOver();
+  create('first');
+  create('second');
+  void sessionsOver().then(over);
+  destroy.async('first', () => {});
+  await done();
+  destroy.async('second', () => {});
+  await new Promise(setImmediate);
+  expect(over).not.toHaveBeenCalled();
+  await done();
+  await done();
+  expect(over).toHaveBeenCalledOnce();
 });

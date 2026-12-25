@@ -16,7 +16,7 @@ import { CameraFile } from './cameraFile.ts';
 import { KeptFile } from './keptFile.ts';
 import { KeyStore } from './key.ts';
 import { HOME, servePage } from './pages.ts';
-import { connectSdk } from './sdk.ts';
+import { connectSdk, sdkAtRest } from './sdk.ts';
 import { type About, PLACES } from './shared.ts';
 
 const demo = process.argv.includes('--demo');
@@ -141,6 +141,7 @@ app.whenReady().then(async () => {
   });
   win.once('ready-to-show', () => win.show());
   app.on('second-instance', () => {
+    if (win.isDestroyed()) return;
     if (win.isMinimized()) win.restore();
     win.focus();
   });
@@ -148,3 +149,17 @@ app.whenReady().then(async () => {
 });
 
 app.on('window-all-closed', () => app.quit());
+
+// Closing the window in the middle of a session ends that session, and the app has to stay until it's over.
+let over = false;
+app.on('will-quit', (event) => {
+  if (over) return;
+  event.preventDefault();
+  // Whoever starts the app again in the meantime gets a new one.
+  app.releaseSingleInstanceLock();
+  void sdkAtRest().then(() => {
+    over = true;
+    // A turn later, because Electron may not be done yet with calling this one off.
+    setImmediate(() => app.quit());
+  });
+});
