@@ -135,8 +135,8 @@ async function prepare({ source, filmed }: { source: string; filmed: number }) {
   };
 
   (window as unknown as Painter).paint = async (heights, from) => {
-    const pictures: Blob[] = [];
-    for (const [i, chest] of heights.entries()) pictures.push(await bend(chest, from + i));
+    // All at once, not one by one: Chrome waits up to a second with each until the page has nothing else to do.
+    const pictures = await Promise.all(heights.map((chest, i) => bend(chest, from + i)));
     const bytes = new Uint8Array(await new Blob(pictures).arrayBuffer());
     let text = '';
     for (let i = 0; i < bytes.length; i += 32768)
