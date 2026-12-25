@@ -2,6 +2,7 @@ import type { CameraCount, Session, Step } from '@within-two/core';
 import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { AllTerms } from '../src/screens/AllTerms.tsx';
 import { Home } from '../src/screens/Home.tsx';
 import { Key } from '../src/screens/Key.tsx';
 import { Ready } from '../src/screens/Ready.tsx';
@@ -317,6 +318,19 @@ const settings = (camera: string | null) =>
 it("doesn't call the picked camera missing before the list of cameras is in", () => {
   expect(settings('My webcam')).toContain('My webcam');
   expect(settings('My webcam')).not.toMatch(/not plugged in|No camera found/);
+});
+
+// By Presage's policy, its documentation and what the app itself does.
+it.each([
+  ['what is measured and sent', /To Presage, in the United States: the breathing rate and chest movement/],
+  ['when the sessions were', /when each session started and ended/],
+  ['what tells one computer from another', /session and device identifiers and your IP address/],
+  ['that an AI reads it', /passes the measurements to Anthropic/],
+  ['how long it is kept', /up to 60 days after it closes.* for up to a year.* for up to seven/],
+  ['what is kept for good', /kept for good, for research and to train Presage's own models/],
+  ['how to have it deleted', /support@presagetech\.com/],
+])('says in the terms %s', (_, said) => {
+  expect(words(<AllTerms />)).toMatch(said);
 });
 
 const results: [string, View][] = [

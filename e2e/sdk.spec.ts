@@ -1,5 +1,6 @@
 import dgram from 'node:dgram';
 import { once } from 'node:events';
+import fs from 'node:fs';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
@@ -91,6 +92,33 @@ test('sends the picture to the real SDK, and says so when Presage turns the key 
   expect(holding(folder, MADE_UP)).toEqual([]);
   // Presage's library would name its log files after the computer and the person using it.
   expect(files(temporary).filter((file) => /smartspectra/i.test(file))).toEqual([]);
+});
+
+test('stores nothing but what the terms list', async () => {
+  const listed = {
+    'camera.txt': 'Which camera to use, if you picked one in Settings.',
+    'kept-counts.json': 'Counts you choose to keep:',
+    'presage-key': 'Your Presage key, encrypted by your operating system.',
+  };
+  app = await withFakeCamera();
+  const { page, folder } = app;
+  // Chromium's own files and folders begin with a capital letter, but for these two.
+  const stored = () => {
+    const small = fs.readdirSync(folder).filter((name) => /^[^A-Z]/.test(name));
+    return small.filter((name) => !['blob_storage', 'lockfile'].includes(name)).sort();
+  };
+  expect(stored()).toEqual([]);
+  await button(page, 'Settings').click();
+  await page.getByLabel('Camera', { exact: true }).selectOption({ index: 1 });
+  const key = await page.evaluate(async (key) => {
+    await window.withinTwo.keep({ day: '2026-12-24', kind: 'someone', minutes: [{ yours: 16, camera: 17 }] });
+    return window.withinTwo.saveKey(key);
+  }, MADE_UP);
+  // Where the system can't encrypt, the key isn't stored at all.
+  const names = Object.keys(listed).filter((name) => name !== 'presage-key' || key === 'saved');
+  await expect.poll(stored).toEqual(names);
+  await button(page, 'Terms and privacy').click();
+  for (const words of Object.values(listed)) await expect(page.getByText(words)).toBeVisible();
 });
 
 for (const whose of ['its own camera', 'a picked camera'])
