@@ -10,7 +10,7 @@ const BEGIN = 124.5;
  * Until the minute begins it goes round between these two seconds. The chest is at the same height at both
  * and moves the same way, so nothing jumps. From anywhere in between, a minute fits and gets an answer.
  */
-const ROUND: [from: number, to: number] = [128.4, 170.1];
+const ROUND: [from: number, to: number] = [130.1, 172.05];
 /** Where the recording ends. */
 const END = 235.2;
 /** How far the drawn chest moves with it. */

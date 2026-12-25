@@ -35,11 +35,12 @@ function sit(speed = 1) {
 /** Which second of the recording is playing, after so many seconds of waiting. */
 function playing(waited: number): number {
   let at = 124.5 + waited;
-  while (at > 170.1) at -= 170.1 - 128.4;
+  while (at > 172.05) at -= 172.05 - 130.1;
   return at;
 }
 
-it.each([7, 11.3, 15, 21.7, 28, 33.6, 39, 44.2, 46.5, 52, 60.9, 71, 88.4, 100])(
+// It goes round after 47.55 seconds.
+it.each([7, 11.3, 15, 21.7, 28, 33.6, 39, 44.2, 45.9, 47.4, 47.6, 47.8, 48.1, 52, 60.9, 71, 88.4, 100])(
   'gives an answer to a minute that begins after %d seconds of waiting, the same one as by eye',
   async (waited) => {
     const { sitting, close } = sit();
