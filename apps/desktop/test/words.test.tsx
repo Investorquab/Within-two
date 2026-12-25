@@ -493,6 +493,12 @@ describe('watching a minute back that has no answer', () => {
     expect(said(noAnswer('unsure', null))).not.toContain('rate was');
     expect(said(noAnswer('unsure', null))).toContain("The camera wasn't sure enough.");
   });
+
+  it('draws the person again in a demo, and says when a real video is missing', () => {
+    expect(back(noAnswer('unsure'), 'recorded')).toContain('<canvas');
+    expect(back(noAnswer('unsure'))).not.toContain('<canvas');
+    expect(back(noAnswer('unsure'))).toContain('No video for this minute');
+  });
 });
 
 it.each([

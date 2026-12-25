@@ -14,7 +14,7 @@ const ROUND: [from: number, to: number] = [128.4, 170.1];
 /** Where the recording ends. */
 const END = 235.2;
 /** How far the drawn chest moves with it. */
-const DEPTH = 1.2;
+export const DEPTH = 1.2;
 
 /**
  * The demo for somebody on their own: a session that another person really had with the SmartSpectra SDK and

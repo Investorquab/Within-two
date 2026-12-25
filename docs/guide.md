@@ -156,7 +156,7 @@ In the demo, a drawn person sits in for the camera. It has two parts, and the to
 - **On your own** plays a real SmartSpectra recording by the maker of [CrossRoads](https://github.com/PawanBhandari03/smartspectra-challenge). The drawing's chest moves the way theirs did, and Presage's own rate decides whether there's an answer, as with a camera.
 - **Count someone** goes through a whole session with two people. No published recording is long enough for that, so the signal is made up. In a real session you count somebody beside you. Here the drawn person sits beside the watch, so you can count them.
 
-A minute takes a minute, so there's time to count. **Skip to the end** jumps over the rest of it. Then any number will do, and there's no video of that minute to watch back.
+A minute takes a minute, so there's time to count. **Skip to the end** jumps over the rest of it. Then any number will do. You can still watch the whole minute back.
 
 **In the app,** the first screen and the one that asks for a key both have a link to the demo. **Leave the demo**, at the top right of the first screen, brings back the real thing.
 

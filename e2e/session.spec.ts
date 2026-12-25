@@ -259,8 +259,11 @@ test('someone without a key can look around first, and come back', async () => {
   await page.keyboard.press('Enter');
   await expect(page.locator('.dial-mark').nth(14)).toBeVisible();
   await button(page, 'Watch it back').click();
-  await expect(page.getByText('No video for this minute')).toBeVisible();
+  // There's no video of it, but the person is a drawing. It breathes along with the line.
   await expect(page.locator('.dial-wave')).toBeVisible();
+  const drawn = () => page.locator('canvas.dial-picture').evaluate((c: HTMLCanvasElement) => c.toDataURL());
+  const before = await drawn();
+  await expect.poll(drawn).not.toBe(before);
   await button(page, 'Finish').click();
   await button(page, 'Keep').click();
   await button(page, 'Home').click();

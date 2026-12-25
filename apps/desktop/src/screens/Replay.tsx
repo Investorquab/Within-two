@@ -1,6 +1,7 @@
-import { compare, VERDICT, WHY_UNCLEAR } from '@within-two/core';
-import { Dial } from '@within-two/ui';
+import { compare, heightAt, type Point, VERDICT, WHY_UNCLEAR } from '@within-two/core';
+import { Dial, type DrawPerson, loadPerson } from '@within-two/ui';
 import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
+import { DEPTH } from './recorded.ts';
 import type { Take } from './recorder.ts';
 import type { View } from './sitting.ts';
 import type { Demo } from './words.ts';
@@ -73,6 +74,8 @@ export function Replay({ view, demo, speed, onBack }: Props) {
             muted
             playsInline
           />
+        ) : demo ? (
+          <Redrawn wave={waves[which] ?? []} at={player.at} />
         ) : (
           <p className="dial-words">No video for this minute</p>
         )}
@@ -124,6 +127,19 @@ export function Replay({ view, demo, speed, onBack }: Props) {
       </section>
     </main>
   );
+}
+
+/** The end of this minute was skipped, so there's no video. A demo's person is a drawing and can be drawn again. */
+function Redrawn({ wave, at }: { wave: Point[]; at: number }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [draw, setDraw] = useState<DrawPerson>();
+  useEffect(() => {
+    void loadPerson().then((draw) => setDraw(() => draw));
+  }, []);
+  useEffect(() => {
+    if (canvas.current) draw?.(canvas.current, DEPTH * heightAt(wave, at));
+  }, [draw, wave, at]);
+  return <canvas ref={canvas} className="dial-picture mirrored" width={960} height={540} />;
 }
 
 interface Player {
