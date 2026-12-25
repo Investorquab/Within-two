@@ -51,8 +51,10 @@ export interface Round {
   marks: number[];
   /** How far the chest has moved at a second. */
   chest: (at: number) => number;
+  jumper?: Jumper;
   /** Only when somebody really breathed like this. */
   real?: {
+    whose: string;
     /** The second of their recording it begins at. */
     from: number;
     /** The chest's movement, as a line to draw. */
@@ -65,7 +67,7 @@ export interface Round {
 /** Breathing made up for a clip. New every time, so the last round doesn't give this one away. */
 export function madeUp(clip: Clip): Round {
   const marks = breathe(clip);
-  return { marks, chest: (at) => clip.depth * chestAt(marks, at) };
+  return { marks, chest: (at) => clip.depth * chestAt(marks, at), jumper: clip.jumper };
 }
 
 /** The first breath starts with the clock and the last one ends with it, so none is cut in half. */

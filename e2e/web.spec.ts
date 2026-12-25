@@ -159,6 +159,16 @@ for (const [size, options] of Object.entries(SIZES)) {
     await expect(page.getByRole('img', { name: 'Second 30 of 60' })).toBeVisible();
     await expect(page.locator('.so-far dd')).toHaveText('10');
     await readable(page, 'watching the minute back');
+
+    // The next minute is somebody else's, who breathes less often.
+    await button(page, 'Go again').click();
+    await pass(page, 61);
+    await box.fill('17');
+    await box.press('Enter');
+    await pass(page, 3);
+    await title(page, 'Exactly right');
+    await expect(page.locator('.dial-mark')).toHaveCount(17);
+    await expect(page.getByText('Three right in a row.')).toBeVisible();
     expect(await sideways(page)).toBe(0);
     expect(problems).toEqual([]);
     // The terms promise no cookies, and nothing else is kept either.

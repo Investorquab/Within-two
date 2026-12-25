@@ -95,7 +95,8 @@ export function Challenge() {
   const start = () => {
     chimes.current ??= makeChimes();
     chimes.current.wake();
-    setRound(breathing(clip));
+    // The first time it's the one that has been waiting for them, unless a real one has come in since.
+    if (run || !round.real) setRound(breathing(clip));
     setText('');
     setPresses([]);
     setAsked(false);
@@ -323,7 +324,7 @@ interface WatchProps {
 function Watch(props: WatchProps) {
   const { clip, round, stage, run, yours, presses, second, onBegin, onTime, onLanded, onBreath } = props;
   const { seconds } = clip;
-  const { marks, chest, real } = round;
+  const { marks, chest, jumper, real } = round;
   const [still, setStill] = useState(false);
   useEffect(() => setStill(lessMotion()), []);
 
@@ -366,7 +367,7 @@ function Watch(props: WatchProps) {
       flash={begun && at < 0.3}
     >
       <Drawing
-        jumper={clip.jumper}
+        jumper={jumper}
         chest={chest}
         at={waiting ? null : at}
         seconds={seconds}
