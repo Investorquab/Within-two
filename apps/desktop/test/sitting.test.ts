@@ -445,6 +445,17 @@ it('waits for a clear signal, then offers to carry on without one', () => {
   expect(sitting.view().seen[0]?.unclear).toBe('unsure');
 });
 
+it('is ready on a slow computer once Presage is sure', () => {
+  person = { ...person, framing: 'slow', confidence: 40 };
+  sit('someone');
+  agree();
+  pass(40);
+  expect(sitting.view().ready).toBe('no');
+  person.confidence = 88;
+  pass(4);
+  expect(sitting.view().ready).toBe('clear');
+});
+
 it('is not ready while the picture is wrong, even with a clear signal before', () => {
   sit('someone');
   agree();

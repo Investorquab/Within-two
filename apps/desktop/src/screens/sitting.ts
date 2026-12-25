@@ -28,6 +28,8 @@ export const IDLE = 300;
 const GLANCE = 1.5;
 /** Confident readings in a row that count as a clear signal. */
 const STEADY = 3;
+/** Whether a picture will do when Presage is sure. On a slow computer it is, although the SDK says "slow". */
+const fine = (framing: Framing) => framing === 'ok' || framing === 'slow';
 /** Signal needed after a minute so its last breath can finish, and how long to wait for it at most. */
 const TAIL = 3;
 const LONGEST_TAIL = 8;
@@ -248,7 +250,7 @@ export class Sitting {
         const now = this.parts.clock.now();
         this.#framing = framing;
         this.#goneSince = framing === 'no face' ? (this.#goneSince ?? now) : null;
-        this.#wrongSince = framing === 'ok' ? null : (this.#wrongSince ?? now);
+        this.#wrongSince = fine(framing) ? null : (this.#wrongSince ?? now);
       }),
       trouble,
     });
@@ -268,7 +270,7 @@ export class Sitting {
     // What was heard before the camera went off and on again says nothing about now.
     const heard = this.#log.rates.filter(([at]) => at >= this.#onSince && now - at < 10).slice(-STEADY);
     const steady = heard.length === STEADY && heard.every(([, , sure]) => sure >= SURE);
-    if (steady && this.#framing === 'ok' && !this.#wasClear) {
+    if (steady && fine(this.#framing) && !this.#wasClear) {
       this.#wasClear = true;
       this.#source?.clear?.();
     }
