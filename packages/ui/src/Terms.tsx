@@ -1,4 +1,4 @@
-export const TERMS_DATE = '24 December 2026';
+export const TERMS_DATE = '25 December 2026';
 
 const PRESAGE_POLICY = 'https://presagetech.com/legal/privacy-policy';
 const PRESAGE_TERMS = 'https://presagetech.com/legal/terms-of-service';
@@ -39,8 +39,8 @@ export function Terms({
         </li>
         <li>The numbers you type.</li>
         <li>
-          Counts you choose to keep: the day, your numbers and the camera's. No name. Delete them any time in
-          Settings.
+          Counts you choose to keep: the day, your numbers and the camera's, whether you were on your own, and
+          whether it was the demo. No name. Delete them any time in Settings.
         </li>
         <li>Your Presage key, encrypted by your operating system.</li>
         <li>Which camera to use, if you picked one in Settings.</li>
