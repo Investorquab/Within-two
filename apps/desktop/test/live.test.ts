@@ -68,6 +68,7 @@ const sdkOpens = (stream: Promise<MediaStream>) => {
 beforeEach(() => {
   sdk.made.length = 0;
   sdk.start = () => Promise.resolve();
+  vi.stubGlobal('VideoFrame', class {});
   useCamera(() => Promise.reject(new Error('The SDK opens the camera')));
 });
 

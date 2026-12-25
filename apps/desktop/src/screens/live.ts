@@ -71,6 +71,7 @@ export class LiveSource implements Source {
   ) {}
 
   async start(listener: Listener): Promise<void> {
+    sizeAsShown();
     // The key is not here. The main process adds it on the way to the SDK, and holds every screen to these
     // two signals (see src/main/guard.ts).
     const sdk = new SmartSpectraSDK({
@@ -138,6 +139,23 @@ export class LiveSource implements Source {
     this.#sdk = null;
     for (const track of this.#stream?.getTracks() ?? []) track.stop();
     this.#stream = null;
+  }
+}
+
+/**
+ * Makes a picture as large for the SDK as it is on the screen.
+ *
+ * When a camera doesn't have the size it's asked for, Chromium passes its pictures on as they are, with a note
+ * how large to show them. The SDK draws them in that size, but on a sheet as large as the camera's own picture.
+ * It would measure somebody small and off centre, with nothing around them.
+ */
+function sizeAsShown() {
+  const asShown = { codedWidth: 'displayWidth', codedHeight: 'displayHeight' } as const;
+  for (const [own, shown] of Object.entries(asShown)) {
+    const get = function (this: VideoFrame) {
+      return this[shown];
+    };
+    Object.defineProperty(VideoFrame.prototype, own, { get, configurable: true });
   }
 }
 

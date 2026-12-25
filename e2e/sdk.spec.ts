@@ -121,7 +121,7 @@ test('stores nothing but what the terms list', async () => {
   for (const words of Object.values(listed)) await expect(page.getByText(words)).toBeVisible();
 });
 
-for (const whose of ['its own camera', 'a picked camera'])
+for (const whose of ['its own camera', 'a picked camera', 'a camera that only has 1920 by 1080'])
   test(`hands the pictures of ${whose} to the SDK @offline`, async () => {
     // Out of Presage's reach the SDK keeps trying for a while, and nothing cuts this short. A proxy that leads
     // nowhere does that, but not on Windows: there the library takes no notice of it, and the made-up key is
@@ -129,9 +129,11 @@ for (const whose of ['its own camera', 'a picked camera'])
     const windows = process.platform === 'win32';
     test.skip(windows && Boolean(process.env.WITHIN_TWO_ONLINE), 'Presage can be reached');
     const nowhere = 'http://127.0.0.1:1';
+    const switches = ['--use-fake-device-for-media-stream'];
+    if (whose.includes('1920')) switches.push(`--use-file-for-fake-video-capture=${largeCamera()}`);
     app = await open({
       demo: false,
-      switches: ['--use-fake-device-for-media-stream'],
+      switches,
       env: { https_proxy: nowhere, HTTPS_PROXY: nowhere },
     });
     const { page } = app;
@@ -158,7 +160,8 @@ for (const whose of ['its own camera', 'a picked camera'])
     MessagePort.prototype.postMessage = function (message, ...rest) {
       if (message?.kind === 'frame') {
         const colours = new Set(new Uint32Array(message.buffer, 0, 1280 * 100)).size;
-        pictures.push(message.width + ' by ' + message.height + (colours > 1 ? '' : ', blank'));
+        const corner = new Uint8Array(message.buffer).at(-1);
+        pictures.push([message.width + ' by ' + message.height, colours > 1 ? '' : 'blank', corner ? '' : 'empty corner'].join(' ').trim());
       }
       return send.call(this, message, ...rest);
     };
@@ -168,6 +171,17 @@ for (const whose of ['its own camera', 'a picked camera'])
     await expect.poll(() => inPreload('pictures.length')).toBeGreaterThan(15);
     expect(await inPreload('[...new Set(pictures)]')).toEqual(['1280 by 720']);
   });
+
+/** A film of one picture for the pretend camera, in a size the app doesn't ask for. */
+function largeCamera(): string {
+  const [width, height] = [1920, 1080];
+  const file = test.info().outputPath('camera.y4m');
+  const light = Buffer.from(Array.from({ length: width * height }, (_, i) => 60 + (i % 120)));
+  const colour = Buffer.alloc((width * height) / 2, 128);
+  const head = `YUV4MPEG2 W${width} H${height} F30:1 Ip A1:1 C420jpeg\nFRAME\n`;
+  fs.writeFileSync(file, Buffer.concat([Buffer.from(head), light, colour]));
+  return file;
+}
 
 test('keeps the page away from the key, the system and the web', async () => {
   app = await withFakeCamera();
